@@ -84,4 +84,4 @@ The project owner deploys to **Netlify**, which builds from the repository and s
 
 ## Licensing
 
-Spar is GPL-3.0, as required for bundling Stockfish. The README credits Stockfish and the cburnett piece set, with links to their licenses.
+Spar is GPL-3.0, as required for bundling Stockfish. The README credits Stockfish, with a link to its license.

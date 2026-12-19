@@ -24,6 +24,6 @@ Premoves, drawing arrows, board themes and other piece sets.
 
 ## Notes
 - A controlled component: it receives the position (FEN), legal moves, orientation, whether input is enabled and what to highlight, and reports attempted moves through a callback. It holds no game logic.
-- Pieces are the cburnett SVG set, rendered through one `Piece` component.
+- Pieces are Spar's own SVG set in `src/board/pieces/`, rendered through one `Piece` component.
 - Build input on pointer events, so mouse, touch and pen share one code path.
 - Before the bot exists, a simple two-player harness is enough to exercise every criterion.
