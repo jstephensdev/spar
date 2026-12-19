@@ -25,7 +25,7 @@ A good sparring partner doesn't let you win every game, and doesn't crush you ei
 
 - **15-minute games:** a 15+0 clock, with every way a game can end handled correctly.
 - **Glicko-2 rating:** moves quickly while Spar is still learning your level, then settles.
-- **Game history and replay:** your latest 1,000 games are saved, and you can step through any of them with the clocks as they stood at each move.
+- **Game history and replay:** your latest 1,000 games are saved, and you can step through any of them with your clock as it stood at each move.
 - **Accessible:** built to WCAG 2.2 AA. Play with a mouse, the keyboard, or a screen reader, or type your moves in algebraic notation.
 - **Mobile-friendly:** a responsive layout from small phones to desktops, with tap-to-move on touch screens.
 - **Installable and offline:** add Spar to your home screen and play without a connection.
@@ -36,7 +36,7 @@ A good sparring partner doesn't let you win every game, and doesn't crush you ei
 1. **Rating:** Spar keeps a Glicko-2 rating for you, updated after every game.
 2. **Target:** each game, the bot's target rating is your rating plus the offset for the mode you picked.
 3. **Moves:** Stockfish suggests several candidate moves. Spar chooses among them with controlled randomness, picking weaker moves more often at lower ratings, so the bot makes believable mistakes instead of playing perfectly or randomly.
-4. **Timing:** the bot budgets its clock like a person: quicker on obvious moves, longer in complicated positions.
+4. **Timing:** only you are on the clock. The bot takes about a second per move.
 
 ## Design
 
@@ -66,7 +66,7 @@ Each feature's behavior is written as numbered acceptance criteria, and tests na
 
 - [x] **1. Board and pieces:** a hand-built board with legal moves and promotion (still to try on a real phone, after the first deploy)
 - [x] **2. Bot opponent:** play a full game against Stockfish (still to try on a real phone, after the first deploy)
-- [ ] **3. Clock and game endings:** 15+0 games that end correctly every way they can
+- [x] **3. Clock and game endings:** 15+0 games that end correctly every way they can (still to try on a real phone, after the first deploy)
 - [ ] **4. Save and replay:** game history, replay view, export/import
 - [ ] **5. Adaptive bot:** Glicko-2, difficulty modes and a calibrated, weakened bot
 - [ ] **6. Polish and deploy:** live demo and write-up
