@@ -7,17 +7,19 @@ The screens of Spar and how the player moves between them.
 ## Acceptance criteria
 - **FLOW-01** On first launch only, a Welcome screen asks for a starting level ([RATING-01](rating.md)). `[M5]`
 - **FLOW-02** Home shows the current rating (marked provisional while it settles), New game and Past games. `[M5]`
-- **FLOW-03** New game lets the player choose a color and start. `[M2]`
-- **FLOW-04** New game lets the player choose Warm-up, Spar or Challenge, each with a short description, such as "Spar: a bit stronger than you". `[M5]`
-- **FLOW-05** The mode defaults to Spar, or to Warm-up while the rating is provisional. `[M5]`
+- **FLOW-03** New game starts a game straight away, at the chosen difficulty, with the player's color set by [RULES-01](game-rules.md). `[M2]`
+- **FLOW-04** Settings lets the player choose the difficulty: Warm-up, Spar or Challenge, each with a short description, such as "Spar: a bit stronger than you". `[M5]`
+- **FLOW-05** Until the player chooses a difficulty, it's Warm-up while the rating is provisional and Spar after that. A chosen difficulty stays until the player changes it. `[M5]`
 - **FLOW-06** Play shows the board, both clocks, the move list and a Resign button. `[M3]`
-- **FLOW-07** Game over shows the result, how the game ended and the rating change, with Review game and Play again. `[M5]`
-- **FLOW-08** Play again keeps the previous game's mode and color choice _(proposed)_. `[M5]`
-- **FLOW-09** If a game is in progress when Spar launches, the player can resume it or resign it, which counts as a loss _(proposed)_. `[M4]`
-- **FLOW-10** Starting a new game while one is in progress first offers to resume or resign it _(proposed)_. `[M4]`
+- **FLOW-07** Game over shows the result, how the game ended and the rating change, with Review game and New game. `[M5]`
+- **FLOW-08** On Home and Game over, the current difficulty is shown next to New game. `[M5]`
+- **FLOW-09** If a game is in progress when Spar launches, the player can resume it or resign it, which counts as a loss. `[M4]`
+- **FLOW-10** Starting a new game while one is in progress first offers to resume or resign it. `[M4]`
+- **FLOW-11** Home links to Settings, where the player can export and import ([STORE-05 to STORE-07](storage.md)). `[M4]`
+- **FLOW-12** A difficulty changed during a game applies from the next game. `[M5]`
 
 ## Out of scope
-A settings screen; accounts.
+Settings beyond difficulty, export and import; accounts.
 
 ## Notes
-Routes: `/welcome`, `/` (Home), `/new`, `/play` (including Game over), `/games`, `/games/:id` (Replay). Before milestone 5 there's no rating, so screens show only what exists so far.
+Routes: `/welcome`, `/` (Home), `/settings`, `/play` (including Game over), `/games`, `/games/:id` (Replay). Before milestone 5 there's no rating, so screens show only what exists so far.

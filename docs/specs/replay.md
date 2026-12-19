@@ -5,7 +5,7 @@ Milestone 4 · Prefix `REPLAY`
 Browse past games and step through any of them, with the clocks as they stood at each move.
 
 ## Acceptance criteria
-- **REPLAY-01** Past games lists every finished game, newest first, with the date, result, how it ended, the player's color, mode, both ratings and number of moves.
+- **REPLAY-01** Past games lists every stored finished game ([STORE-12](storage.md)), newest first, with the date, result, how it ended, the player's color, mode, both ratings and number of moves.
 - **REPLAY-02** With no finished games, Past games shows a short message and a New game button _(proposed)_.
 - **REPLAY-03** Opening a game shows it at the starting position with the full move list.
 - **REPLAY-04** Buttons and the ← and → keys step one move; buttons and the Home and End keys jump to the start and end.
@@ -17,7 +17,7 @@ Browse past games and step through any of them, with the clocks as they stood at
 - **REPLAY-10** Review game on the Game over screen opens that game's replay.
 
 ## Out of scope
-Engine analysis, exploring alternative moves, deleting games.
+Engine analysis, exploring alternative moves, deleting games by hand.
 
 ## Notes
 Positions are rebuilt from the stored PGN with chess.js, and clock times come from its `[%clk]` comments. Replay never loads Stockfish.

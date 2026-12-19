@@ -5,7 +5,7 @@ Milestones 2–3 · Prefix `RULES`
 How a game starts and every way it can end, apart from the clock (see [Clock](clock.md)).
 
 ## Acceptance criteria
-- **RULES-01** Before a game, the player chooses White, Black or Random. Random gives each color with equal probability. `[M2]`
+- **RULES-01** The player and the bot take turns being White: each new game gives the player the other color from their previous game. The first game's color is random _(proposed)_. The player doesn't choose. `[M2]`
 - **RULES-02** White moves first. `[M2]`
 - **RULES-03** Checkmate ends the game as a win for the side that delivered it. `[M2]`
 - **RULES-04** Stalemate ends the game as a draw. `[M2]`
