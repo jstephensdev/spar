@@ -8,7 +8,7 @@
   cursor: pointer;
 }
 
-.move-list .latest {
+.move-list summary span {
   margin-left: 0.5rem;
   font-weight: 600;
 }

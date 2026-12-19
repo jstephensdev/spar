@@ -171,7 +171,8 @@ export function Play({ createBot, firstGame }: PlayProps) {
   }, [game, botsTurn, hidden, createBot]);
 
   return (
-    <>
+    // One column, or a panel beside the board on a sideways screen (RESP-02, RESP-03).
+    <div className="play">
       <div className="opponent">
         <img src={robot} alt="" />
         Bot
@@ -181,7 +182,7 @@ export function Play({ createBot, firstGame }: PlayProps) {
           </p>
         )}
       </div>
-      <div ref={boardArea}>
+      <div ref={boardArea} className="play-board">
         <Board
           key={gameNumber}
           position={chess.fen()}
@@ -195,36 +196,40 @@ export function Play({ createBot, firstGame }: PlayProps) {
           onMove={play}
         />
       </div>
-      <PlayerClock clock={clock} />
-      <MoveList moves={chess.history()} />
-      {/* A game the bot has dropped out of has no result, so it can't be resigned. */}
-      {playing && !botFailed && (
-        <div className="controls">
-          <button ref={resignButton} type="button" onClick={() => setAskingToResign(true)}>
-            Resign
-          </button>
-        </div>
-      )}
-      {playing && askingToResign && <ResignDialog onKeep={keepPlaying} onResign={confirmResign} />}
-      {outcome && (
-        <div className="game-over">
-          {/* Already announced with the last move. */}
-          <p>{describeOutcome(outcome, game.playerColor)}</p>
-          <button ref={newGameButton} type="button" onClick={startNewGame}>
-            New game
-          </button>
-        </div>
-      )}
-      <MoveInput
-        key={`moves-${gameNumber}`}
-        legalMoves={legalMoves}
-        inputEnabled={inputEnabled}
-        onMove={play}
-      />
-      {/* A polite live region. It must be on the page before its text changes. */}
-      <p role="status" className="visually-hidden">
-        {announcement}
-      </p>
-    </>
+      <div className="panel">
+        <PlayerClock clock={clock} />
+        <MoveList moves={chess.history()} />
+        {/* A game the bot has dropped out of has no result, so it can't be resigned. */}
+        {playing && !botFailed && (
+          <div className="controls">
+            <button ref={resignButton} type="button" onClick={() => setAskingToResign(true)}>
+              Resign
+            </button>
+          </div>
+        )}
+        {playing && askingToResign && (
+          <ResignDialog onKeep={keepPlaying} onResign={confirmResign} />
+        )}
+        {outcome && (
+          <div className="game-over">
+            {/* Already announced with the last move. */}
+            <p>{describeOutcome(outcome, game.playerColor)}</p>
+            <button ref={newGameButton} type="button" onClick={startNewGame}>
+              New game
+            </button>
+          </div>
+        )}
+        <MoveInput
+          key={`moves-${gameNumber}`}
+          legalMoves={legalMoves}
+          inputEnabled={inputEnabled}
+          onMove={play}
+        />
+        {/* A polite live region. It must be on the page before its text changes. */}
+        <p role="status" className="visually-hidden">
+          {announcement}
+        </p>
+      </div>
+    </div>
   );
 }

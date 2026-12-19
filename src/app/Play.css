@@ -79,3 +79,36 @@
 .resign-dialog::backdrop {
   background: rgb(0 0 0 / 50%);
 }
+
+/* A screen wider than it is tall: the board on the left, the rest beside it. */
+@media (orientation: landscape) and (min-width: 480px) {
+  .play {
+    /* As the board sizes itself, but always leaving the panel room. */
+    --board-size: min(40rem, max(12rem, 100dvh - var(--around-board)), 100% - 15rem);
+
+    display: grid;
+    grid-template-columns: var(--board-size) minmax(0, 1fr);
+    grid-template-areas:
+      "opponent ."
+      "board panel";
+    align-items: start;
+    column-gap: 1rem;
+  }
+
+  .opponent {
+    grid-area: opponent;
+  }
+
+  .play-board {
+    grid-area: board;
+  }
+
+  .panel {
+    grid-area: panel;
+    max-width: 24rem;
+  }
+
+  .panel .player-clock {
+    margin-top: 0;
+  }
+}

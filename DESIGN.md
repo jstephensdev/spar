@@ -69,10 +69,10 @@ A milestone is done when its specs' criteria pass, the [standards](docs/standard
 |---|---|---|---|
 | 1 | Board + pieces | [Board](docs/specs/board.md) | Both sides can be played legally on one screen, by mouse, touch, keyboard and screen reader, including typed moves (A11Y-05). Runs in Docker |
 | 2 | Bot opponent | [Game rules](docs/specs/game-rules.md), [Adaptive bot](docs/specs/adaptive-bot.md) | A full game against full-strength Stockfish |
-| 3 | Clock + game endings | [Clock](docs/specs/clock.md), [Game rules](docs/specs/game-rules.md) | A 15+0 game ends correctly in every way it can |
+| 3 | Clock + game endings | [Clock](docs/specs/clock.md), [Game rules](docs/specs/game-rules.md) | A 15+0 game, with a clock for the player, ends correctly in every way it can |
 | 4 | Save + replay | [Storage](docs/specs/storage.md), [Replay](docs/specs/replay.md), [PWA](docs/specs/pwa.md) | Games are stored and replayable; export/import works; Spar installs and plays offline |
 | 5 | Adaptive bot | [Rating](docs/specs/rating.md), [Adaptive bot](docs/specs/adaptive-bot.md) | Ratings, difficulty modes and the weakened bot are wired up and calibrated |
-| 6 | Polish + deploy | — | Deployed to Netlify, with [its source public](docs/engineering.md#licensing); complete README, first blog post |
+| 6 | Polish + deploy | — | Deployed to Netlify, with [its source public](docs/engineering.md#licensing); the screen stays awake during a game (RESP-09); complete README, first blog post |
 
 Specs that span milestones tag each criterion with its milestone, such as `[M5]`. [App flow](docs/specs/app-flow.md) grows across milestones 2–5.
 

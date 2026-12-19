@@ -1,7 +1,17 @@
 :root {
   font-family: system-ui, sans-serif;
-  /* The heading, bot, clock, move box, page padding and any notch, around the board. */
-  --around-board: calc(18.5rem + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+  /*
+   * What has to fit on screen with the board: the heading, bot, clock, page
+   * padding and any notch (RESP-04). The rest may need scrolling.
+   */
+  --around-board: calc(10.5rem + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+}
+
+/* Sideways, the clock is beside the board, so the board has its height too. */
+@media (orientation: landscape) and (min-width: 480px) {
+  :root {
+    --around-board: calc(8.5rem + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+  }
 }
 
 body {
