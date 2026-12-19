@@ -13,7 +13,7 @@ Specs are kept up to date with the code: when behavior changes, its spec changes
 
 ## Goals
 
-- Play a full **15-minute (15+0)** game against a bot, in the browser.
+- Play a full **15-minute (15+0)** game against a bot, in the browser. Only the player is on the clock.
 - The bot adapts to the player's **Glicko-2 rating** and plays slightly **above** it by default, so the player is stretched rather than coasting.
 - Games are **stored locally** (the latest 1,000) and can be **replayed**, including clock times.
 - **Accessible:** meets **WCAG 2.2 Level AA**. A whole game can be played with only a keyboard or a screen reader.
@@ -41,9 +41,9 @@ Specs are kept up to date with the code: when behavior changes, its spec changes
 | Board | Built from scratch, with its own SVG pieces | Shows frontend skill; full control over accessibility and touch |
 | Rating | Glicko-2 | Tracks uncertainty, so a new player's rating settles within 5–10 games |
 | Difficulty | Player picks a mode in Settings, set above their rating; it stays until changed | People improve fastest when stretched; the player stays in control |
-| Time control | 15+0 | Matches the original inspiration; one time control keeps calibration simple |
+| Time control | 15+0, on the player's clock only | Matches the original inspiration; one time control keeps calibration simple |
 | Timeouts | Running out of time is always a loss | Only the player has a clock, so one simple rule is enough |
-| Interruptions | Clocks pause when the app is hidden; games resume after closing | A phone call shouldn't lose a game; personal app, no one to cheat |
+| Interruptions | The clock pauses when the app is hidden; games resume after closing | A phone call shouldn't lose a game; personal app, no one to cheat |
 | Storage | Plain IndexedDB, no wrapper library | Small needs; no dependency; a chance to learn the platform API |
 | Game format | PGN with `%clk` clock comments | Standard; games open in other chess tools |
 | Accessibility | WCAG 2.2 AA | Chess apps are often unusable without a mouse or sight |
