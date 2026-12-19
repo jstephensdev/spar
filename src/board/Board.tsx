@@ -1,5 +1,12 @@
 import { Chess, type Color, type PieceSymbol, type Square } from "chess.js";
-import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import { flushSync } from "react-dom";
 import { Piece, pieceName } from "./Piece";
 import { PromotionPicker } from "./PromotionPicker";
@@ -65,6 +72,14 @@ export function Board({
   // A pawn move waiting for the player to say what the pawn becomes.
   const [pending, setPending] = useState<{ from: Square; to: Square; position: string }>();
   const promoting = inputEnabled && pending?.position === position ? pending : undefined;
+
+  // If the game ends while the picker is open, it closes, and focus returns to
+  // the board instead of being lost with it.
+  const cutShort = inputEnabled ? undefined : pending?.to;
+  useLayoutEffect(() => {
+    if (!cutShort || document.activeElement !== document.body) return;
+    gridRef.current?.querySelector<HTMLElement>(`[data-square="${cutShort}"]`)?.focus();
+  }, [cutShort]);
 
   // Only the side to move has pieces that can be selected.
   const isOwn = (square: Square) => chess.get(square)?.color === chess.turn();

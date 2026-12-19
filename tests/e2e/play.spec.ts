@@ -123,3 +123,18 @@ test("FLOW-06, CLOCK-01, CLOCK-02: your clock runs on your turn only", async ({ 
   await page.clock.fastForward("01:00");
   await expect(clock).toHaveText(stopped!);
 });
+
+test("CLOCK-05, A11Y-10: running out of time ends the game", async ({ page }) => {
+  await page.clock.install();
+  await openGame(page, { botMoves: ["e7e5"] });
+  await playMoves(page, "e2 e4");
+  await expect(page.getByRole("status")).toHaveText("Bot played pawn to e5.");
+
+  await page.clock.fastForward("15:00");
+
+  await expect(page.getByRole("status")).toHaveText("Bot wins on time.");
+  await expect(page.getByRole("timer")).toHaveText("0:00");
+  await expect(page.getByRole("grid")).toHaveAttribute("aria-readonly", "true");
+  await expect(page.getByRole("button", { name: "New game" })).toBeInViewport({ ratio: 1 });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

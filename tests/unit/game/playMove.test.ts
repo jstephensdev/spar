@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { newClock, timeLeft } from "../../../src/game/clock";
 import type { Game } from "../../../src/game/newGame";
-import { playMove } from "../../../src/game/playMove";
+import { gameOutcome, playMove, timeOut } from "../../../src/game/playMove";
 
 const FIFTEEN_MINUTES = 15 * 60_000;
 
@@ -42,4 +42,46 @@ test("CLOCK-02: a bot move that ends the game doesn't start your clock", () => {
   const { clock } = play("w", ["f2f3", 0], ["e7e5", 0], ["g2g4", 0], ["d8h4", 0]);
 
   expect(timeLeft(clock, 60_000)).toBe(FIFTEEN_MINUTES);
+});
+
+// The player's free first move and the bot's reply, so the clock runs from 0.
+const running = () => play("w", ["e2e4", 0], ["e7e5", 0]);
+
+test("CLOCK-05, RULES-11: when your time reaches zero, the bot wins on time", () => {
+  const turn = timeOut(running(), FIFTEEN_MINUTES);
+
+  expect(gameOutcome(turn.game)).toEqual({ kind: "win", winner: "b", reason: "timeout" });
+  expect(timeLeft(turn.clock, FIFTEEN_MINUTES)).toBe(0);
+});
+
+test("CLOCK-05: with any time left, the game goes on", () => {
+  const turn = timeOut(running(), FIFTEEN_MINUTES - 1);
+
+  expect(gameOutcome(turn.game)).toBeUndefined();
+});
+
+test("CLOCK-07: a move made at zero doesn't count", () => {
+  const before = running();
+  const turn = playMove(before, { from: "g1", to: "f3" }, FIFTEEN_MINUTES);
+
+  expect(turn.game.moves).toEqual(before.game.moves);
+  expect(gameOutcome(turn.game)).toMatchObject({ reason: "timeout" });
+});
+
+// The player is Black and mates with 1. f3 e5 2. g4 Qh4#
+test.each([
+  ["just before zero wins", FIFTEEN_MINUTES - 1, "checkmate"],
+  ["at zero loses on time", FIFTEEN_MINUTES, "timeout"],
+])("CLOCK-07: a checkmate %s", (_, at, reason) => {
+  const before = play("b", ["f2f3", 0], ["e7e5", 0], ["g2g4", 0]);
+
+  const turn = playMove(before, { from: "d8", to: "h4" }, at);
+
+  expect(gameOutcome(turn.game)).toMatchObject({ reason });
+});
+
+test("RULES-12: after a timeout, no move is made", () => {
+  const over = timeOut(running(), FIFTEEN_MINUTES);
+
+  expect(playMove(over, { from: "g1", to: "f3" }, FIFTEEN_MINUTES)).toBe(over);
 });

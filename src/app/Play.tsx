@@ -8,8 +8,8 @@ import { describeMove } from "../game/describeMove";
 import { newClock } from "../game/clock";
 import { describeOutcome } from "../game/describeOutcome";
 import { newGame, type Game } from "../game/newGame";
-import { playMove } from "../game/playMove";
-import { outcomeOf, replay } from "../game/rules";
+import { gameOutcome, playMove, timeOut } from "../game/playMove";
+import { replay } from "../game/rules";
 import { PlayerClock } from "./PlayerClock";
 import robot from "./robot.svg";
 import "./Play.css";
@@ -35,17 +35,38 @@ export function Play({ createBot, firstGame }: PlayProps) {
   const boardArea = useRef<HTMLDivElement>(null);
   const chess = replay(game.moves);
   const legalMoves = chess.moves({ verbose: true });
-  const outcome = outcomeOf(chess);
+  const outcome = gameOutcome(game, chess);
   const playing = !outcome;
   const botsTurn = playing && chess.turn() !== game.playerColor;
   const inputEnabled = playing && !botsTurn;
 
   function play({ from, to, promotion }: BoardMove) {
+    const next = playMove({ game, clock }, { from, to, promotion }, performance.now());
+    setTurn(next);
+    // The time may have run out just before the move arrived.
+    if (next.game.lostBy) return announceLoss(next.game);
     const after = replay(game.moves);
     const made = after.move({ from, to, promotion });
     setAnnouncement(describeMove(made, after, game.playerColor));
-    setTurn(playMove({ game, clock }, { from, to, promotion }, performance.now()));
   }
+
+  function announceLoss(lost: Game) {
+    setAnnouncement(describeOutcome(gameOutcome(lost)!, lost.playerColor));
+  }
+
+  // Watches for the running clock reaching zero (CLOCK-05).
+  const checkTime = useEffectEvent(() => {
+    const next = timeOut({ game, clock }, performance.now());
+    if (next.game === game) return;
+    setTurn(next);
+    announceLoss(next.game);
+  });
+  const clockRunning = playing && clock.since !== undefined;
+  useEffect(() => {
+    if (!clockRunning) return;
+    const timer = setInterval(checkTime, 100);
+    return () => clearInterval(timer);
+  }, [clockRunning]);
 
   const bot = useRef<BotPolicy>(undefined);
   useEffect(
