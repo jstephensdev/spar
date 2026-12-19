@@ -17,10 +17,10 @@ Each spec describes one feature as numbered acceptance criteria: behavior a user
 
 ## Conventions
 
-- **IDs** like `CLOCK-06` are permanent: never renumber or reuse one. New criteria take the next number.
+- **IDs** like `CLOCK-05` are permanent: never renumber or reuse one. New criteria take the next number.
 - **Tags:** `[M5]` gives a criterion's milestone when a spec spans several. `[manual]` means it's checked by hand, not by an automated test. _(proposed)_ means the detail hasn't been decided yet.
 - **Tests** start their names with the IDs they cover:
   ```ts
-  test("CLOCK-06: timeout against a lone king is a draw", () => { … });
+  test("CLOCK-05: running out of time loses the game", () => { … });
   ```
 - **When behavior changes,** update the spec in the same pull request.

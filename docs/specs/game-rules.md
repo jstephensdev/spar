@@ -32,8 +32,7 @@ Takebacks, draw offers, premoves, variants such as Chess960.
 
   type Outcome =
     | { kind: "win";  winner: Color; reason: "checkmate" | "timeout" | "resignation" }
-    | { kind: "draw"; reason: "stalemate" | "threefold" | "fifty-move"
-                           | "insufficient-material" | "timeout-vs-insufficient-material" };
+    | { kind: "draw"; reason: "stalemate" | "threefold" | "fifty-move" | "insufficient-material" };
   ```
 
 - Game states:
