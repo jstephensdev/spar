@@ -19,6 +19,14 @@ export function timeOut(turn: Turn, now: number): Turn {
   return { game: { ...game, lostBy: "timeout" }, clock: endTurn(clock, now) };
 }
 
+/** The turn once the player has resigned (RULES-08), on either side's turn. */
+export function resign(turn: Turn, now: number): Turn {
+  const checked = timeOut(turn, now);
+  if (gameOutcome(checked.game)) return checked;
+  const { game, clock } = checked;
+  return { game: { ...game, lostBy: "resignation" }, clock: endTurn(clock, now) };
+}
+
 /**
  * The game and the player's clock once the side to move has made this move, at
  * `now` milliseconds. The player's moves record the time left (CLOCK-11). A move

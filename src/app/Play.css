@@ -36,6 +36,10 @@
   color: #7a0000;
 }
 
+.controls {
+  margin-top: 0.5rem;
+}
+
 .game-over {
   display: flex;
   flex-wrap: wrap;
@@ -49,8 +53,29 @@
   margin: 0;
 }
 
-.game-over button {
+.controls button,
+.game-over button,
+.resign-dialog button {
   min-height: 2.75rem;
   padding: 0 1rem;
   font: inherit;
+}
+
+.resign-dialog {
+  border: 1px solid #143a5c;
+  border-radius: 0.5rem;
+  text-align: center;
+}
+
+.resign-dialog p {
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+
+.resign-dialog button + button {
+  margin-left: 0.5rem;
+}
+
+.resign-dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
 }

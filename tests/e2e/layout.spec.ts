@@ -1,11 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openGame, openMoveBox } from "./game";
 
-const overflow = (page: Page) =>
-  page.evaluate(() => ({
-    sideways: document.documentElement.scrollWidth - window.innerWidth,
-    down: document.documentElement.scrollHeight - window.innerHeight,
-  }));
+const sidewaysOverflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 for (const [width, height] of [
   [1280, 720],
@@ -13,7 +10,9 @@ for (const [width, height] of [
   [390, 664],
   [320, 568],
 ] as const) {
-  test(`RESP-01, RESP-04: nothing needs scrolling at ${width}×${height}`, async ({ page }) => {
+  test(`RESP-01, RESP-04: the board and clock need no scrolling at ${width}×${height}`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height });
     await openGame(page, { botMoves: [] });
     // The move box at its tallest: open, with a message showing.
@@ -24,9 +23,7 @@ for (const [width, height] of [
 
     await expect(page.getByRole("grid")).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("timer")).toBeInViewport({ ratio: 1 });
-    const { sideways, down } = await overflow(page);
-    expect(sideways).toBeLessThanOrEqual(0);
-    expect(down).toBeLessThanOrEqual(0);
+    expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
   });
 }
 

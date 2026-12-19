@@ -7,7 +7,7 @@ export type Game = {
   playerColor: Color;
   moves: readonly GameMove[];
   /** How the player lost, when the board doesn't show it. */
-  lostBy?: "timeout";
+  lostBy?: "timeout" | "resignation";
 };
 
 /**

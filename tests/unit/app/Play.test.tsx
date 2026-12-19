@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -346,6 +346,19 @@ describe("the clock", () => {
     return view;
   }
 
+  test("RULES-08, CLOCK-05: your clock keeps running while Resign asks", async () => {
+    await startRunning();
+    fireEvent.click(resignButton()!);
+
+    await wait(60_000);
+    expect(clock()).toHaveTextContent("14:00");
+    await wait(FIFTEEN_MINUTES);
+
+    expect(dialog()).not.toBeInTheDocument();
+    expect(announcement()).toHaveTextContent("Bot wins on time.");
+    expect(newGameButton()).toHaveFocus();
+  });
+
   test("A11Y-11: the time left is announced at 5:00, 1:00, 0:30 and 0:10", async () => {
     await startRunning();
     expect(warning()).toHaveAttribute("aria-live", "polite");
@@ -375,4 +388,74 @@ describe("the clock", () => {
     expect(warningIcon()).toHaveAttribute("aria-hidden", "true");
     expect(document.querySelector(".player-clock")).toHaveAttribute("data-low");
   });
+});
+
+const resignButton = () => screen.queryByRole("button", { name: "Resign" });
+const dialog = () => screen.queryByRole("dialog", { name: "Resign this game?" });
+const choice = (name: string) => within(dialog()!).getByRole("button", { name });
+
+async function askToResign(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(resignButton()!);
+}
+
+test("FLOW-06, RULES-08, A11Y-03: Resign asks first, with Keep playing focused", async () => {
+  const { user } = start(fakeBot());
+
+  await askToResign(user);
+
+  const buttons = within(dialog()!).getAllByRole("button");
+  expect(buttons.map((button) => button.textContent)).toEqual(["Keep playing", "Resign"]);
+  expect(choice("Keep playing")).toHaveFocus();
+});
+
+test("RULES-08, A11Y-03: Keep playing goes back to the game", async () => {
+  const { user } = start(fakeBot());
+  await askToResign(user);
+
+  await user.click(choice("Keep playing"));
+
+  expect(dialog()).not.toBeInTheDocument();
+  expect(resignButton()).toHaveFocus();
+  expect(board()).not.toHaveAttribute("aria-readonly");
+});
+
+test("RULES-08, RULES-12, A11Y-10: confirming ends the game as a win for the bot", async () => {
+  const { user } = start(fakeBot());
+  await askToResign(user);
+
+  await user.click(choice("Resign"));
+
+  expect(dialog()).not.toBeInTheDocument();
+  expect(screen.getByText("You resigned. Bot wins.", { selector: ".game-over p" })).toBeVisible();
+  expect(announcement()).toHaveTextContent("You resigned. Bot wins.");
+  expect(board()).toHaveAttribute("aria-readonly", "true");
+  expect(resignButton()).not.toBeInTheDocument();
+  expect(newGameButton()).toHaveFocus();
+});
+
+test("RULES-08, RULES-12: resigning on the bot's turn stops its move", async () => {
+  const bot = fakeBot("e7e5");
+  const { user, click } = start(bot);
+  await click("e2", "e4");
+  await askToResign(user);
+
+  await user.click(choice("Resign"));
+  // Longer than the bot takes to move.
+  await new Promise((done) => setTimeout(done, 700));
+
+  expect(square("e5")).toHaveAccessibleName("e5, empty");
+  expect(announcement()).toHaveTextContent("You resigned. Bot wins.");
+});
+
+test("RULES-08: there's no Resign once the bot has stopped working", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const bot = fakeBot();
+  bot.chooseMove = () => Promise.reject(new Error("crashed"));
+  const { click } = start(bot);
+
+  await click("e2", "e4");
+  await screen.findByText(/stopped working/);
+
+  expect(resignButton()).not.toBeInTheDocument();
+  warn.mockRestore();
 });

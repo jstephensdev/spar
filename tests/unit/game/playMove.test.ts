@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { newClock, timeLeft } from "../../../src/game/clock";
 import type { Game } from "../../../src/game/newGame";
-import { gameOutcome, playMove, timeOut } from "../../../src/game/playMove";
+import { gameOutcome, playMove, resign, timeOut } from "../../../src/game/playMove";
 
 const FIFTEEN_MINUTES = 15 * 60_000;
 
@@ -84,4 +84,30 @@ test("RULES-12: after a timeout, no move is made", () => {
   const over = timeOut(running(), FIFTEEN_MINUTES);
 
   expect(playMove(over, { from: "g1", to: "f3" }, FIFTEEN_MINUTES)).toBe(over);
+});
+
+test("RULES-08, RULES-12: resigning on your turn is a loss, and stops the clock", () => {
+  const turn = resign(running(), 4_000);
+
+  expect(gameOutcome(turn.game)).toEqual({ kind: "win", winner: "b", reason: "resignation" });
+  expect(timeLeft(turn.clock, 60_000)).toBe(FIFTEEN_MINUTES - 4_000);
+});
+
+test("RULES-08: you can resign on the bot's turn", () => {
+  const turn = resign(play("b"), 1_000);
+
+  expect(gameOutcome(turn.game)).toEqual({ kind: "win", winner: "w", reason: "resignation" });
+});
+
+test("CLOCK-05, RULES-08: resigning after your time ran out is a loss on time", () => {
+  const turn = resign(running(), FIFTEEN_MINUTES);
+
+  expect(gameOutcome(turn.game)).toMatchObject({ reason: "timeout" });
+});
+
+test("RULES-12: a finished game can't be resigned", () => {
+  // 1. f3 e5 2. g4 Qh4#
+  const over = play("w", ["f2f3", 0], ["e7e5", 0], ["g2g4", 0], ["d8h4", 0]);
+
+  expect(resign(over, 1_000)).toBe(over);
 });
