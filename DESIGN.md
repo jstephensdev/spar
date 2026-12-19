@@ -37,7 +37,7 @@ Specs are kept up to date with the code: when behavior changes, its spec changes
 | Platform | Web app, local-only, no backend | Keeps the focus on the bot; nothing to host or secure |
 | Language / UI | TypeScript, React, Vite | Typed, fast tooling, widely understood |
 | Rules | chess.js is the single source of truth; Stockfish only suggests moves | Stockfish's UCI interface can't validate moves, report how a game ended, or produce notation |
-| Engine | Stockfish (WebAssembly) in a Web Worker | Strong and free; keeps the UI responsive while it thinks |
+| Engine | Stockfish (WebAssembly, lite single-threaded) in a Web Worker | Strong and free; keeps the UI responsive while it thinks |
 | Board | Built from scratch, with its own SVG pieces | Shows frontend skill; full control over accessibility and touch |
 | Rating | Glicko-2 | Tracks uncertainty, so a new player's rating settles within 5–10 games |
 | Difficulty | Player picks a mode in Settings, set above their rating; it stays until changed | People improve fastest when stretched; the player stays in control |
@@ -50,7 +50,7 @@ Specs are kept up to date with the code: when behavior changes, its spec changes
 | Mobile | Mobile-first, installable PWA | Most casual chess is on phones; installing protects games from Safari's 7-day data deletion |
 | Development | Test-driven: red, green, refactor, starting from each spec criterion | Criteria become tests first, so code is tested by construction |
 | Containers | Docker for dev, tests and an nginx production image | Repeatable environment; all tests run locally before every push |
-| Hosting | Netlify, deployed by the project owner | Static hosting that can set the headers multi-threaded Stockfish needs |
+| Hosting | Netlify, deployed by the project owner | Static hosting that can set the headers Spar needs |
 | License | GPL-3.0 | Required to bundle Stockfish (GPL-3.0) |
 
 ## Architecture
