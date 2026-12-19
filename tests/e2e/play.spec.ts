@@ -206,3 +206,22 @@ test("CLOCK-09: hiding the page pauses your clock and the bot", async ({ page })
   await expect(page.getByRole("timer")).toHaveText(/^(15:00|14:5\d)$/);
   await expect(page.getByRole("grid")).not.toHaveAttribute("aria-readonly");
 });
+
+test("FLOW-06, FLOW-14: the move list is open on wide screens, not phones", async ({
+  page,
+  viewport,
+}) => {
+  await openGame(page, { botMoves: ["e7e5"] });
+  await playMoves(page, "e2 e4");
+  await expect(page.getByRole("status")).toHaveText("Bot played pawn to e5.");
+  const list = page.getByRole("list", { name: "Moves" });
+
+  if (viewport!.width < 600) {
+    await expect(list).toBeHidden();
+    await expect(page.locator(".move-list summary")).toContainText("1… e5");
+    await page.locator(".move-list summary").press("Enter");
+  }
+
+  await expect(list).toHaveText("1. e4 e5");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
