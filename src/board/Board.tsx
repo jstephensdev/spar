@@ -1,8 +1,9 @@
 import { Chess, type Color, type PieceSymbol, type Square } from "chess.js";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { Piece, pieceName } from "./Piece";
 import { PromotionPicker } from "./PromotionPicker";
+import { useDrag } from "./useDrag";
 import "./Board.css";
 
 const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
@@ -65,19 +66,39 @@ export function Board({
   const [pending, setPending] = useState<{ from: Square; to: Square; position: string }>();
   const promoting = inputEnabled && pending?.position === position ? pending : undefined;
 
+  // Only the side to move has pieces that can be selected.
+  const isOwn = (square: Square) => chess.get(square)?.color === chess.turn();
+
+  /** Makes the move, or opens the picker first. False if it isn't legal. */
+  function tryMove(from: Square, to: Square) {
+    const move = legalMoves.find((legal) => legal.from === from && legal.to === to);
+    if (!move) return false;
+    if (move.promotion) setPending({ from, to, position });
+    else onMove({ from, to });
+    setSelection(undefined);
+    return true;
+  }
+
   function choose(square: Square) {
     if (!inputEnabled) return;
-    const move = destinations.find((destination) => destination.to === square);
-    if (selected && move) {
-      if (move.promotion) setPending({ from: selected, to: square, position });
-      else onMove({ from: selected, to: square });
-      setSelection(undefined);
-      return;
-    }
-    // Only the side to move has pieces that can be selected.
-    const own = chess.get(square)?.color === chess.turn();
-    setSelection(own && square !== selected ? { square, position } : undefined);
+    if (selected && tryMove(selected, square)) return;
+    setSelection(isOwn(square) && square !== selected ? { square, position } : undefined);
   }
+
+  const { dragging, handlersFor, isClickAfterDrag } = useDrag({
+    position,
+    canDrag: (square) => inputEnabled && isOwn(square),
+    onStart: (from) => setSelection({ square: from, position }),
+    onDrop(from, to) {
+      // Input may have been switched off during the drag.
+      if (!inputEnabled || from === to) return;
+      if (to && tryMove(from, to)) {
+        gridRef.current?.querySelector<HTMLElement>(`[data-square="${to}"]`)?.focus();
+      } else {
+        setSelection(undefined);
+      }
+    },
+  });
 
   function closePicker(promotion?: PieceSymbol) {
     if (!promoting) return;
@@ -132,6 +153,7 @@ export function Board({
               const square = `${file}${rank}` as const;
               const piece = chess.get(square);
               const move = destinations.find((destination) => destination.to === square);
+              const drag = inputEnabled && dragging?.from === square ? dragging : undefined;
 
               return (
                 <div
@@ -149,7 +171,15 @@ export function Board({
                   data-shade={(row + column) % 2 === 0 ? "light" : "dark"}
                   tabIndex={square === tabStop ? 0 : -1}
                   onFocus={() => setLastFocused(square)}
-                  onClick={() => choose(square)}
+                  data-dragging={drag ? true : undefined}
+                  style={
+                    drag &&
+                    ({ "--drag-x": `${drag.x}px`, "--drag-y": `${drag.y}px` } as CSSProperties)
+                  }
+                  onClick={() => {
+                    if (!isClickAfterDrag()) choose(square);
+                  }}
+                  {...handlersFor(square)}
                   onKeyDown={(event) => handleKey(event, square, row, column)}
                 >
                   {piece && <Piece {...piece} />}
