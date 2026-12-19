@@ -138,3 +138,19 @@ test("CLOCK-05, A11Y-10: running out of time ends the game", async ({ page }) =>
   await expect(page.getByRole("button", { name: "New game" })).toBeInViewport({ ratio: 1 });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("CLOCK-08, A11Y-14: under 30 seconds your clock turns red, with an icon", async ({ page }) => {
+  await page.clock.install();
+  await openGame(page, { botMoves: ["e7e5"] });
+  await playMoves(page, "e2 e4");
+  await expect(page.getByRole("status")).toHaveText("Bot played pawn to e5.");
+  const clock = page.locator(".player-clock");
+
+  await page.clock.fastForward("14:35");
+
+  await expect(clock.locator("svg")).toBeVisible();
+  await expect(clock).toHaveCSS("color", "rgb(122, 0, 0)");
+  await expect(page.getByTestId("clock-warning")).toHaveText("30 seconds left on your clock.");
+  // A11Y-13: the red is checked for contrast here.
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

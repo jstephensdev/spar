@@ -16,7 +16,7 @@ A whole game can be played with only a keyboard or only a screen reader. WCAG su
 - **A11Y-08** Each square's accessible name gives its coordinate and contents, such as "e4, white knight" or "d5, empty". [1.3.1, 4.1.2]
 - **A11Y-09** Each move is announced in a polite live region in spoken form, such as "Bot played knight to f3, check." [4.1.3]
 - **A11Y-10** Check, the end of the game, the result and the rating change are announced. [4.1.3]
-- **A11Y-11** Clocks are announced at 5 minutes, 1 minute, 30 seconds and 10 seconds, never every second, and can be read on demand.
+- **A11Y-11** The player's clock is announced at 5 minutes, 1 minute, 30 seconds and 10 seconds, never every second, and can be read on demand.
 - **A11Y-12** Each screen has its own page title and a logical heading structure. [2.4.2, 1.3.1]
 - **A11Y-13** Text contrast is at least 4.5:1; pieces, highlights and focus indicators at least 3:1. [1.4.3, 1.4.11]
 - **A11Y-14** Color is never the only signal: legal moves use dots or rings, the last move a marker, check an outline, and a low clock an icon. [1.4.1]

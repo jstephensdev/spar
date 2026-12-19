@@ -334,4 +334,45 @@ describe("the clock", () => {
     expect(announcement()).toHaveTextContent("Bot wins on time.");
     vi.mocked(performance.now).mockRestore();
   });
+
+  const warning = () => screen.getByTestId("clock-warning");
+  const warningIcon = () => document.querySelector(".player-clock svg");
+
+  /** Starts the clock running, half a second ago. */
+  async function startRunning() {
+    const view = startTimed(fakeBot("e7e5"));
+    view.move("e2", "e4");
+    await wait(1_000);
+    return view;
+  }
+
+  test("A11Y-11: the time left is announced at 5:00, 1:00, 0:30 and 0:10", async () => {
+    await startRunning();
+    expect(warning()).toHaveAttribute("aria-live", "polite");
+    expect(warning()).toBeEmptyDOMElement();
+
+    await wait(10 * 60_000);
+    expect(warning()).toHaveTextContent("5 minutes left on your clock.");
+    await wait(4 * 60_000);
+    expect(warning()).toHaveTextContent("1 minute left on your clock.");
+    await wait(30_000);
+    expect(warning()).toHaveTextContent("30 seconds left on your clock.");
+    await wait(20_000);
+    expect(warning()).toHaveTextContent("10 seconds left on your clock.");
+    // The moves keep their own live region, so neither cuts the other off.
+    expect(announcement()).toHaveTextContent("Bot played pawn to e5.");
+  });
+
+  test("CLOCK-08, A11Y-14: under 30 seconds the clock gets a warning icon", async () => {
+    await startRunning();
+
+    await wait(14 * 60_000 + 29_000);
+    expect(clock()).toHaveTextContent("0:31");
+    expect(warningIcon()).not.toBeInTheDocument();
+
+    await wait(2_000);
+    expect(clock()).toHaveTextContent("0:29");
+    expect(warningIcon()).toHaveAttribute("aria-hidden", "true");
+    expect(document.querySelector(".player-clock")).toHaveAttribute("data-low");
+  });
 });

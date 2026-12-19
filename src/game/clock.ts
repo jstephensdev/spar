@@ -54,3 +54,23 @@ export function formatTime(ms: number): string {
   const seconds = Math.ceil(ms / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
+
+/** Under 30 seconds, the clock looks different (CLOCK-08). */
+export function isLow(ms: number): boolean {
+  return ms < 30_000;
+}
+
+// Shortest first, so the first one reached is the latest (A11Y-11).
+const WARNINGS = [
+  [10_000, "10 seconds"],
+  [30_000, "30 seconds"],
+  [60_000, "1 minute"],
+  [5 * 60_000, "5 minutes"],
+] as const;
+
+/** What to tell screen readers with this much time left, or "" for nothing. */
+export function clockWarning(ms: number): string {
+  const reached = WARNINGS.find(([mark]) => ms <= mark);
+  // At zero the end of the game is announced instead.
+  return reached && ms > 0 ? `${reached[1]} left on your clock.` : "";
+}
