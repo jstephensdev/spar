@@ -2,23 +2,26 @@
 
 Milestone 4 · Prefix `STORE`
 
-Keep every game and the player's profile in the browser, with a way to back them up.
+Keep the player's games and profile in the browser, with a way to back them up.
 
 ## Acceptance criteria
 - **STORE-01** A game in progress is saved after every move.
 - **STORE-02** A finished game is saved with its outcome, end time, ratings and full move record.
 - **STORE-03** At most one game is in progress at a time.
 - **STORE-04** Finished games can be listed newest first.
-- **STORE-05** The player can export all games and their profile as one JSON file.
+- **STORE-05** The player can export all stored games and their profile as one JSON file.
 - **STORE-06** The player can import an exported file. Games already stored (same ID) are skipped, and the player is told how many were imported and skipped.
 - **STORE-07** The player can export games as PGN, with clock times.
 - **STORE-08** Spar asks the browser for persistent storage the first time it saves a game.
 - **STORE-09** A storage schema upgrade keeps all existing data, from any older version.
 - **STORE-10** If an upgrade is blocked because Spar is open in another tab, the player is told to close it or reload.
 - **STORE-11** If saving fails, the player is told; if storage is full, the message suggests exporting.
+- **STORE-12** Spar keeps at most 1,000 finished games. Saving one more removes the oldest; the player's rating and profile are unaffected.
+- **STORE-13** No game is removed without the player first being prompted to export. Starting a new game with 1,000 finished games stored says that finishing it will remove the oldest, and offers to export, continue or cancel _(proposed)_.
+- **STORE-14** An import that would take the total past 1,000 keeps the newest 1,000, after the same prompt to export _(proposed)_.
 
 ## Out of scope
-Deleting games _(proposed)_; syncing across devices.
+Deleting games by hand _(proposed)_; syncing across devices.
 
 ## Notes
 - Plain IndexedDB, no wrapper library, behind this interface:
@@ -66,6 +69,7 @@ Deleting games _(proposed)_; syncing across devices.
     rd: number;
     volatility: number;
     gamesPlayed: number;
+    mode?: Mode;               // chosen difficulty; unset until picked
     lastPlayedAt?: number;
   }
   ```

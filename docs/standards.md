@@ -39,7 +39,7 @@ Mobile-first: styles are written for phones first, with larger layouts added on 
 - **RESP-05** Mobile browser toolbars never cut off the layout, and nothing sits under a notch or home indicator.
 - **RESP-06** Replay follows the same layout rules as Play.
 - **RESP-07** Dragging a piece never scrolls the page.
-- **RESP-08** On screens narrower than 600 CSS pixels _(proposed)_, the text move box starts collapsed, so the keyboard doesn't cover the board.
+- **RESP-08** On screens narrower than 600 CSS pixels, the text move box starts collapsed, so the keyboard doesn't cover the board.
 - **RESP-09** Where supported, the screen stays awake during a game.
 - **RESP-10** A full game, including installing and playing offline, works on a real iPhone in Safari. `[manual]`
 

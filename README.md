@@ -15,7 +15,7 @@ A good sparring partner doesn't let you win every game, and doesn't crush you ei
 ## Features
 
 - **Adaptive opponent:** the bot's strength follows your rating, using a weakened Stockfish engine with human-like move choices and timing.
-- **Choose your challenge:** pick a mode before each game:
+- **Choose your challenge:** pick a mode in Settings:
 
   | Mode | Bot strength | You should win about |
   |---|---|---|
@@ -25,7 +25,7 @@ A good sparring partner doesn't let you win every game, and doesn't crush you ei
 
 - **15-minute games:** a 15+0 clock, with every way a game can end handled correctly.
 - **Glicko-2 rating:** moves quickly while Spar is still learning your level, then settles.
-- **Game history and replay:** every game is saved, and you can step through any past game with the clocks as they stood at each move.
+- **Game history and replay:** your latest 1,000 games are saved, and you can step through any of them with the clocks as they stood at each move.
 - **Accessible:** built to WCAG 2.2 AA. Play with a mouse, the keyboard, or a screen reader, or type your moves in algebraic notation.
 - **Mobile-friendly:** a responsive layout from small phones to desktops, with tap-to-move on touch screens.
 - **Installable and offline:** add Spar to your home screen and play without a connection.
@@ -73,7 +73,13 @@ Each feature's behavior is written as numbered acceptance criteria, and tests na
 
 ## Getting started
 
-Full setup instructions will be added once the first milestone is in place. Spar will run in Docker at fixed addresses:
+You only need Docker.
+
+```bash
+docker compose up --build -V dev
+```
+
+The other commands (tests, production image) are in [CLAUDE.md](CLAUDE.md#commands). Spar runs at fixed addresses:
 
 | | Address |
 |---|---|
@@ -93,6 +99,9 @@ src/
   storage/   game storage (IndexedDB)
   replay/    game history and replay (React)
   app/       screens and routing (React)
+tests/
+  unit/      unit and component tests, by feature
+  e2e/       end-to-end tests (Playwright)
 ```
 
 ## License

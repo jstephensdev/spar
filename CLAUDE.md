@@ -27,4 +27,14 @@ A local-only web app for playing 15+0 chess games against an adaptive bot, with 
 - Don't deploy. The owner deploys to Netlify.
 
 ## Commands
-To be added once the project is set up in milestone 1.
+There's no Node on the host: run everything through Docker.
+
+```bash
+docker compose up --build -V dev                                # dev server, http://localhost:5173
+docker compose run --rm --build test                            # format check, lint, type-check, unit and component tests
+docker compose run --rm --build test npm run test:watch         # TDD loop
+docker compose up --build --exit-code-from e2e e2e              # end-to-end and axe-core, against the production image
+docker compose up --build web                                   # production image, http://localhost:8080
+docker compose run --rm --build test npm run format             # apply Prettier
+docker compose run --rm --build dev npm install <package>       # add an approved dependency
+```

@@ -2,7 +2,7 @@
 
 > An adaptive chess opponent that plays just above your level.
 
-Spar is a web app for playing timed chess games against a bot whose strength adapts to your rating. Every game is saved locally and can be replayed move by move.
+Spar is a web app for playing timed chess games against a bot whose strength adapts to your rating. Games are saved locally and can be replayed move by move.
 
 This is the design overview for version 1. The details are in:
 - [`docs/specs/`](docs/specs/README.md): what each feature does, as numbered, testable acceptance criteria
@@ -15,7 +15,7 @@ Specs are kept up to date with the code: when behavior changes, its spec changes
 
 - Play a full **15-minute (15+0)** game against a bot, in the browser.
 - The bot adapts to the player's **Glicko-2 rating** and plays slightly **above** it by default, so the player is stretched rather than coasting.
-- Every game is **stored locally** and can be **replayed**, including clock times.
+- Games are **stored locally** (the latest 1,000) and can be **replayed**, including clock times.
 - **Accessible:** meets **WCAG 2.2 Level AA**. A whole game can be played with only a keyboard or a screen reader.
 - **Mobile-friendly:** responsive and mobile-first, from a 320 px phone to a desktop, and an **installable PWA** that works offline.
 - **Runs in Docker** for development, testing and production-like builds.
@@ -40,7 +40,7 @@ Specs are kept up to date with the code: when behavior changes, its spec changes
 | Engine | Stockfish (WebAssembly) in a Web Worker | Strong and free; keeps the UI responsive while it thinks |
 | Board | Built from scratch, with its own SVG pieces | Shows frontend skill; full control over accessibility and touch |
 | Rating | Glicko-2 | Tracks uncertainty, so a new player's rating settles within 5–10 games |
-| Difficulty | Player picks a mode each game, set above their rating | People improve fastest when stretched; the player stays in control |
+| Difficulty | Player picks a mode in Settings, set above their rating; it stays until changed | People improve fastest when stretched; the player stays in control |
 | Time control | 15+0 | Matches the original inspiration; one time control keeps calibration simple |
 | Timeouts | Standard rules: a loss, or a draw if the opponent can't mate | What players expect; matches FIDE, Lichess and Chess.com |
 | Interruptions | Clocks pause when the app is hidden; games resume after closing | A phone call shouldn't lose a game; personal app, no one to cheat |
@@ -67,7 +67,7 @@ A milestone is done when its specs' criteria pass, the [standards](docs/standard
 
 | # | Milestone | Specs | Done when |
 |---|---|---|---|
-| 1 | Board + pieces | [Board](docs/specs/board.md) | Both sides can be played legally on one screen, by mouse, touch, keyboard and screen reader. Runs in Docker |
+| 1 | Board + pieces | [Board](docs/specs/board.md) | Both sides can be played legally on one screen, by mouse, touch, keyboard and screen reader, including typed moves (A11Y-05). Runs in Docker |
 | 2 | Bot opponent | [Game rules](docs/specs/game-rules.md), [Adaptive bot](docs/specs/adaptive-bot.md) | A full game against full-strength Stockfish |
 | 3 | Clock + game endings | [Clock](docs/specs/clock.md), [Game rules](docs/specs/game-rules.md) | A 15+0 game ends correctly in every way it can |
 | 4 | Save + replay | [Storage](docs/specs/storage.md), [Replay](docs/specs/replay.md), [PWA](docs/specs/pwa.md) | Games are stored and replayable; export/import works; Spar installs and plays offline |
