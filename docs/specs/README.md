@@ -6,7 +6,7 @@ Each spec describes one feature as numbered acceptance criteria: behavior a user
 |---|---|---|
 | [Board](board.md) | `BOARD` | 1 |
 | [Game rules](game-rules.md) | `RULES` | 2–3 |
-| [Adaptive bot](adaptive-bot.md) | `BOT` | 2, 5 |
+| [Adaptive bot](adaptive-bot.md) | `BOT` | 2, 3, 5 |
 | [Clock](clock.md) | `CLOCK` | 3 |
 | [Storage](storage.md) | `STORE` | 4 |
 | [Replay](replay.md) | `REPLAY` | 4 |

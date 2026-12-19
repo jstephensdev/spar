@@ -1,20 +1,21 @@
 # Adaptive bot
 
-Milestones 2 and 5 · Prefix `BOT`
+Milestones 2, 3 and 5 · Prefix `BOT`
 
 The bot plays at a strength set from the player's rating and chosen mode, usually a little above the player, at a believable human pace. In milestone 2 it plays at full strength; milestone 5 adds the adaptation.
 
 ## Acceptance criteria
 - **BOT-01** The board, clocks and controls stay responsive while the bot is thinking. `[M2]`
-- **BOT-02** The bot never moves instantly: every move takes at least 500 ms _(proposed)_. `[M2]`
+- **BOT-02** The bot never moves instantly: every move takes at least 500 ms. `[M2]`
 - **BOT-03** When the bot has only one legal move, it plays it after the minimum time. `[M2]`
-- **BOT-04** The bot never runs out of time: it plays faster as its time runs low. `[M2]`
+- **BOT-04** The bot never runs out of time: it plays faster as its time runs low. `[M3]`
 - **BOT-05** The bot's target rating is the player's rating plus the mode's offset: Warm-up +0, Spar +75, Challenge +175. `[M5]`
 - **BOT-06** The target rating is kept between 400 and 2800. `[M5]`
 - **BOT-07** Given the same seed, moves so far and engine output, the bot chooses the same move. `[M5]`
 - **BOT-08** Each game stores the bot's seed, policy ID (with version), target rating, measured rating and rating deviation (RD). `[M5]`
 - **BOT-09** Lower targets produce weaker play: in calibration runs, the bot's average loss per move rises as the target falls. `[M5]` `[manual]`
 - **BOT-10** The bot's measured strength from calibration is what's stored as its rating and used in rating updates. `[M5]` `[manual]`
+- **BOT-11** A generic robot picture, labelled "Bot", sits above the board as the opponent. It doesn't move or react. `[M2]`
 
 ## Out of scope
 Maia, opening books, automatic difficulty selection, the bot resigning or offering draws.
