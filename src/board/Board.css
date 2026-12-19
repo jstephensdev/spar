@@ -103,3 +103,29 @@
   grid-column: 1 / -1;
   align-content: center;
 }
+
+/* Each highlight has its own shape, so color is never the only signal (A11Y-14). */
+
+/* Last move: a triangle in each corner. */
+.board-square[data-last-move] {
+  background-image:
+    linear-gradient(to top left, transparent 50%, #143a5c 50%),
+    linear-gradient(to top right, transparent 50%, #143a5c 50%),
+    linear-gradient(to bottom left, transparent 50%, #143a5c 50%),
+    linear-gradient(to bottom right, transparent 50%, #143a5c 50%);
+  background-position:
+    top left,
+    top right,
+    bottom left,
+    bottom right;
+  background-size: 22% 22%;
+  background-repeat: no-repeat;
+}
+
+/* Check: a double red outline. */
+.board-square[data-check]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 6px double #7a0000;
+}

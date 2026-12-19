@@ -27,11 +27,23 @@ type BoardProps = {
   legalMoves: readonly (BoardMove & { captured?: string })[];
   /** False on the bot's turn, after a game and in replay. */
   inputEnabled: boolean;
+  /** The move that led to this position, to highlight. */
+  lastMove?: BoardMove;
+  /** The square of a king in check, to highlight. */
+  checkSquare?: Square;
   /** Called when the player picks a move. The board doesn't change the position. */
   onMove: (move: BoardMove) => void;
 };
 
-export function Board({ position, orientation, legalMoves, inputEnabled, onMove }: BoardProps) {
+export function Board({
+  position,
+  orientation,
+  legalMoves,
+  inputEnabled,
+  lastMove,
+  checkSquare,
+  onMove,
+}: BoardProps) {
   // chess.js only reads the FEN here. The board holds no game logic.
   const chess = new Chess(position);
   const ranks = orientation === "w" ? RANKS : [...RANKS].reverse();
@@ -130,6 +142,8 @@ export function Board({ position, orientation, legalMoves, inputEnabled, onMove 
                   aria-selected={square === selected || undefined}
                   aria-describedby={move ? legalMoveId : undefined}
                   data-square={square}
+                  data-last-move={square === lastMove?.from || square === lastMove?.to || undefined}
+                  data-check={square === checkSquare || undefined}
                   data-marker={move && (move.captured ? "capture" : "move")}
                   // The top left square is light from either side.
                   data-shade={(row + column) % 2 === 0 ? "light" : "dark"}
