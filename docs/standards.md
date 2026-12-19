@@ -33,26 +33,26 @@ The game clock falls under WCAG's "essential" exception for time limits [2.2.1].
 Mobile-first: styles are written for phones first, with larger layouts added on top.
 
 - **RESP-01** Every screen works from 320 CSS pixels wide to desktop, in portrait and landscape, without horizontal scrolling. [1.4.10]
-- **RESP-02** On a phone in portrait, Play shows the bot's clock, the full-width board, the player's clock, the move list as an expandable strip, then the controls (see the sketch below).
-- **RESP-03** On wider screens, the board is on the left and a side panel on the right holds the clocks, move list and controls.
-- **RESP-04** The whole board is always visible without scrolling.
+- **RESP-02** Play is one column: the bot, the full-width board (up to 40rem), the player's clock, the move list, then the controls (see the sketch below).
+- **RESP-03** On screens wider than they are tall, and at least 480 CSS pixels wide, a panel to the right of the board holds the clock, move list and controls.
+- **RESP-04** The whole board and the player's clock are visible without scrolling, and on short screens the board stays large. The rest may need scrolling.
 - **RESP-05** Mobile browser toolbars never cut off the layout, and nothing sits under a notch or home indicator.
 - **RESP-06** Replay follows the same layout rules as Play.
 - **RESP-07** Dragging a piece never scrolls the page.
 - **RESP-08** On screens narrower than 600 CSS pixels, the text move box starts collapsed, so the keyboard doesn't cover the board.
-- **RESP-09** Where supported, the screen stays awake during a game.
+- **RESP-09** Where supported, the screen stays awake during a game. `[M6]`
 - **RESP-10** A full game, including installing and playing offline, works on a real iPhone in Safari. `[manual]`
 
 ```
 ┌────────────────────┐
-│ Bot      ⏱ 14:32   │
+│ Bot                │
 │ ┌────────────────┐ │
 │ │     board      │ │
 │ │  (full width)  │ │
 │ └────────────────┘ │
-│ You      ⏱ 13:58   │
-│ 1. e4 e5 2. Nf3 …  │
-│ [ Resign ]  [ ⋯ ]  │
+│ Your clock 13:58   │
+│ ▸ Moves  2. Nf3    │
+│ [ Resign ]         │
 └────────────────────┘
 ```
 

@@ -225,3 +225,11 @@ test("FLOW-06, FLOW-14: the move list is open on wide screens, not phones", asyn
   await expect(list).toHaveText("1. e4 e5");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("FLOW-14: an open list says when there are no moves yet", async ({ page }) => {
+  await openGame(page, { botMoves: [] });
+  const list = page.locator(".move-list");
+  if ((await list.getAttribute("open")) === null) await list.locator("summary").press("Enter");
+
+  await expect(page.getByText("No moves yet")).toBeVisible();
+});
