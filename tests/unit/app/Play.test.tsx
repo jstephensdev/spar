@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { expect, test, vi } from "vitest";
@@ -104,7 +104,7 @@ test("RULES-05: a position repeated a third time ends the game", async () => {
   const { click } = start(bot, { moves: ["Nf3", "Nf6", "Ng1", "Ng8", "Nf3", "Nf6"] });
 
   await click("f3", "g1");
-  await announced("The game is a draw.");
+  await announced("Draw by repetition.");
 
   expect(board()).toHaveAttribute("aria-readonly", "true");
   expect(bot.chooseMove).toHaveBeenCalledOnce();
@@ -174,4 +174,53 @@ test("BOT-12: if the engine fails, a message says so and the board stays closed"
   expect(board()).toHaveAttribute("aria-readonly", "true");
   expect(warn).toHaveBeenCalledOnce();
   warn.mockRestore();
+});
+
+const newGameButton = () => screen.queryByRole("button", { name: "New game" });
+
+// 1. f3 e5 2. g4 Qh4#
+async function loseQuickly(bot: BotPolicy) {
+  const view = start(bot, { moves: ["f3", "e5"] });
+  await view.click("g2", "g4");
+  await announced("Bot wins.");
+  return view;
+}
+
+test("RULES-13: the result and a New game button appear only when the game ends", async () => {
+  start(fakeBot());
+  expect(newGameButton()).not.toBeInTheDocument();
+  cleanup();
+
+  await loseQuickly(fakeBot("d8h4"));
+
+  expect(screen.getByText("Bot wins by checkmate.")).toBeInTheDocument();
+  expect(newGameButton()).toBeInTheDocument();
+});
+
+test("RULES-01, FLOW-03: New game starts afresh with your color swapped", async () => {
+  const bot = fakeBot("d8h4", "e2e4");
+  const { user } = await loseQuickly(bot);
+
+  await user.click(newGameButton()!);
+
+  expect(screen.getAllByRole("gridcell")[0]).toHaveAccessibleName("h1, white rook");
+  expect(newGameButton()).not.toBeInTheDocument();
+  // The old engine is stopped, and focus moves to the new board.
+  expect(bot.quit).toHaveBeenCalledOnce();
+  expect(square("h8")).toHaveFocus();
+  // You're Black now, so the bot starts.
+  await announced("Bot played pawn to e4.");
+  expect(square("g4")).toHaveAccessibleName("g4, empty");
+});
+
+test("RULES-14: each new game announces your color", async () => {
+  const { user } = start(fakeBot("d8h4"), { moves: ["f3", "e5"] });
+  await announced("New game. You play White.");
+
+  await user.click(square("g2"));
+  await user.click(square("g4"));
+  await announced("Bot wins.");
+  await user.click(newGameButton()!);
+
+  await announced("New game. You play Black.");
 });

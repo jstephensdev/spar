@@ -1,4 +1,6 @@
 import type { Chess, Color, Move, PieceSymbol } from "chess.js";
+import { describeOutcome } from "./describeOutcome";
+import { outcomeOf } from "./rules";
 
 const NAMES: Record<PieceSymbol, string> = {
   p: "pawn",
@@ -20,9 +22,8 @@ export function describeMove(move: Move, after: Chess, player: Color): string {
   if (after.isCheckmate()) return `${text}, checkmate. ${who} ${who === "You" ? "win" : "wins"}.`;
 
   const sentence = after.inCheck() ? `${text}, check.` : `${text}.`;
-  if (after.isStalemate()) return `${sentence} Stalemate. The game is a draw.`;
-  if (after.isDraw()) return `${sentence} The game is a draw.`;
-  return sentence;
+  const outcome = outcomeOf(after);
+  return outcome ? `${sentence} ${describeOutcome(outcome, player)}` : sentence;
 }
 
 function action(move: Move): string {

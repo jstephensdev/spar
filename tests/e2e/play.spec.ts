@@ -26,7 +26,8 @@ test("BOARD-11, A11Y-09, A11Y-10: the bot's checkmate is announced and ends inpu
 }) => {
   await openGame(page, { botMoves: ["e7e5", "d8h4"] });
   const announcement = page.getByRole("status");
-  await expect(announcement).toBeEmpty();
+  // RULES-14
+  await expect(announcement).toHaveText("New game. You play White.");
 
   // 1. f3 e5 2. g4 Qh4#
   await playMoves(page, "f2 f3 g2 g4");
@@ -81,4 +82,23 @@ test("A11Y-05, RESP-08: moves can be typed, from a box closed on phones", async 
   await box.fill("nf3");
   await box.press("Enter");
   await expect(page.locator('[data-square="f3"]')).toHaveAccessibleName("f3, white knight");
+});
+
+test("RULES-13, RULES-01, FLOW-03: a finished game offers a new one, as the other color", async ({
+  page,
+}) => {
+  await openGame(page, { botMoves: ["e7e5", "d8h4"] });
+  await playMoves(page, "f2 f3 g2 g4");
+
+  const button = page.getByRole("button", { name: "New game" });
+  await expect(page.getByText("Bot wins by checkmate.")).toBeInViewport({ ratio: 1 });
+  await expect(button).toBeInViewport({ ratio: 1 });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  // By keyboard.
+  await button.press("Enter");
+
+  await expect(button).toBeHidden();
+  await expect(page.locator('[data-square="h8"]')).toBeFocused();
+  await expect(page.getByRole("status")).toHaveText("New game. You play Black.");
 });

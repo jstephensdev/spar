@@ -59,13 +59,13 @@ test.each([
     "a stalemate",
     "Qg6",
     "7k/8/8/8/6Q1/8/8/K7 w - - 0 1",
-    "You played queen to g6. Stalemate. The game is a draw.",
+    "You played queen to g6. Draw by stalemate.",
   ],
   [
     "another draw",
     "Kxd2",
     "4k3/8/8/8/8/8/3q4/4K3 w - - 0 1",
-    "You played king takes queen on d2. The game is a draw.",
+    "You played king takes queen on d2. Draw: not enough pieces to checkmate.",
   ],
 ])("A11Y-10: %s is announced", (_, move, position, expected) => {
   expect(announce(move, position)).toBe(expected);
