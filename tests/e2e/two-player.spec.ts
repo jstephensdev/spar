@@ -51,3 +51,16 @@ test("BOARD-07, BOARD-10: a pawn can be promoted", async ({ page }) => {
 
   await expect(square("a8")).toHaveAccessibleName("a8, white knight");
 });
+
+test("BOARD-08, BOARD-09: the last move and a king in check are highlighted", async ({ page }) => {
+  await page.goto("/");
+  const square = (name: string) => page.locator(`[data-square="${name}"]`);
+
+  // 1. e4 f6 2. Qh5+
+  for (const name of "e2 e4 f7 f6 d1 h5".split(" ")) await square(name).click();
+
+  await expect(square("d1")).toHaveAttribute("data-last-move");
+  await expect(square("h5")).toHaveAttribute("data-last-move");
+  await expect(square("e8")).toHaveAttribute("data-check");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

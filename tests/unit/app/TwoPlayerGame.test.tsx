@@ -69,3 +69,24 @@ test("BOARD-07, BOARD-10: a pawn is promoted to the chosen piece", async () => {
   expect(square("a8")).toHaveAccessibleName("a8, white knight");
   expect(square("b7")).toHaveAccessibleName("b7, empty");
 });
+
+const squaresWith = (attribute: string) =>
+  [...document.querySelectorAll<HTMLElement>(`[${attribute}]`)]
+    .map((cell) => cell.dataset.square)
+    .sort();
+
+test("BOARD-08: the last move played is highlighted", async () => {
+  await play("e2", "e4");
+  expect(squaresWith("data-last-move")).toEqual(["e2", "e4"]);
+});
+
+test("BOARD-09: the king is highlighted while in check", async () => {
+  // 1. e4 f6 2. Qh5+
+  const user = await play("e2", "e4", "f7", "f6", "d1", "h5");
+  expect(squaresWith("data-check")).toEqual(["e8"]);
+
+  // 2... g6 blocks the check.
+  await user.click(square("g7"));
+  await user.click(square("g6"));
+  expect(squaresWith("data-check")).toEqual([]);
+});
