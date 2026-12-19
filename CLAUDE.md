@@ -23,7 +23,7 @@ A local-only web app for playing 15+0 chess games against an adaptive bot, with 
 - `game/`, `engine/`, `rating/` and `storage/` are plain TypeScript with no React.
 - No new dependencies without asking. Storage uses plain IndexedDB, with no wrapper library.
 - Every UI change must meet [docs/standards.md](docs/standards.md): keyboard, screen reader, contrast, and phone layouts from 320 px.
-- All tests run in Docker, locally, before anything is pushed. There's no hosted CI: don't add GitHub Actions.
+- All tests run in Docker, locally, before anything is pushed, except for changes that only touch docs. There's no hosted CI: don't add GitHub Actions.
 - Don't deploy. The owner deploys to Netlify.
 
 ## Commands

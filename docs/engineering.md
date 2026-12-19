@@ -42,7 +42,7 @@ TypeScript stays on 6.0 until `typescript-eslint` supports 7. `eslint-plugin-jsx
 
 ## Testing
 
-All tests run in Docker, locally, before anything is pushed. There's no hosted CI.
+All tests run in Docker, locally, before anything is pushed. Changes that only touch docs (Markdown files) can skip them. There's no hosted CI.
 
 | Layer | Tool | Covers |
 |---|---|---|
