@@ -38,7 +38,7 @@ Specs are kept up to date with the code: when behavior changes, its spec changes
 | Language / UI | TypeScript, React, Vite | Typed, fast tooling, widely understood |
 | Rules | chess.js is the single source of truth; Stockfish only suggests moves | Stockfish's UCI interface can't validate moves, report how a game ended, or produce notation |
 | Engine | Stockfish (WebAssembly) in a Web Worker | Strong and free; keeps the UI responsive while it thinks |
-| Board | Built from scratch, with the cburnett pieces | Shows frontend skill; full control over accessibility and touch |
+| Board | Built from scratch, with its own SVG pieces | Shows frontend skill; full control over accessibility and touch |
 | Rating | Glicko-2 | Tracks uncertainty, so a new player's rating settles within 5–10 games |
 | Difficulty | Player picks a mode each game, set above their rating | People improve fastest when stretched; the player stays in control |
 | Time control | 15+0 | Matches the original inspiration; one time control keeps calibration simple |
