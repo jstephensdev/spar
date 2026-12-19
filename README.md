@@ -65,7 +65,7 @@ Each feature's behavior is written as numbered acceptance criteria, and tests na
 ## Roadmap
 
 - [x] **1. Board and pieces:** a hand-built board with legal moves and promotion (still to try on a real phone, after the first deploy)
-- [ ] **2. Bot opponent:** play a full game against Stockfish
+- [x] **2. Bot opponent:** play a full game against Stockfish (still to try on a real phone, after the first deploy)
 - [ ] **3. Clock and game endings:** 15+0 games that end correctly every way they can
 - [ ] **4. Save and replay:** game history, replay view, export/import
 - [ ] **5. Adaptive bot:** Glicko-2, difficulty modes and a calibrated, weakened bot
