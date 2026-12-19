@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   endTurn,
+  formatTime,
   newClock,
   pause,
   resume,
@@ -67,6 +68,17 @@ test("CLOCK-04: starting a turn that's already running gives no time back", () =
   const clock = startTurn(startTurn(afterFirstMove(), 0), 5_000);
 
   expect(timeLeft(clock, 8_000)).toBe(FIFTEEN_MINUTES - 8_000);
+});
+
+test.each([
+  [FIFTEEN_MINUTES, "15:00"],
+  [899_001, "15:00"],
+  [899_000, "14:59"],
+  [60_000, "1:00"],
+  [500, "0:01"],
+  [0, "0:00"],
+])("CLOCK-04: %d ms left is shown as %s, rounding up", (left, shown) => {
+  expect(formatTime(left)).toBe(shown);
 });
 
 describe("pausing", () => {

@@ -48,3 +48,9 @@ export function resume(clock: Clock, now: number): Clock {
   if (since === undefined || pausedAt === undefined) return clock;
   return { ...rest, since: since + (now - pausedAt) };
 }
+
+/** Minutes and whole seconds, rounded up, such as "14:32". */
+export function formatTime(ms: number): string {
+  const seconds = Math.ceil(ms / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}

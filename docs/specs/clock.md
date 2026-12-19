@@ -7,7 +7,7 @@ The player has 15 minutes for the whole game (15+0). The bot has no clock. Runni
 ## Acceptance criteria
 - **CLOCK-01** The player's clock starts with 15:00 and gets no increment.
 - **CLOCK-02** The clock doesn't run during the player's first move. After that it runs only on the player's turn, and stops when the player completes a move.
-- **CLOCK-04** The displayed time always matches the real time used, even if the page is slow or the display hasn't updated for a while.
+- **CLOCK-04** The displayed time always matches the real time used, even if the page is slow or the display hasn't updated for a while. It's shown as minutes and whole seconds, rounded up.
 - **CLOCK-05** When the player's time reaches zero, the player loses on time, even if they were winning on the board, and even if the bot couldn't have checkmated.
 - **CLOCK-07** A move that ends the game, such as checkmate, counts only if it's completed before the player's time reaches zero.
 - **CLOCK-08** Under 30 seconds, the player's clock shows a warning icon and turns red.

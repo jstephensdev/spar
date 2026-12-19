@@ -1,7 +1,7 @@
 :root {
   font-family: system-ui, sans-serif;
-  /* The heading, the bot, the move box, the page padding and any notch, around the board. */
-  --around-board: calc(16.5rem + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+  /* The heading, bot, clock, move box, page padding and any notch, around the board. */
+  --around-board: calc(18.5rem + env(safe-area-inset-top) + env(safe-area-inset-bottom));
 }
 
 body {

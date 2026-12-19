@@ -102,3 +102,24 @@ test("RULES-13, RULES-01, FLOW-03: a finished game offers a new one, as the othe
   await expect(page.locator('[data-square="h8"]')).toBeFocused();
   await expect(page.getByRole("status")).toHaveText("New game. You play Black.");
 });
+
+test("FLOW-06, CLOCK-01, CLOCK-02: your clock runs on your turn only", async ({ page }) => {
+  // Lets the test jump ahead in time.
+  await page.clock.install();
+  await openGame(page, { botMoves: ["e7e5"] });
+  const clock = page.getByRole("timer");
+  await expect(clock).toHaveText("15:00");
+
+  await playMoves(page, "e2 e4");
+  await expect(page.getByRole("status")).toHaveText("Bot played pawn to e5.");
+  await page.clock.fastForward("01:00");
+  // A little real time passes too.
+  await expect(clock).toHaveText(/^(14:00|13:5\d)$/);
+  await expect(clock).toBeInViewport({ ratio: 1 });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await playMoves(page, "d2 d4");
+  const stopped = await clock.textContent();
+  await page.clock.fastForward("01:00");
+  await expect(clock).toHaveText(stopped!);
+});

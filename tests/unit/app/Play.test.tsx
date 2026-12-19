@@ -1,7 +1,7 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
-import { expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Play } from "../../../src/app/Play";
 import type { BotPolicy } from "../../../src/engine/botPolicy";
 import type { Game } from "../../../src/game/newGame";
@@ -223,4 +223,68 @@ test("RULES-14: each new game announces your color", async () => {
   await user.click(newGameButton()!);
 
   await announced("New game. You play Black.");
+});
+
+describe("the clock", () => {
+  // Faked so that minutes can pass at once, including for performance.now().
+  beforeEach(() => {
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "performance"],
+    });
+  });
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  const clock = () => screen.getByRole("timer");
+  const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+  function startTimed(bot: BotPolicy) {
+    render(<Play createBot={() => bot} firstGame={{ playerColor: "w", moves: [] }} />);
+    // userEvent hangs on faked timers, so these are plain clicks.
+    const move = (from: string, to: string) => {
+      fireEvent.click(square(from));
+      fireEvent.click(square(to));
+    };
+    return { move };
+  }
+
+  test("FLOW-06, CLOCK-01: your clock sits below the board, at 15:00", () => {
+    startTimed(fakeBot());
+
+    expect(clock()).toHaveTextContent("15:00");
+    expect(screen.getByText("Your clock")).toBeInTheDocument();
+    expect(board().compareDocumentPosition(clock())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  test("CLOCK-02, CLOCK-04: the clock counts down on your turn only", async () => {
+    const { move } = startTimed(fakeBot("e7e5"));
+
+    await wait(60_000);
+    expect(clock()).toHaveTextContent("15:00");
+    move("e2", "e4");
+    await wait(1_000);
+    await wait(60_000);
+    expect(clock()).toHaveTextContent("14:00");
+
+    // The bot never answers this one.
+    move("d2", "d4");
+    await wait(60_000);
+    expect(clock()).toHaveTextContent("14:00");
+  });
+
+  test("CLOCK-01: a new game starts again at 15:00", async () => {
+    const { move } = startTimed(fakeBot("e7e5", "d8h4"));
+    move("f2", "f3");
+    await wait(1_000);
+    await wait(60_000);
+    move("g2", "g4");
+    await wait(1_000);
+    expect(clock()).toHaveTextContent("14:00");
+
+    fireEvent.click(newGameButton()!);
+
+    expect(clock()).toHaveTextContent("15:00");
+  });
 });
