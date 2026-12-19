@@ -1,0 +1,126 @@
+import { Chess, type Color, type Square } from "chess.js";
+import { useId, useState, type KeyboardEvent } from "react";
+import { Piece, pieceName } from "./Piece";
+import "./Board.css";
+
+const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
+const RANKS = [8, 7, 6, 5, 4, 3, 2, 1] as const;
+
+// Steps as [rows, columns] on screen, so they are the same from either side.
+const ARROWS: Record<string, readonly [number, number]> = {
+  ArrowUp: [-1, 0],
+  ArrowDown: [1, 0],
+  ArrowLeft: [0, -1],
+  ArrowRight: [0, 1],
+};
+
+export type BoardMove = { from: Square; to: Square };
+
+type BoardProps = {
+  /** The position to show, as FEN. */
+  position: string;
+  /** The player's color, whose side is at the bottom. */
+  orientation: Color;
+  /** The moves that can be made now. `captured` is set when a move takes a piece. */
+  legalMoves: readonly (BoardMove & { captured?: string })[];
+  /** Called when the player picks a move. The board doesn't change the position. */
+  onMove: (move: BoardMove) => void;
+};
+
+export function Board({ position, orientation, legalMoves, onMove }: BoardProps) {
+  // chess.js only reads the FEN here. The board holds no game logic.
+  const chess = new Chess(position);
+  const ranks = orientation === "w" ? RANKS : [...RANKS].reverse();
+  const files = orientation === "w" ? FILES : [...FILES].reverse();
+
+  // Only one square can be reached with Tab: the last one that had focus, or
+  // the bottom left one before that.
+  const [lastFocused, setLastFocused] = useState<Square>();
+  const tabStop = lastFocused ?? `${files[0]!}${ranks[7]!}`;
+
+  // A selection only counts for the position it was made in.
+  const [selection, setSelection] = useState<{ square: Square; position: string }>();
+  const selected = selection?.position === position ? selection.square : undefined;
+  const destinations = legalMoves.filter((move) => move.from === selected);
+  const legalMoveId = useId();
+
+  function choose(square: Square) {
+    if (selected && destinations.some((move) => move.to === square)) {
+      onMove({ from: selected, to: square });
+      setSelection(undefined);
+      return;
+    }
+    // Only the side to move has pieces that can be selected.
+    const own = chess.get(square)?.color === chess.turn();
+    setSelection(own && square !== selected ? { square, position } : undefined);
+  }
+
+  function handleKey(
+    event: KeyboardEvent<HTMLDivElement>,
+    square: Square,
+    row: number,
+    column: number,
+  ) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault(); // Space would otherwise scroll the page.
+      choose(square);
+    } else if (event.key === "Escape") {
+      setSelection(undefined);
+    } else {
+      moveFocus(event, row, column);
+    }
+  }
+
+  function moveFocus(event: KeyboardEvent<HTMLDivElement>, row: number, column: number) {
+    const step = ARROWS[event.key];
+    if (!step || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault(); // Arrow keys would otherwise scroll the page.
+
+    const next = event.currentTarget
+      .closest('[role="grid"]')
+      ?.querySelectorAll('[role="row"]')
+      [row + step[0]]?.querySelectorAll<HTMLElement>('[role="gridcell"]')[column + step[1]];
+    next?.focus(); // Nothing happens at the edge of the board.
+  }
+
+  return (
+    <>
+      <div className="board" role="grid" aria-label="Chess board">
+        {ranks.map((rank, row) => (
+          <div className="board-row" role="row" key={rank}>
+            {files.map((file, column) => {
+              const square = `${file}${rank}` as const;
+              const piece = chess.get(square);
+              const move = destinations.find((destination) => destination.to === square);
+
+              return (
+                <div
+                  className="board-square"
+                  role="gridcell"
+                  key={file}
+                  aria-label={`${square}, ${piece ? pieceName(piece) : "empty"}`}
+                  aria-selected={square === selected || undefined}
+                  aria-describedby={move ? legalMoveId : undefined}
+                  data-square={square}
+                  data-marker={move && (move.captured ? "capture" : "move")}
+                  // The top left square is light from either side.
+                  data-shade={(row + column) % 2 === 0 ? "light" : "dark"}
+                  tabIndex={square === tabStop ? 0 : -1}
+                  onFocus={() => setLastFocused(square)}
+                  onClick={() => choose(square)}
+                  onKeyDown={(event) => handleKey(event, square, row, column)}
+                >
+                  {piece && <Piece {...piece} />}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      {/* Read out after the name of each marked square. */}
+      <span id={legalMoveId} hidden>
+        Legal move
+      </span>
+    </>
+  );
+}

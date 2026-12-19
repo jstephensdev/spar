@@ -17,8 +17,6 @@ export default defineConfig({
     headers: isolationHeaders,
   },
   test: {
-    // No tests exist yet; remove this once BOARD-01 has one.
-    passWithNoTests: true,
     projects: [
       {
         extends: true,
