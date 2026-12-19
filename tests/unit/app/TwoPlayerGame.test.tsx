@@ -70,6 +70,17 @@ test("BOARD-07, BOARD-10: a pawn is promoted to the chosen piece", async () => {
   expect(square("b7")).toHaveAccessibleName("b7, empty");
 });
 
+test("RULES-05: the board stops taking input when a position repeats a third time", async () => {
+  // Both knights out and back, twice.
+  const shuffle = ["g1", "f3", "g8", "f6", "f3", "g1", "f6", "g8"];
+  const user = await play(...shuffle, ...shuffle);
+  await user.click(square("e2"));
+
+  expect(screen.getByRole("grid")).toHaveAttribute("aria-readonly", "true");
+  expect(screen.queryAllByRole("gridcell", { selected: true })).toHaveLength(0);
+  expect(screen.getByRole("status")).toHaveTextContent("The game is a draw.");
+});
+
 const squaresWith = (attribute: string) =>
   [...document.querySelectorAll<HTMLElement>(`[${attribute}]`)]
     .map((cell) => cell.dataset.square)
