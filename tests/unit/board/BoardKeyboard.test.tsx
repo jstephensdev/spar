@@ -13,6 +13,7 @@ function setup(orientation: Color = "w") {
         position={DEFAULT_POSITION}
         orientation={orientation}
         legalMoves={[]}
+        inputEnabled
         onMove={() => {}}
       />
       <button>after</button>

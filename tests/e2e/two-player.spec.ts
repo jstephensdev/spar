@@ -21,3 +21,18 @@ test("BOARD-03, BOARD-04, A11Y-02: both sides can move, by click and keyboard", 
   }
   await expect(square("e5")).toHaveAccessibleName("e5, black pawn");
 });
+
+test("BOARD-11: the board stops taking input after checkmate", async ({ page }) => {
+  await page.goto("/");
+  const square = (name: string) => page.locator(`[data-square="${name}"]`);
+
+  // 1. f3 e5 2. g4 Qh4#
+  for (const name of ["f2", "f3", "e7", "e5", "g2", "g4", "d8", "h4"]) {
+    await square(name).click();
+  }
+  await square("e2").click();
+
+  await expect(page.getByRole("grid")).toHaveAttribute("aria-readonly", "true");
+  await expect(square("e2")).not.toHaveAttribute("aria-selected");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

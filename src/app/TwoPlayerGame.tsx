@@ -14,5 +14,13 @@ export function TwoPlayerGame() {
     setPosition(chess.fen());
   }
 
-  return <Board position={position} orientation="w" legalMoves={legalMoves} onMove={play} />;
+  return (
+    <Board
+      position={position}
+      orientation="w"
+      legalMoves={legalMoves}
+      inputEnabled={!chess.isGameOver()}
+      onMove={play}
+    />
+  );
 }
