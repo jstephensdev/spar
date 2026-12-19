@@ -1,0 +1,99 @@
+# Spar
+
+**An adaptive chess opponent that plays just above your level.**
+
+Spar is a web app for playing 15-minute chess games against a bot that adapts to your rating. Pick how hard you want to be pushed, play a timed game, then replay it move by move to see where it was won or lost.
+
+> **Status:** in early development. See the [roadmap](#roadmap) for progress.
+
+---
+
+## Why Spar?
+
+A good sparring partner doesn't let you win every game, and doesn't crush you either. They play just hard enough to make you better. Spar tracks your rating and sets the bot slightly above it, so every game is a stretch, but a winnable one.
+
+## Features
+
+- **Adaptive opponent:** the bot's strength follows your rating, using a weakened Stockfish engine with human-like move choices and timing.
+- **Choose your challenge:** pick a mode before each game:
+
+  | Mode | Bot strength | You should win about |
+  |---|---|---|
+  | Warm-up | Your rating | 50% |
+  | Spar | +75 | 40% |
+  | Challenge | +175 | 27% |
+
+- **15-minute games:** a 15+0 clock, with every way a game can end handled correctly.
+- **Glicko-2 rating:** moves quickly while Spar is still learning your level, then settles.
+- **Game history and replay:** every game is saved, and you can step through any past game with the clocks as they stood at each move.
+- **Accessible:** built to WCAG 2.2 AA. Play with a mouse, the keyboard, or a screen reader, or type your moves in algebraic notation.
+- **Mobile-friendly:** a responsive layout from small phones to desktops, with tap-to-move on touch screens.
+- **Installable and offline:** add Spar to your home screen and play without a connection.
+- **Local-first:** everything runs in your browser. No account, no server. Export and import your games at any time.
+
+## How it works
+
+1. **Rating:** Spar keeps a Glicko-2 rating for you, updated after every game.
+2. **Target:** each game, the bot's target rating is your rating plus the offset for the mode you picked.
+3. **Moves:** Stockfish suggests several candidate moves. Spar chooses among them with controlled randomness, picking weaker moves more often at lower ratings, so the bot makes believable mistakes instead of playing perfectly or randomly.
+4. **Timing:** the bot budgets its clock like a person: quicker on obvious moves, longer in complicated positions.
+
+The full design, including the data model, interfaces and the reasoning behind each decision, is in [DESIGN.md](DESIGN.md).
+
+## Tech stack
+
+| | |
+|---|---|
+| Language / UI | TypeScript, React, Vite |
+| Chess rules | [chess.js](https://github.com/jhlywa/chess.js) |
+| Engine | [Stockfish](https://stockfishchess.org/) (WebAssembly, in a Web Worker) |
+| Rating | Glicko-2 (implemented from scratch) |
+| Storage | IndexedDB (plain browser API, no wrapper library) |
+| Offline / install | PWA (vite-plugin-pwa) |
+| Testing | Vitest, Playwright, axe-core |
+| Containers | Docker (dev setup and nginx production image) |
+| CI | GitHub Actions |
+| Hosting | Netlify |
+
+## Roadmap
+
+- [ ] **1. Board and pieces:** a hand-built board with legal moves and promotion
+- [ ] **2. Bot opponent:** play a full game against Stockfish
+- [ ] **3. Clock and game endings:** 15+0 games that end correctly every way they can
+- [ ] **4. Save and replay:** game history, replay view, export/import
+- [ ] **5. Adaptive bot:** Glicko-2, difficulty modes and a calibrated, weakened bot
+- [ ] **6. Polish and deploy:** live demo and write-up
+
+## Getting started
+
+Full setup instructions will be added once the first milestone is in place. Spar will run in Docker at fixed addresses:
+
+| | Address |
+|---|---|
+| Development server | `http://localhost:5173` |
+| Production image | `http://localhost:8080` |
+
+Games are stored in your browser, separately for each address, so keep to these ports. Use export/import to move games between them.
+
+## Project structure
+
+```
+src/
+  board/     chess board and pieces (React)
+  game/      game state, clock, game endings
+  engine/    Stockfish worker and bot move selection
+  rating/    Glicko-2
+  storage/   game storage (IndexedDB)
+  replay/    game history and replay (React)
+  app/       screens and routing (React)
+```
+
+## License
+
+Spar is licensed under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html).
+
+## Credits
+
+- [Stockfish](https://stockfishchess.org/), the chess engine behind the bot (GPL-3.0)
+- [chess.js](https://github.com/jhlywa/chess.js), chess rules and move validation
+- Chess pieces: the cburnett set by Colin M.L. Burnett, used under its open license
