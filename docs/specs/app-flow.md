@@ -17,6 +17,7 @@ The screens of Spar and how the player moves between them.
 - **FLOW-10** Starting a new game while one is in progress first offers to resume or resign it. `[M4]`
 - **FLOW-11** Home links to Settings, where the player can export and import ([STORE-05 to STORE-07](storage.md)). `[M4]`
 - **FLOW-12** A difficulty changed during a game applies from the next game. `[M5]`
+- **FLOW-13** Play has a Credits and licenses link. It opens, in a new tab so the game isn't lost, a page with links to the source of Spar and of the Stockfish.js version it ships, and the license texts and copyright notices of everything Spar ships. `[M2]`
 
 ## Out of scope
 Settings beyond difficulty, export and import; accounts.

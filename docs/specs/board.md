@@ -27,4 +27,3 @@ Premoves, drawing arrows, board themes and other piece sets.
 - Pieces are Spar's own SVG set in `src/board/pieces/`, rendered through one `Piece` component.
 - Square colors: light `#e9e4d4`, dark `#7d9474`. Highlight colors need their own contrast check (A11Y-13).
 - Build input on pointer events, so mouse, touch and pen share one code path.
-- Before the bot exists, a simple two-player harness is enough to exercise every criterion.

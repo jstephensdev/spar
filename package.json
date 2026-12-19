@@ -6,9 +6,10 @@
   "type": "module",
   "scripts": {
     "copy-engine": "mkdir -p public/engine && cp node_modules/stockfish/bin/stockfish-19-lite-single.js node_modules/stockfish/bin/stockfish-19-lite-single.wasm public/engine/",
-    "predev": "npm run copy-engine",
+    "copy-licenses": "mkdir -p public/licenses && cp LICENSE public/licenses/spar.txt && cp node_modules/stockfish/Copying.txt public/licenses/stockfish.txt && for name in chess.js react react-dom scheduler; do printf '=== %s ===\\n\\n' $name; cat node_modules/$name/LICENSE; echo; done > public/licenses/third-party.txt",
+    "predev": "npm run copy-engine && npm run copy-licenses",
     "dev": "vite",
-    "prebuild": "npm run copy-engine",
+    "prebuild": "npm run copy-engine && npm run copy-licenses",
     "build": "vite build",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",

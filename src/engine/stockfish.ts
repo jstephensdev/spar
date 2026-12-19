@@ -9,6 +9,9 @@ export type EngineWorker = {
   onerror: ((event: unknown) => void) | null;
 };
 
+/** How long past its thinking time Stockfish gets before it counts as failed (BOT-12). */
+const GRACE_MS = 10_000;
+
 type Search = { resolve: (move: string) => void; reject: (error: Error) => void };
 
 /**
@@ -17,6 +20,10 @@ type Search = { resolve: (move: string) => void; reject: (error: Error) => void 
  */
 export function createStockfish(worker: EngineWorker) {
   let search: Search | undefined;
+  // UCI has the engine say it's ready before its first search.
+  let ready = false;
+  // A search asked for before then.
+  let waiting: (() => void) | undefined;
   // Set once the engine can't be used any more.
   let stopped: Error | undefined;
 
@@ -33,11 +40,19 @@ export function createStockfish(worker: EngineWorker) {
   }
 
   worker.onmessage = ({ data }) => {
+    if (data === "uciok") worker.postMessage("isready");
+    if (data === "readyok") {
+      ready = true;
+      waiting?.();
+      waiting = undefined;
+    }
     // The answer looks like "bestmove e2e4 ponder e7e5". Other lines are progress.
     const [word, move] = String(data).split(" ");
     if (word !== "bestmove") return;
     finish(({ resolve, reject }) => {
-      if (!move || move === "(none)") reject(new Error("Stockfish has no move here"));
+      // Stockfish says "(none)"; the UCI specification says "0000".
+      if (!move || move === "(none)" || move === "0000")
+        reject(new Error("Stockfish has no move here"));
       else resolve(move);
     });
   };
@@ -50,11 +65,17 @@ export function createStockfish(worker: EngineWorker) {
       if (stopped) return Promise.reject(stopped);
       if (search) return Promise.reject(new Error("Stockfish is already thinking"));
 
-      return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => stop("Stockfish didn't answer"), movetimeMs + GRACE_MS);
+
+      return new Promise<string>((resolve, reject) => {
         search = { resolve, reject };
-        worker.postMessage(`position fen ${fen}`);
-        worker.postMessage(`go movetime ${movetimeMs}`);
-      });
+        const start = () => {
+          worker.postMessage(`position fen ${fen}`);
+          worker.postMessage(`go movetime ${movetimeMs}`);
+        };
+        if (ready) start();
+        else waiting = start;
+      }).finally(() => clearTimeout(timeout));
     },
 
     quit() {

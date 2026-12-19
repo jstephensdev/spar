@@ -1,32 +1,59 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { ENGINE_URL } from "../../src/engine/stockfish";
+import { openGame, openMoveBox, playMoves } from "./game";
 
-type EngineWindow = Window & { engineLines: string[] };
+// These run Stockfish itself, or break it.
 
-// The app doesn't ask Stockfish for moves yet, so the test starts it itself.
-test("BOT-01: the board stays responsive while Stockfish thinks", async ({ page }) => {
-  await page.goto("/");
-  await page.evaluate((url) => {
-    const lines: string[] = [];
-    (window as unknown as EngineWindow).engineLines = lines;
-    const engine = new Worker(url);
-    engine.onmessage = (event) => lines.push(String(event.data));
-    for (const command of ["uci", "position startpos", "go movetime 3000"]) {
-      engine.postMessage(command);
-    }
-  }, ENGINE_URL);
-  const said = (start: string) =>
-    page.evaluate(
-      (prefix) =>
-        (window as unknown as EngineWindow).engineLines.some((line) => line.startsWith(prefix)),
-      start,
-    );
-  await expect.poll(() => said("info depth")).toBe(true);
+test("BOT-02, BOARD-04, A11Y-09: Stockfish replies to your move, not instantly", async ({
+  page,
+}) => {
+  await openGame(page);
+  const announcement = page.getByRole("status");
 
-  await page.locator('[data-square="e2"]').click();
-  await expect(page.locator('[data-square="e4"]')).toHaveAccessibleDescription("Legal move");
+  await playMoves(page, "e2 e4");
+  const moved = Date.now();
+  await expect(announcement).toContainText("Bot played", { timeout: 10_000 });
 
-  // The click was handled while the search was still running.
-  expect(await said("bestmove")).toBe(false);
-  await expect.poll(() => said("bestmove"), { timeout: 10_000 }).toBe(true);
+  expect(Date.now() - moved).toBeGreaterThanOrEqual(500);
+  await expect(page.getByRole("grid")).not.toHaveAttribute("aria-readonly");
+});
+
+test("FLOW-03, BOARD-02: as Black, the board is flipped and Stockfish starts", async ({ page }) => {
+  await openGame(page, { color: "black" });
+  const top = async (name: string) =>
+    (await page.locator(`[data-square="${name}"]`).boundingBox())!.y;
+
+  expect(await top("a8")).toBeGreaterThan(await top("a1"));
+  await expect(page.getByRole("status")).toContainText("Bot played", { timeout: 10_000 });
+});
+
+test("BOT-01: the page responds while Stockfish thinks", async ({ page }) => {
+  await openGame(page);
+  const box = await openMoveBox(page);
+
+  await playMoves(page, "e2 e4");
+  await box.fill("d4");
+  await box.press("Enter");
+
+  await expect(page.getByRole("alert")).toHaveText("You can't move right now.");
+  await expect(page.getByRole("status")).toContainText("You played");
+  await expect(page.getByRole("status")).toContainText("Bot played", { timeout: 10_000 });
+});
+
+test("BOT-12: a message appears if Stockfish can't run", async ({ page }) => {
+  await page.context().route(`**${ENGINE_URL}`, (route) =>
+    route.fulfill({
+      body: 'throw new Error("broken");',
+      contentType: "text/javascript",
+      headers: { "Cross-Origin-Embedder-Policy": "require-corp" },
+    }),
+  );
+  await openGame(page);
+
+  await playMoves(page, "e2 e4");
+
+  await expect(page.getByText("The bot stopped working.")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("grid")).toHaveAttribute("aria-readonly", "true");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

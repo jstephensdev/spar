@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openGame, openMoveBox } from "./game";
 
 const overflow = (page: Page) =>
   page.evaluate(() => ({
@@ -14,10 +15,9 @@ for (const [width, height] of [
 ] as const) {
   test(`RESP-01, RESP-04: nothing needs scrolling at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/");
+    await openGame(page, { botMoves: [] });
     // The move box at its tallest: open, with a message showing.
-    const box = page.getByRole("textbox", { name: "Move" });
-    if (!(await box.isVisible())) await page.getByText("Type a move").click();
+    const box = await openMoveBox(page);
     await box.fill("Ke2");
     await box.press("Enter");
     await expect(page.getByRole("alert")).not.toBeEmpty();
@@ -31,7 +31,7 @@ for (const [width, height] of [
 
 test("RESP-04, A11Y-07: on a phone held sideways the board still fits", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.goto("/");
+  await openGame(page, { botMoves: [] });
 
   await expect(page.getByRole("grid")).toBeInViewport({ ratio: 1 });
   const square = await page.locator('[data-square="a1"]').boundingBox();

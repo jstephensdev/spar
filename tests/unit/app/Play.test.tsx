@@ -1,0 +1,177 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
+import { expect, test, vi } from "vitest";
+import { Play } from "../../../src/app/Play";
+import type { BotPolicy } from "../../../src/engine/botPolicy";
+import type { Game } from "../../../src/game/newGame";
+
+const square = (name: string) => screen.getByRole("gridcell", { name: new RegExp(`^${name},`) });
+const board = () => screen.getByRole("grid");
+const announcement = () => screen.getByRole("status");
+
+// A bot that answers with these moves, then never answers again.
+function fakeBot(...moves: string[]) {
+  const chooseMove = vi.fn(() => {
+    const move = moves.shift();
+    return move
+      ? Promise.resolve({ move, thinkMs: 0 })
+      : new Promise<{ move: string; thinkMs: number }>(() => {});
+  });
+  const bot: BotPolicy = { id: "fake@1", chooseMove, quit: vi.fn() };
+  return bot;
+}
+
+// Starts a game against the bot, as White unless the game says otherwise.
+function start(bot: BotPolicy, game: Partial<Game> = {}) {
+  const user = userEvent.setup();
+  const view = render(
+    <Play createBot={() => bot} firstGame={{ playerColor: "w", moves: [], ...game }} />,
+  );
+  const click = async (...names: string[]) => {
+    for (const name of names) await user.click(square(name));
+  };
+  return { user, click, ...view };
+}
+
+// The bot takes at least half a second.
+const announced = (text: string) =>
+  vi.waitFor(() => expect(announcement()).toHaveTextContent(text), { timeout: 2000 });
+
+const squaresWith = (attribute: string) =>
+  [...document.querySelectorAll<HTMLElement>(`[${attribute}]`)]
+    .map((cell) => cell.dataset.square)
+    .sort();
+
+test("BOT-11: a robot picture labelled Bot sits above the board", () => {
+  const { container } = start(fakeBot());
+  const label = screen.getByText("Bot");
+
+  expect(container.querySelector(".opponent img")).toHaveAttribute("alt", "");
+  expect(label.compareDocumentPosition(board())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+});
+
+test("FLOW-03, BOARD-02: as White your side is at the bottom and you move first", () => {
+  const bot = fakeBot();
+  start(bot);
+
+  expect(screen.getAllByRole("gridcell")[0]).toHaveAccessibleName("a8, black rook");
+  expect(board()).not.toHaveAttribute("aria-readonly");
+  expect(bot.chooseMove).not.toHaveBeenCalled();
+});
+
+test("FLOW-03, BOARD-02: as Black the board is flipped and the bot moves first", async () => {
+  start(fakeBot("e2e4"), { playerColor: "b" });
+
+  expect(screen.getAllByRole("gridcell")[0]).toHaveAccessibleName("h1, white rook");
+  await announced("Bot played pawn to e4.");
+  expect(square("e4")).toHaveAccessibleName("e4, white pawn");
+});
+
+test("BOARD-04, A11Y-09: the bot replies to your move, and it's announced", async () => {
+  const { click } = start(fakeBot("e7e5"));
+
+  await click("e2", "e4");
+  expect(announcement()).toHaveTextContent("You played pawn to e4.");
+
+  await announced("Bot played pawn to e5.");
+  expect(square("e5")).toHaveAccessibleName("e5, black pawn");
+  expect(squaresWith("data-last-move")).toEqual(["e5", "e7"]);
+  expect(board()).not.toHaveAttribute("aria-readonly");
+});
+
+test("BOARD-11: you can't move while the bot is thinking", async () => {
+  const { click } = start(fakeBot());
+
+  await click("e2", "e4", "d2");
+
+  expect(board()).toHaveAttribute("aria-readonly", "true");
+  expect(screen.queryAllByRole("gridcell", { selected: true })).toHaveLength(0);
+});
+
+test("BOARD-11, A11Y-10: after the bot checkmates you, the board is closed", async () => {
+  const { click } = start(fakeBot("d8h4"), { moves: ["f3", "e5"] });
+
+  await click("g2", "g4");
+  await announced("Bot played queen to h4, checkmate. Bot wins.");
+
+  expect(board()).toHaveAttribute("aria-readonly", "true");
+  expect(squaresWith("data-check")).toEqual(["e1"]);
+});
+
+test("RULES-05: a position repeated a third time ends the game", async () => {
+  const bot = fakeBot("f6g8");
+  const { click } = start(bot, { moves: ["Nf3", "Nf6", "Ng1", "Ng8", "Nf3", "Nf6"] });
+
+  await click("f3", "g1");
+  await announced("The game is a draw.");
+
+  expect(board()).toHaveAttribute("aria-readonly", "true");
+  expect(bot.chooseMove).toHaveBeenCalledOnce();
+});
+
+test("BOARD-07: castling moves the rook too", async () => {
+  const { click } = start(fakeBot(), { moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6"] });
+
+  await click("e1", "g1");
+
+  expect(square("g1")).toHaveAccessibleName("g1, white king");
+  expect(square("f1")).toHaveAccessibleName("f1, white rook");
+});
+
+test("BOARD-07: en passant removes the pawn that was passed", async () => {
+  const { click } = start(fakeBot(), { moves: ["e4", "a6", "e5", "d5"] });
+
+  await click("e5", "d6");
+
+  expect(square("d6")).toHaveAccessibleName("d6, white pawn");
+  expect(square("d5")).toHaveAccessibleName("d5, empty");
+});
+
+test("BOARD-07, BOARD-10: a pawn is promoted to the chosen piece", async () => {
+  const moves = ["a4", "b5", "axb5", "a6", "bxa6", "Bb7", "axb7", "Nc6"];
+  const { user, click } = start(fakeBot(), { moves });
+
+  await click("b7", "a8");
+  await user.click(screen.getByRole("button", { name: "Knight" }));
+
+  expect(square("a8")).toHaveAccessibleName("a8, white knight");
+});
+
+test("BOT-01: leaving the screen stops the bot's engine", () => {
+  const bot = fakeBot();
+  const { unmount } = start(bot, { playerColor: "b" });
+
+  unmount();
+
+  expect(bot.quit).toHaveBeenCalled();
+});
+
+// React runs effects twice in development, which must not move the bot twice.
+test("BOARD-04: the bot moves once, without warnings, in React's strict mode", async () => {
+  const warn = vi.spyOn(console, "warn");
+  render(
+    <StrictMode>
+      <Play createBot={() => fakeBot("e2e4")} firstGame={{ playerColor: "b", moves: [] }} />
+    </StrictMode>,
+  );
+
+  await announced("Bot played pawn to e4.");
+  expect(warn).not.toHaveBeenCalled();
+  warn.mockRestore();
+});
+
+test("BOT-12: if the engine fails, a message says so and the board stays closed", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const bot = fakeBot();
+  bot.chooseMove = () => Promise.reject(new Error("crashed"));
+  const { click } = start(bot);
+  expect(screen.queryByText(/stopped working/)).not.toBeInTheDocument();
+
+  await click("e2", "e4");
+
+  expect(await screen.findByText(/stopped working/)).toHaveAttribute("role", "alert");
+  expect(board()).toHaveAttribute("aria-readonly", "true");
+  expect(warn).toHaveBeenCalledOnce();
+  warn.mockRestore();
+});

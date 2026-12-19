@@ -1,0 +1,18 @@
+.opponent {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 3rem;
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.opponent img {
+  height: 100%;
+}
+
+.bot-failed {
+  margin: 0;
+  color: #7a0000;
+  font-size: 0.875rem;
+}
