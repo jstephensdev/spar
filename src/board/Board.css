@@ -1,6 +1,11 @@
 .board-area {
   position: relative;
-  width: min(100%, 40rem);
+  /*
+   * As wide as fits, but no taller than the window leaves room for (RESP-04).
+   * The page says how much it needs around the board. The 12rem floor keeps
+   * squares at least 24px (A11Y-07).
+   */
+  width: min(100%, 40rem, max(12rem, 100dvh - var(--around-board, 2rem)));
 }
 
 .board {

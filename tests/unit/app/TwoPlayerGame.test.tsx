@@ -102,3 +102,15 @@ test("A11Y-09, A11Y-10: each move is announced politely, with check", async () =
   for (const name of ["d1", "h5"]) await user.click(square(name));
   expect(announcement).toHaveTextContent("You played queen to h5, check.");
 });
+
+test("A11Y-05: both sides can move by typing", async () => {
+  render(<TwoPlayerGame />);
+  const user = userEvent.setup();
+  const box = screen.getByRole("textbox", { name: "Move" });
+
+  await user.type(box, "e4{Enter}e5{Enter}");
+
+  expect(square("e4")).toHaveAccessibleName("e4, white pawn");
+  expect(square("e5")).toHaveAccessibleName("e5, black pawn");
+  expect(screen.getByRole("status")).toHaveTextContent("Bot played pawn to e5.");
+});
