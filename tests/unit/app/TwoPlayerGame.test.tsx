@@ -90,3 +90,15 @@ test("BOARD-09: the king is highlighted while in check", async () => {
   await user.click(square("g6"));
   expect(squaresWith("data-check")).toEqual([]);
 });
+
+test("A11Y-09, A11Y-10: each move is announced politely, with check", async () => {
+  const user = await play("e2", "e4");
+  const announcement = screen.getByRole("status");
+  expect(announcement).toHaveTextContent("You played pawn to e4.");
+
+  for (const name of ["f7", "f6"]) await user.click(square(name));
+  expect(announcement).toHaveTextContent("Bot played pawn to f6.");
+
+  for (const name of ["d1", "h5"]) await user.click(square(name));
+  expect(announcement).toHaveTextContent("You played queen to h5, check.");
+});
