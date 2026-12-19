@@ -13,9 +13,11 @@ src/
   storage/      GameRepository interface, IndexedDB impl    (plain TS)
   replay/       GameList, ReplayView                        (React)
   app/          routing, screens, composition               (React)
+  test/         test setup
+e2e/            Playwright tests
 public/         manifest.webmanifest, icons (PWA)
 Dockerfile      multi-stage production image (build → nginx)
-compose.yaml    dev server and test runner
+compose.yaml    dev server, checks, production image, end-to-end tests
 nginx.conf      serving and headers for the production image
 netlify.toml    Netlify build settings and headers
 ```
@@ -28,7 +30,9 @@ netlify.toml    Netlify build settings and headers
 - **Prettier** for formatting
 - **Type-checking** with `tsc --noEmit`, in strict mode
 
-These run in Docker alongside the tests, before anything is pushed.
+These run in Docker alongside the tests, before anything is pushed (commands: [CLAUDE.md](../CLAUDE.md#commands)).
+
+TypeScript stays on 6.0 until `typescript-eslint` supports 7. `eslint-plugin-jsx-a11y` doesn't declare ESLint 10 support yet, so `package.json` overrides its peer dependency.
 
 ## Testing
 
@@ -42,6 +46,8 @@ All tests run in Docker, locally, before anything is pushed. There's no hosted C
 | Manual | By hand, each milestone | `[manual]` criteria in the specs and [standards](standards.md) |
 
 Test names start with the IDs of the criteria they cover (see [Specs](specs/README.md)).
+
+Unit tests are `*.test.ts` (run in Node) and component tests are `*.test.tsx` (run in jsdom), next to the code they test.
 
 ### Test-driven development
 
@@ -73,8 +79,10 @@ The containers build, test and serve Spar. They never store game data: games liv
 - Include a health check and a `.dockerignore`.
 
 **Development and tests** (`compose.yaml`)
-- `dev`: the Vite dev server with the source mounted, at **`http://localhost:5173`** (`strictPort` on). If edits on macOS don't reload, enable `server.watch.usePolling`.
-- `e2e`: Playwright in Microsoft's official image, so browsers are the same on every machine. It also checks that the production image is cross-origin isolated.
+- `dev`: the Vite dev server with the source mounted, at **`http://localhost:5173`** (`strictPort` on).
+- `test`: format check, lint, type-check, unit and component tests.
+- `web`: the production image.
+- `e2e`: Playwright in Microsoft's official image, so browsers are the same on every machine. It runs desktop, Pixel, iPhone and 320 px profiles against `web`, sharing its network because cross-origin isolation needs `localhost` or HTTPS. It also checks that the production image is isolated.
 
 **Where games are stored.** Browser storage belongs to an exact address, including the port. `localhost:5173`, `localhost:8080` and the Netlify site each keep separate games, so the ports stay fixed. Use export/import to move games between them.
 

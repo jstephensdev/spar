@@ -1,0 +1,45 @@
+# The anonymous /app/node_modules volume keeps the image's Linux packages
+# visible when the source is mounted over /app.
+x-source: &source
+  build:
+    context: .
+    target: dev
+  volumes:
+    - .:/app
+    - /app/node_modules
+
+services:
+  dev:
+    <<: *source
+    command: npm run dev
+    ports:
+      - "5173:5173"
+
+  test:
+    <<: *source
+    command: npm run check
+    profiles: [tools]
+
+  web:
+    build:
+      context: .
+      target: prod
+    ports:
+      - "8080:8080"
+
+  e2e:
+    build:
+      context: .
+      target: e2e
+    command: npm run e2e
+    # Share web's network so the app is at http://localhost:8080. Browsers only
+    # allow cross-origin isolation on localhost or HTTPS.
+    network_mode: "service:web"
+    depends_on:
+      web:
+        condition: service_healthy
+    ipc: host
+    init: true
+    volumes:
+      - ./test-results:/app/test-results
+    profiles: [tools]
