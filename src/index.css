@@ -1,10 +1,17 @@
 :root {
   font-family: system-ui, sans-serif;
+  /* The heading, the move box and the page padding, around the board. */
+  --around-board: 13rem;
 }
 
 body {
   margin: 0;
   padding: 1rem;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
 }
 
 /* Out of sight, but still read by screen readers. */

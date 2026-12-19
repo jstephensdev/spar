@@ -76,3 +76,24 @@ test("A11Y-09, A11Y-10: moves and checkmate are announced", async ({ page }) => 
 
   await expect(announcement).toHaveText("Bot played queen to h4, checkmate. Bot wins.");
 });
+
+test("A11Y-05, RESP-08: moves can be typed, from a box closed on phones", async ({
+  page,
+  viewport,
+}) => {
+  await page.goto("/");
+  const box = page.getByRole("textbox", { name: "Move" });
+  if (viewport!.width < 600) {
+    await expect(box).toBeHidden();
+    await page.getByText("Type a move").click();
+  }
+
+  await box.fill("Ke2");
+  await box.press("Enter");
+  await expect(page.getByRole("alert")).toHaveText("“Ke2” isn't a legal move here.");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  await box.fill("nf3");
+  await box.press("Enter");
+  await expect(page.locator('[data-square="f3"]')).toHaveAccessibleName("f3, white knight");
+});

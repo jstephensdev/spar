@@ -1,0 +1,37 @@
+.move-input {
+  max-width: 40rem;
+  margin-top: 0.75rem;
+}
+
+.move-input summary {
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+.move-input form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* 16px text stops iPhones zooming in when the box gets focus. */
+.move-input input,
+.move-input button {
+  min-height: 2.75rem;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.move-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0.5rem;
+}
+
+.move-input button {
+  padding: 0 1rem;
+}
+
+.move-input [role="alert"] p {
+  margin: 0.5rem 0 0;
+}
