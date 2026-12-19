@@ -1,0 +1,31 @@
+# Rating
+
+Milestone 5 · Prefix `RATING`
+
+Track the player's strength with Glicko-2, starting from a plain-language guess.
+
+## Acceptance criteria
+- **RATING-01** On first launch, the player picks a starting level in plain words and is never asked for a number:
+
+  | Option | Starting rating |
+  |---|---|
+  | "I'm learning how the pieces move" | 800 |
+  | "I play casually" | 1200 |
+  | "I play regularly or in a club" | 1600 |
+  | "Not sure" | 1000 |
+
+- **RATING-02** A new rating starts with a rating deviation (RD) of 350 and a volatility of 0.06.
+- **RATING-03** After every finished game, whatever the outcome, the rating, RD and volatility are updated with Glicko-2 (τ = 0.5), using the bot's rating and RD as the opponent's.
+- **RATING-04** The implementation reproduces the worked example in Mark Glickman's *Example of the Glicko-2 system*, to within rounding.
+- **RATING-05** Before a new game, RD increases for each full day since the last game, up to 350.
+- **RATING-06** A rating is provisional while RD is above 110. It's shown with a question mark, such as "1200?", and announced as "1200, provisional".
+- **RATING-07** The bot's RD is 150 before calibration and 50 after.
+- **RATING-08** Each game stores the player's rating and RD before it, and their rating after it.
+
+## Out of scope
+A rating history chart; separate ratings per mode.
+
+## Notes
+- Pure functions in `rating/glicko2.ts`. Each game is one rating period.
+- Inactivity, on the Glicko-2 scale: `φ' = √(φ² + σ² · days)`.
+- With RD 350, early games move the rating about 150–200 points each, so a wrong starting guess corrects itself within 5–10 games.

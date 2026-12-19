@@ -1,0 +1,65 @@
+# Engineering
+
+How Spar is structured, tested, built and deployed.
+
+## Code structure
+
+```
+src/
+  board/        Board, Square, Piece, PromotionPicker      (React)
+  game/         game state machine, clock, game endings     (plain TS)
+  engine/       Stockfish worker wrapper, BotPolicy impls   (plain TS)
+  rating/       Glicko-2                                    (plain TS)
+  storage/      GameRepository interface, IndexedDB impl    (plain TS)
+  replay/       GameList, ReplayView                        (React)
+  app/          routing, screens, composition               (React)
+public/         manifest.webmanifest, icons (PWA)
+Dockerfile      multi-stage production image (build → nginx)
+compose.yaml    dev server and test runner
+nginx.conf      serving and headers for the production image
+netlify.toml    Netlify build settings and headers
+```
+
+`game/`, `engine/`, `rating/` and `storage/` contain no React. React components call into them; they never call into React.
+
+## Testing
+
+All tests run in Docker, locally, before anything is pushed. There's no hosted CI.
+
+| Layer | Tool | Covers |
+|---|---|---|
+| Unit | Vitest | Glicko-2, clock, game endings, bot policy (fixed seed), storage (`fake-indexeddb`) |
+| Component | Vitest + Testing Library | Board input, highlights, promotion, accessible names |
+| End-to-end | Playwright | A full game from New game to Replay, at desktop and phone sizes, with axe-core checks |
+| Manual | By hand, each milestone | `[manual]` criteria in the specs and [standards](standards.md) |
+
+Test names start with the IDs of the criteria they cover (see [Specs](specs/README.md)).
+
+## Docker
+
+The containers build, test and serve Spar. They never store game data: games live in the browser's IndexedDB.
+
+**Production image** (`Dockerfile`)
+- Stage 1: a pinned Node image runs `npm ci` and `vite build`.
+- Stage 2: a pinned `nginx-unprivileged` image (non-root) serves the built files, at **`http://localhost:8080`**.
+- `nginx.conf` sends:
+  - the COOP/COEP headers multi-threaded Stockfish needs (`Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`)
+  - security headers, including a Content Security Policy
+  - the `application/wasm` type
+  - long caching for hashed assets, and no caching for `index.html` and the service worker
+  - a fallback to `index.html` for app routes
+- Include a health check and a `.dockerignore`.
+
+**Development and tests** (`compose.yaml`)
+- `dev`: the Vite dev server with the source mounted, at **`http://localhost:5173`** (`strictPort` on). If edits on macOS don't reload, enable `server.watch.usePolling`.
+- `e2e`: Playwright in Microsoft's official image, so browsers are the same on every machine. It also checks that the production image is cross-origin isolated.
+
+**Where games are stored.** Browser storage belongs to an exact address, including the port. `localhost:5173`, `localhost:8080` and the Netlify site each keep separate games, so the ports stay fixed. Use export/import to move games between them.
+
+## Deployment
+
+The project owner deploys to **Netlify**, which builds from the repository and serves the static output. `netlify.toml` must send the same headers as `nginx.conf`, plus the `index.html` fallback. Check `crossOriginIsolated` on deploy previews.
+
+## Licensing
+
+Spar is GPL-3.0, as required for bundling Stockfish. The README credits Stockfish and the cburnett piece set, with links to their licenses.
