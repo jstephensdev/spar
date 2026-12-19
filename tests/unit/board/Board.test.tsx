@@ -11,7 +11,15 @@ const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 const KNIGHT_ON_E4 = "4k3/8/8/8/4N3/8/8/4K3 w - - 0 1";
 
 function renderRows(orientation: "w" | "b" = "w", position = START) {
-  render(<Board position={position} orientation={orientation} legalMoves={[]} onMove={() => {}} />);
+  render(
+    <Board
+      position={position}
+      orientation={orientation}
+      legalMoves={[]}
+      inputEnabled
+      onMove={() => {}}
+    />,
+  );
   const board = screen.getByRole("grid", { name: "Chess board" });
   return within(board)
     .getAllByRole("row")

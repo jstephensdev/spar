@@ -14,6 +14,7 @@ function setup(position = DEFAULT_POSITION) {
       position={position}
       orientation="w"
       legalMoves={new Chess(position).moves({ verbose: true })}
+      inputEnabled
       onMove={onMove}
     />,
   );

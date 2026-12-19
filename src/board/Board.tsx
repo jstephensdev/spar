@@ -23,11 +23,13 @@ type BoardProps = {
   orientation: Color;
   /** The moves that can be made now. `captured` is set when a move takes a piece. */
   legalMoves: readonly (BoardMove & { captured?: string })[];
+  /** False on the bot's turn, after a game and in replay. */
+  inputEnabled: boolean;
   /** Called when the player picks a move. The board doesn't change the position. */
   onMove: (move: BoardMove) => void;
 };
 
-export function Board({ position, orientation, legalMoves, onMove }: BoardProps) {
+export function Board({ position, orientation, legalMoves, inputEnabled, onMove }: BoardProps) {
   // chess.js only reads the FEN here. The board holds no game logic.
   const chess = new Chess(position);
   const ranks = orientation === "w" ? RANKS : [...RANKS].reverse();
@@ -40,11 +42,12 @@ export function Board({ position, orientation, legalMoves, onMove }: BoardProps)
 
   // A selection only counts for the position it was made in.
   const [selection, setSelection] = useState<{ square: Square; position: string }>();
-  const selected = selection?.position === position ? selection.square : undefined;
+  const selected = inputEnabled && selection?.position === position ? selection.square : undefined;
   const destinations = legalMoves.filter((move) => move.from === selected);
   const legalMoveId = useId();
 
   function choose(square: Square) {
+    if (!inputEnabled) return;
     if (selected && destinations.some((move) => move.to === square)) {
       onMove({ from: selected, to: square });
       setSelection(undefined);
@@ -85,7 +88,12 @@ export function Board({ position, orientation, legalMoves, onMove }: BoardProps)
 
   return (
     <>
-      <div className="board" role="grid" aria-label="Chess board">
+      <div
+        className="board"
+        role="grid"
+        aria-label="Chess board"
+        aria-readonly={!inputEnabled || undefined}
+      >
         {ranks.map((rank, row) => (
           <div className="board-row" role="row" key={rank}>
             {files.map((file, column) => {
