@@ -3,7 +3,12 @@ import type { Color } from "chess.js";
 /** A move, in notation or by its squares. The player's also have the time left. */
 export type GameMove = string | { from: string; to: string; promotion?: string; leftMs?: number };
 
-export type Game = { playerColor: Color; moves: readonly GameMove[] };
+export type Game = {
+  playerColor: Color;
+  moves: readonly GameMove[];
+  /** How the player lost, when the board doesn't show it. */
+  lostBy?: "timeout";
+};
 
 /**
  * A game ready to play (FLOW-03). The player gets the other color from their

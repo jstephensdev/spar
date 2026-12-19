@@ -240,8 +240,8 @@ describe("the clock", () => {
   const clock = () => screen.getByRole("timer");
   const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
-  function startTimed(bot: BotPolicy) {
-    render(<Play createBot={() => bot} firstGame={{ playerColor: "w", moves: [] }} />);
+  function startTimed(bot: BotPolicy, moves: Game["moves"] = []) {
+    render(<Play createBot={() => bot} firstGame={{ playerColor: "w", moves }} />);
     // userEvent hangs on faked timers, so these are plain clicks.
     const move = (from: string, to: string) => {
       fireEvent.click(square(from));
@@ -286,5 +286,52 @@ describe("the clock", () => {
     fireEvent.click(newGameButton()!);
 
     expect(clock()).toHaveTextContent("15:00");
+  });
+
+  const FIFTEEN_MINUTES = 15 * 60_000;
+
+  test("CLOCK-05, RULES-12, A11Y-10: at 0:00 the game ends and it's announced", async () => {
+    const { move } = startTimed(fakeBot("e7e5"));
+    move("e2", "e4");
+    await wait(1_000);
+
+    await wait(FIFTEEN_MINUTES);
+
+    expect(clock()).toHaveTextContent("0:00");
+    expect(announcement()).toHaveTextContent("Bot wins on time.");
+    expect(screen.getByText("Bot wins on time.", { selector: ".game-over p" })).toBeVisible();
+    expect(newGameButton()).toBeInTheDocument();
+    expect(board()).toHaveAttribute("aria-readonly", "true");
+  });
+
+  test("CLOCK-05, RULES-12, A11Y-03: running out closes the promotion picker", async () => {
+    const opening = ["a4", "b5", "axb5", "a6", "bxa6", "Bb7", "axb7", "Nc6"];
+    const { move } = startTimed(fakeBot("h7h6"), opening);
+    move("h2", "h3");
+    await wait(1_000);
+    move("b7", "a8");
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    await wait(FIFTEEN_MINUTES);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // Focus goes back to the board instead of being lost with the picker.
+    expect(square("a8")).toHaveFocus();
+    expect(announcement()).toHaveTextContent("Bot wins on time.");
+  });
+
+  // A browser can delay timers, so a move can arrive before the clock is seen to be out.
+  test("CLOCK-07: a move made after your time ran out isn't played", async () => {
+    const { move } = startTimed(fakeBot("e7e5"));
+    move("e2", "e4");
+    await wait(1_000);
+    const later = performance.now() + FIFTEEN_MINUTES;
+    vi.spyOn(performance, "now").mockReturnValue(later);
+
+    move("g1", "f3");
+
+    expect(square("f3")).toHaveAccessibleName("f3, empty");
+    expect(announcement()).toHaveTextContent("Bot wins on time.");
+    vi.mocked(performance.now).mockRestore();
   });
 });
