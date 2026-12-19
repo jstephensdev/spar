@@ -1,7 +1,9 @@
 import { describe, expect, test } from "vitest";
 import {
+  clockWarning,
   endTurn,
   formatTime,
+  isLow,
   newClock,
   pause,
   resume,
@@ -79,6 +81,27 @@ test.each([
   [0, "0:00"],
 ])("CLOCK-04: %d ms left is shown as %s, rounding up", (left, shown) => {
   expect(formatTime(left)).toBe(shown);
+});
+
+test.each([
+  [300_001, ""],
+  [300_000, "5 minutes left on your clock."],
+  [60_001, "5 minutes left on your clock."],
+  [60_000, "1 minute left on your clock."],
+  [30_000, "30 seconds left on your clock."],
+  [10_000, "10 seconds left on your clock."],
+  [1, "10 seconds left on your clock."],
+  [0, ""],
+])("A11Y-11: with %d ms left, the warning is “%s”", (left, warning) => {
+  expect(clockWarning(left)).toBe(warning);
+});
+
+test.each([
+  [30_000, false],
+  [29_999, true],
+  [0, true],
+])("CLOCK-08: with %d ms left, low is %s", (left, low) => {
+  expect(isLow(left)).toBe(low);
 });
 
 describe("pausing", () => {

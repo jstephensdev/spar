@@ -27,6 +27,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+.player-clock svg {
+  align-self: center;
+}
+
+/* Low on time (CLOCK-08). At least 4.5:1 on white (A11Y-13). */
+.player-clock[data-low] {
+  color: #7a0000;
+}
+
 .game-over {
   display: flex;
   flex-wrap: wrap;
