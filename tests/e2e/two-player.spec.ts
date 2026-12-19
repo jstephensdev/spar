@@ -36,3 +36,18 @@ test("BOARD-11: the board stops taking input after checkmate", async ({ page }) 
   await expect(square("e2")).not.toHaveAttribute("aria-selected");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("BOARD-07, BOARD-10: a pawn can be promoted", async ({ page }) => {
+  await page.goto("/");
+  const square = (name: string) => page.locator(`[data-square="${name}"]`);
+
+  const moves = "a2 a4 b7 b5 a4 b5 a7 a6 b5 a6 c8 b7 a6 b7 b8 c6 b7 a8";
+  for (const name of moves.split(" ")) await square(name).click();
+
+  const picker = page.getByRole("dialog", { name: "Promote pawn to" });
+  await expect(picker).toBeInViewport({ ratio: 1 });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await picker.getByRole("button", { name: "Knight" }).click();
+
+  await expect(square("a8")).toHaveAccessibleName("a8, white knight");
+});

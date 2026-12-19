@@ -6,8 +6,7 @@ import { Board, type BoardMove } from "../board/Board";
 export function TwoPlayerGame() {
   const [position, setPosition] = useState(DEFAULT_POSITION);
   const chess = new Chess(position);
-  // Promotion needs the picker (BOARD-10), so those moves are left out until then.
-  const legalMoves = chess.moves({ verbose: true }).filter((move) => !move.promotion);
+  const legalMoves = chess.moves({ verbose: true });
 
   function play(move: BoardMove) {
     chess.move(move);

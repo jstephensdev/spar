@@ -1,6 +1,8 @@
-import { Chess, type Color, type Square } from "chess.js";
-import { useId, useState, type KeyboardEvent } from "react";
+import { Chess, type Color, type PieceSymbol, type Square } from "chess.js";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { flushSync } from "react-dom";
 import { Piece, pieceName } from "./Piece";
+import { PromotionPicker } from "./PromotionPicker";
 import "./Board.css";
 
 const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
@@ -14,7 +16,7 @@ const ARROWS: Record<string, readonly [number, number]> = {
   ArrowRight: [0, 1],
 };
 
-export type BoardMove = { from: Square; to: Square };
+export type BoardMove = { from: Square; to: Square; promotion?: PieceSymbol };
 
 type BoardProps = {
   /** The position to show, as FEN. */
@@ -45,17 +47,33 @@ export function Board({ position, orientation, legalMoves, inputEnabled, onMove 
   const selected = inputEnabled && selection?.position === position ? selection.square : undefined;
   const destinations = legalMoves.filter((move) => move.from === selected);
   const legalMoveId = useId();
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  // A pawn move waiting for the player to say what the pawn becomes.
+  const [pending, setPending] = useState<{ from: Square; to: Square; position: string }>();
+  const promoting = inputEnabled && pending?.position === position ? pending : undefined;
 
   function choose(square: Square) {
     if (!inputEnabled) return;
-    if (selected && destinations.some((move) => move.to === square)) {
-      onMove({ from: selected, to: square });
+    const move = destinations.find((destination) => destination.to === square);
+    if (selected && move) {
+      if (move.promotion) setPending({ from: selected, to: square, position });
+      else onMove({ from: selected, to: square });
       setSelection(undefined);
       return;
     }
     // Only the side to move has pieces that can be selected.
     const own = chess.get(square)?.color === chess.turn();
     setSelection(own && square !== selected ? { square, position } : undefined);
+  }
+
+  function closePicker(promotion?: PieceSymbol) {
+    if (!promoting) return;
+    const { from, to } = promoting;
+    // Redraw first: the board can't take focus while the picker is open.
+    flushSync(() => setPending(undefined));
+    gridRef.current?.querySelector<HTMLElement>(`[data-square="${to}"]`)?.focus();
+    if (promotion) onMove({ from, to, promotion });
   }
 
   function handleKey(
@@ -87,8 +105,10 @@ export function Board({ position, orientation, legalMoves, inputEnabled, onMove 
   }
 
   return (
-    <>
+    <div className="board-area">
       <div
+        ref={gridRef}
+        inert={Boolean(promoting)}
         className="board"
         role="grid"
         aria-label="Chess board"
@@ -129,6 +149,13 @@ export function Board({ position, orientation, legalMoves, inputEnabled, onMove 
       <span id={legalMoveId} hidden>
         Legal move
       </span>
-    </>
+      {promoting && (
+        <PromotionPicker
+          color={chess.turn()}
+          onChoose={closePicker}
+          onCancel={() => closePicker()}
+        />
+      )}
+    </div>
   );
 }

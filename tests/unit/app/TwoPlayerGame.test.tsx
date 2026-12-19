@@ -31,3 +31,41 @@ test("BOARD-04: moves are played on the board, White then Black", async () => {
   await user.click(square("e5"));
   expect(square("e5")).toHaveAccessibleName("e5, black pawn");
 });
+
+// Plays each pair of squares as one move.
+async function play(...names: string[]) {
+  render(<TwoPlayerGame />);
+  const user = userEvent.setup();
+  for (const name of names) await user.click(square(name));
+  return user;
+}
+
+test("BOARD-07: castling moves the rook too", async () => {
+  await play(
+    ...["e2", "e4", "e7", "e5", "g1", "f3", "b8", "c6"],
+    ...["f1", "c4", "g8", "f6", "e1", "g1"],
+  );
+
+  expect(square("g1")).toHaveAccessibleName("g1, white king");
+  expect(square("f1")).toHaveAccessibleName("f1, white rook");
+  expect(square("h1")).toHaveAccessibleName("h1, empty");
+});
+
+test("BOARD-07: en passant removes the pawn that was passed", async () => {
+  await play("e2", "e4", "a7", "a6", "e4", "e5", "d7", "d5", "e5", "d6");
+
+  expect(square("d6")).toHaveAccessibleName("d6, white pawn");
+  expect(square("d5")).toHaveAccessibleName("d5, empty");
+});
+
+test("BOARD-07, BOARD-10: a pawn is promoted to the chosen piece", async () => {
+  const user = await play(
+    ...["a2", "a4", "b7", "b5", "a4", "b5", "a7", "a6", "b5", "a6"],
+    ...["c8", "b7", "a6", "b7", "b8", "c6", "b7", "a8"],
+  );
+
+  await user.click(screen.getByRole("button", { name: "Knight" }));
+
+  expect(square("a8")).toHaveAccessibleName("a8, white knight");
+  expect(square("b7")).toHaveAccessibleName("b7, empty");
+});
