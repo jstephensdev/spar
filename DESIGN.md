@@ -48,6 +48,7 @@ Specs are kept up to date with the code: when behavior changes, its spec changes
 | Game format | PGN with `%clk` clock comments | Standard; games open in other chess tools |
 | Accessibility | WCAG 2.2 AA | Chess apps are often unusable without a mouse or sight |
 | Mobile | Mobile-first, installable PWA | Most casual chess is on phones; installing protects games from Safari's 7-day data deletion |
+| Development | Test-driven: red, green, refactor, starting from each spec criterion | Criteria become tests first, so code is tested by construction |
 | Containers | Docker for dev, tests and an nginx production image | Repeatable environment; all tests run locally before every push |
 | Hosting | Netlify, deployed by the project owner | Static hosting that can set the headers multi-threaded Stockfish needs |
 | License | GPL-3.0 | Required to bundle Stockfish (GPL-3.0) |
