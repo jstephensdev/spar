@@ -23,6 +23,7 @@ for (const [width, height] of [
     await expect(page.getByRole("alert")).not.toBeEmpty();
 
     await expect(page.getByRole("grid")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("timer")).toBeInViewport({ ratio: 1 });
     const { sideways, down } = await overflow(page);
     expect(sideways).toBeLessThanOrEqual(0);
     expect(down).toBeLessThanOrEqual(0);

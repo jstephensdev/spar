@@ -17,6 +17,16 @@
   font-size: 0.875rem;
 }
 
+.player-clock {
+  display: flex;
+  gap: 0.5rem;
+  line-height: 1.5rem;
+  margin: 0.5rem 0 0;
+  font-weight: 600;
+  /* Digits of equal width, so the time doesn't shift as it counts down. */
+  font-variant-numeric: tabular-nums;
+}
+
 .game-over {
   display: flex;
   flex-wrap: wrap;

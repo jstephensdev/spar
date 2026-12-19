@@ -5,9 +5,12 @@ import { MoveInput } from "../board/MoveInput";
 import type { BotPolicy } from "../engine/botPolicy";
 import { chooseBotMove } from "../engine/botTurn";
 import { describeMove } from "../game/describeMove";
+import { newClock } from "../game/clock";
 import { describeOutcome } from "../game/describeOutcome";
 import { newGame, type Game } from "../game/newGame";
+import { playMove } from "../game/playMove";
 import { outcomeOf, replay } from "../game/rules";
+import { PlayerClock } from "./PlayerClock";
 import robot from "./robot.svg";
 import "./Play.css";
 
@@ -20,7 +23,11 @@ type PlayProps = {
 
 /** A game against the bot. */
 export function Play({ createBot, firstGame }: PlayProps) {
-  const [game, setGame] = useState(() => firstGame ?? newGame());
+  // The game and the player's clock, which change together with each move.
+  const [{ game, clock }, setTurn] = useState(() => ({
+    game: firstGame ?? newGame(),
+    clock: newClock(),
+  }));
   const [announcement, setAnnouncement] = useState("");
   const [botFailed, setBotFailed] = useState(false);
   // Counts the games, so that each one gets a fresh board and move box.
@@ -37,7 +44,7 @@ export function Play({ createBot, firstGame }: PlayProps) {
     const after = replay(game.moves);
     const made = after.move({ from, to, promotion });
     setAnnouncement(describeMove(made, after, game.playerColor));
-    setGame({ ...game, moves: [...game.moves, { from, to, promotion }] });
+    setTurn(playMove({ game, clock }, { from, to, promotion }, performance.now()));
   }
 
   const bot = useRef<BotPolicy>(undefined);
@@ -65,7 +72,7 @@ export function Play({ createBot, firstGame }: PlayProps) {
     bot.current = undefined;
     // Redraw first, so that the new board can be given focus.
     flushSync(() => {
-      setGame(newGame(game));
+      setTurn({ game: newGame(game), clock: newClock() });
       setGameNumber(gameNumber + 1);
       setAnnouncement("");
       setBotFailed(false);
@@ -119,6 +126,7 @@ export function Play({ createBot, firstGame }: PlayProps) {
           onMove={play}
         />
       </div>
+      <PlayerClock clock={clock} />
       {outcome && (
         <div className="game-over">
           {/* Already announced with the last move. */}

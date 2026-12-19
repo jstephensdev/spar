@@ -1,7 +1,9 @@
 import type { Color } from "chess.js";
-import type { MoveRequest } from "./rules";
 
-export type Game = { playerColor: Color; moves: readonly MoveRequest[] };
+/** A move, in notation or by its squares. The player's also have the time left. */
+export type GameMove = string | { from: string; to: string; promotion?: string; leftMs?: number };
+
+export type Game = { playerColor: Color; moves: readonly GameMove[] };
 
 /**
  * A game ready to play (FLOW-03). The player gets the other color from their
