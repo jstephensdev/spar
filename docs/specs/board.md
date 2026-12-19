@@ -5,7 +5,7 @@ Milestone 1 · Prefix `BOARD`
 Show the position and let the player make legal moves by tapping, clicking or dragging. The same board is used, read-only, in replay.
 
 ## Acceptance criteria
-- **BOARD-01** The board is an 8×8 grid of alternating light and dark squares, with h1 light, and file (a–h) and rank (1–8) coordinates along its edges.
+- **BOARD-01** The board is an 8×8 grid of alternating light and dark squares, with h1 light. No coordinates are shown.
 - **BOARD-02** When the player is White, White's pieces start at the bottom. When the player is Black, the board is flipped.
 - **BOARD-03** Selecting one of the player's pieces (tap or click) highlights it and marks every legal destination for it.
 - **BOARD-04** Selecting a marked destination makes the move.

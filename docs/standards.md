@@ -10,7 +10,7 @@ A whole game can be played with only a keyboard or only a screen reader. WCAG su
 - **A11Y-02** The board is one tab stop. Arrow keys move between squares; Enter or Space selects a piece and then its destination; Escape cancels. [2.1.1]
 - **A11Y-03** Every control, including the promotion picker and the Resign confirmation, works with the keyboard, in a logical order. [2.1.1, 2.4.3]
 - **A11Y-04** Focus is always clearly visible and never hidden behind other content. [2.4.7, 2.4.11] `[manual]`
-- **A11Y-05** A text box accepts moves in algebraic notation (`e4`, `Nf3`, `O-O`, `exd5`, `e8=Q`). Illegal or ambiguous input is explained, and no move is made.
+- **A11Y-05** A text box accepts moves in algebraic notation (`e4`, `Nf3`, `O-O`, `exd5`, `e8=Q`). `nf3` and `0-0` are understood as `Nf3` and `O-O`. Illegal or ambiguous input, including a promotion with no piece named, is explained, and no move is made.
 - **A11Y-06** Anything done by dragging can also be done with single taps or clicks. [2.5.7]
 - **A11Y-07** Targets are at least 24×24 CSS pixels. [2.5.8]
 - **A11Y-08** Each square's accessible name gives its coordinate and contents, such as "e4, white knight" or "d5, empty". [1.3.1, 4.1.2]

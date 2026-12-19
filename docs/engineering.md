@@ -61,7 +61,7 @@ Spar is built test-first. For each acceptance criterion:
 
 - **Bugs** start with a failing test that reproduces them.
 - **Never change a test just to make it pass.** Change it only when the spec changes.
-- **UI:** start with a component test (Testing Library) for the behavior. Write each milestone's end-to-end test first, from its criteria, and let it pass as the pieces come together.
+- **UI:** start with a component test (Testing Library) for the behavior. Grow each milestone's end-to-end test step by step, adding the failing part before building it, so every step ends with all tests passing.
 - **Exceptions:** `[manual]` criteria, and exploratory spikes such as tuning the bot's weakening. Throw spike code away, or cover it with tests before keeping it.
 - Commit when the tests are green.
 
