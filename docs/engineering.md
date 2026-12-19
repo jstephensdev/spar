@@ -26,6 +26,10 @@ netlify.toml    Netlify build settings and headers
 
 `game/`, `engine/`, `rating/` and `storage/` contain no React. React components call into them; they never call into React.
 
+## Stockfish
+
+Spar uses the lite, single-threaded build from the [`stockfish`](https://github.com/nmrugg/stockfish.js) package: about 1.9 MB, and far stronger than any player. `npm run copy-engine` puts its two files in `public/engine/` (not committed) before the dev server or a build starts.
+
 ## Code quality
 
 - **ESLint** with `typescript-eslint`, `eslint-plugin-react-hooks` and `eslint-plugin-jsx-a11y`
@@ -73,8 +77,8 @@ The containers build, test and serve Spar. They never store game data: games liv
 - Stage 1: a pinned Node image runs `npm ci` and `vite build`.
 - Stage 2: a pinned `nginx-unprivileged` image (non-root) serves the built files, at **`http://localhost:8080`**.
 - `nginx.conf` sends:
-  - the COOP/COEP headers multi-threaded Stockfish needs (`Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`)
-  - security headers, including a Content Security Policy
+  - the COOP/COEP headers a multi-threaded Stockfish would need (`Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`)
+  - security headers, including a Content Security Policy that allows WebAssembly (`'wasm-unsafe-eval'`) so Stockfish can run
   - the `application/wasm` type
   - long caching for hashed assets, and no caching for `index.html` and the service worker
   - a fallback to `index.html` for app routes

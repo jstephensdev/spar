@@ -1,5 +1,6 @@
 *.md
 dist
+public/engine
 test-results
 playwright-report
 package-lock.json

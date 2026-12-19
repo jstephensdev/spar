@@ -1,8 +1,8 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
-// Multi-threaded Stockfish needs cross-origin isolation. nginx.conf sends the
-// same headers in production.
+// Cross-origin isolation, which a multi-threaded Stockfish would need. nginx.conf
+// sends the same headers in production.
 const isolationHeaders = {
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Embedder-Policy": "require-corp",
