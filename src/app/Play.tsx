@@ -1,9 +1,11 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Board, type BoardMove } from "../board/Board";
 import { MoveInput } from "../board/MoveInput";
 import type { BotPolicy } from "../engine/botPolicy";
 import { chooseBotMove } from "../engine/botTurn";
 import { describeMove } from "../game/describeMove";
+import { describeOutcome } from "../game/describeOutcome";
 import { newGame, type Game } from "../game/newGame";
 import { outcomeOf, replay } from "../game/rules";
 import robot from "./robot.svg";
@@ -21,9 +23,13 @@ export function Play({ createBot, firstGame }: PlayProps) {
   const [game, setGame] = useState(() => firstGame ?? newGame());
   const [announcement, setAnnouncement] = useState("");
   const [botFailed, setBotFailed] = useState(false);
+  // Counts the games, so that each one gets a fresh board and move box.
+  const [gameNumber, setGameNumber] = useState(1);
+  const boardArea = useRef<HTMLDivElement>(null);
   const chess = replay(game.moves);
   const legalMoves = chess.moves({ verbose: true });
-  const playing = !outcomeOf(chess);
+  const outcome = outcomeOf(chess);
+  const playing = !outcome;
   const botsTurn = playing && chess.turn() !== game.playerColor;
   const inputEnabled = playing && !botsTurn;
 
@@ -42,6 +48,30 @@ export function Play({ createBot, firstGame }: PlayProps) {
     },
     [],
   );
+
+  // Said a moment after the live region appears, so that it's noticed (RULES-14).
+  useEffect(() => {
+    const color = game.playerColor === "w" ? "White" : "Black";
+    const soon = setTimeout(
+      () => setAnnouncement((said) => said || `New game. You play ${color}.`),
+      100,
+    );
+    return () => clearTimeout(soon);
+  }, [game.playerColor]);
+
+  function startNewGame() {
+    // A new game gets a new engine, which knows nothing of the last one.
+    bot.current?.quit();
+    bot.current = undefined;
+    // Redraw first, so that the new board can be given focus.
+    flushSync(() => {
+      setGame(newGame(game));
+      setGameNumber(gameNumber + 1);
+      setAnnouncement("");
+      setBotFailed(false);
+    });
+    boardArea.current?.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]')?.focus();
+  }
 
   const playBotMove = useEffectEvent(play);
   useEffect(() => {
@@ -75,18 +105,35 @@ export function Play({ createBot, firstGame }: PlayProps) {
           </p>
         )}
       </div>
-      <Board
-        position={chess.fen()}
-        orientation={game.playerColor}
+      <div ref={boardArea}>
+        <Board
+          key={gameNumber}
+          position={chess.fen()}
+          orientation={game.playerColor}
+          legalMoves={legalMoves}
+          inputEnabled={inputEnabled}
+          lastMove={chess.history({ verbose: true }).at(-1)}
+          checkSquare={
+            chess.inCheck() ? chess.findPiece({ type: "k", color: chess.turn() })[0] : undefined
+          }
+          onMove={play}
+        />
+      </div>
+      {outcome && (
+        <div className="game-over">
+          {/* Already announced with the last move. */}
+          <p>{describeOutcome(outcome, game.playerColor)}</p>
+          <button type="button" onClick={startNewGame}>
+            New game
+          </button>
+        </div>
+      )}
+      <MoveInput
+        key={`moves-${gameNumber}`}
         legalMoves={legalMoves}
         inputEnabled={inputEnabled}
-        lastMove={chess.history({ verbose: true }).at(-1)}
-        checkSquare={
-          chess.inCheck() ? chess.findPiece({ type: "k", color: chess.turn() })[0] : undefined
-        }
         onMove={play}
       />
-      <MoveInput legalMoves={legalMoves} inputEnabled={inputEnabled} onMove={play} />
       {/* A polite live region. It must be on the page before its text changes. */}
       <p role="status" className="visually-hidden">
         {announcement}

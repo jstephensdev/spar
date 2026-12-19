@@ -16,3 +16,22 @@
   color: #7a0000;
   font-size: 0.875rem;
 }
+
+.game-over {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+.game-over p {
+  margin: 0;
+}
+
+.game-over button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+}

@@ -17,7 +17,8 @@ How a game starts and every way it can end, apart from the clock (see [Clock](cl
 - **RULES-10** The bot's moves are checked by chess.js before they're played, and an illegal move is never played. If Stockfish suggests one, the bot asks again, and if that fails too it plays a legal move. The player sees nothing; it's noted in the browser console. `[M2]`
 - **RULES-11** Every finished game has exactly one outcome: a win (with the winner and reason: checkmate, timeout or resignation) or a draw (with the reason). The PGN result (`1-0`, `0-1`, `1/2-1/2`) is derived from it. `[M3]`
 - **RULES-12** Once a game is finished, no more moves can be made and both clocks stop. `[M3]`
-- **RULES-13** When a game ends, a short message gives the result, with a New game button. The Game over screen ([FLOW-07](app-flow.md)) replaces it in milestone 5. `[M2]`
+- **RULES-13** When a game ends, a short message says who won, or why it is a draw, with a New game button. Screen readers hear the same. The Game over screen ([FLOW-07](app-flow.md)) replaces it in milestone 5. `[M2]`
+- **RULES-14** Each new game tells screen readers which color the player has, such as "New game. You play Black." `[M2]`
 
 ## Out of scope
 Takebacks, draw offers, premoves, variants such as Chess960.
