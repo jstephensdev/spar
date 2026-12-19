@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openGame } from "./game";
 
 async function center(page: Page, name: string) {
   const box = (await page.locator(`[data-square="${name}"]`).boundingBox())!;
@@ -6,7 +7,7 @@ async function center(page: Page, name: string) {
 }
 
 test("BOARD-06: a piece can be dragged, and returns from an illegal square", async ({ page }) => {
-  await page.goto("/");
+  await openGame(page, { botMoves: [] });
   const square = (name: string) => page.locator(`[data-square="${name}"]`);
   async function drag(from: string, to: string) {
     const [start, end] = [await center(page, from), await center(page, to)];
@@ -30,7 +31,7 @@ test("BOARD-06, RESP-07: dragging by touch moves the piece, not the page", async
   test.skip(testInfo.project.name !== "pixel");
   // Held sideways, the page is taller than the screen, so it could scroll.
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.goto("/");
+  await openGame(page, { botMoves: [] });
   await page.getByText("Type a move").waitFor();
 
   const [start, end] = [await center(page, "e2"), await center(page, "e4")];

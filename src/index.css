@@ -1,7 +1,7 @@
 :root {
   font-family: system-ui, sans-serif;
-  /* The heading, the move box, the page padding and any notch, around the board. */
-  --around-board: calc(13rem + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+  /* The heading, the bot, the move box, the page padding and any notch, around the board. */
+  --around-board: calc(16.5rem + env(safe-area-inset-top) + env(safe-area-inset-bottom));
 }
 
 body {
@@ -11,9 +11,22 @@ body {
     max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
 h1 {
-  margin: 0 0 0.75rem;
+  margin: 0;
   font-size: 1.5rem;
+}
+
+header a {
+  padding: 0.25rem 0;
+  font-size: 0.875rem;
 }
 
 /* Out of sight, but still read by screen readers. */

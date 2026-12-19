@@ -1,11 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { openGame, openMoveBox, playMoves } from "./game";
 
-// The milestone 1 end-to-end test. It grows as each step is built.
-test("BOARD-03, BOARD-04, A11Y-02: both sides can move, by click and keyboard", async ({
-  page,
-}) => {
-  await page.goto("/");
+test("BOARD-03, BOARD-04, A11Y-02: you can move by click and keyboard", async ({ page }) => {
+  await openGame(page, { botMoves: ["e7e5"] });
   const square = (name: string) => page.locator(`[data-square="${name}"]`);
 
   await square("e2").click();
@@ -13,51 +11,51 @@ test("BOARD-03, BOARD-04, A11Y-02: both sides can move, by click and keyboard", 
   // A11Y-01: the board with a selection and markers showing.
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await square("e4").click();
-  await expect(square("e4")).toHaveAccessibleName("e4, white pawn");
+  await expect(square("e5")).toHaveAccessibleName("e5, black pawn");
 
-  // Black's reply, by keyboard. Focus is on e4 after the click.
-  for (const key of ["ArrowUp", "ArrowUp", "ArrowUp", "Enter", "ArrowDown", "ArrowDown", "Enter"]) {
+  // d2 to d4 by keyboard. Focus is still on e4 after the click.
+  for (const key of ["ArrowDown", "ArrowDown", "ArrowLeft", "Enter", "ArrowUp", "ArrowUp"]) {
     await page.keyboard.press(key);
   }
-  await expect(square("e5")).toHaveAccessibleName("e5, black pawn");
+  await page.keyboard.press("Enter");
+  await expect(square("d4")).toHaveAccessibleName("d4, white pawn");
 });
 
-test("BOARD-11: the board stops taking input after checkmate", async ({ page }) => {
-  await page.goto("/");
-  const square = (name: string) => page.locator(`[data-square="${name}"]`);
+test("BOARD-11, A11Y-09, A11Y-10: the bot's checkmate is announced and ends input", async ({
+  page,
+}) => {
+  await openGame(page, { botMoves: ["e7e5", "d8h4"] });
+  const announcement = page.getByRole("status");
+  await expect(announcement).toBeEmpty();
 
   // 1. f3 e5 2. g4 Qh4#
-  for (const name of ["f2", "f3", "e7", "e5", "g2", "g4", "d8", "h4"]) {
-    await square(name).click();
-  }
-  await square("e2").click();
+  await playMoves(page, "f2 f3 g2 g4");
+  await expect(announcement).toHaveText("Bot played queen to h4, checkmate. Bot wins.");
+  await page.locator('[data-square="e2"]').click();
 
   await expect(page.getByRole("grid")).toHaveAttribute("aria-readonly", "true");
-  await expect(square("e2")).not.toHaveAttribute("aria-selected");
+  await expect(page.locator('[data-square="e2"]')).not.toHaveAttribute("aria-selected");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test("BOARD-07, BOARD-10: a pawn can be promoted", async ({ page }) => {
-  await page.goto("/");
-  const square = (name: string) => page.locator(`[data-square="${name}"]`);
+  await openGame(page, { botMoves: ["b7b5", "a7a6", "c8b7", "b8c6"] });
 
-  const moves = "a2 a4 b7 b5 a4 b5 a7 a6 b5 a6 c8 b7 a6 b7 b8 c6 b7 a8";
-  for (const name of moves.split(" ")) await square(name).click();
-
+  await playMoves(page, "a2 a4 a4 b5 b5 a6 a6 b7 b7 a8");
   const picker = page.getByRole("dialog", { name: "Promote pawn to" });
   await expect(picker).toBeInViewport({ ratio: 1 });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await picker.getByRole("button", { name: "Knight" }).click();
 
-  await expect(square("a8")).toHaveAccessibleName("a8, white knight");
+  await expect(page.locator('[data-square="a8"]')).toHaveAccessibleName("a8, white knight");
 });
 
 test("BOARD-08, BOARD-09: the last move and a king in check are highlighted", async ({ page }) => {
-  await page.goto("/");
+  await openGame(page, { botMoves: ["f7f6"] });
   const square = (name: string) => page.locator(`[data-square="${name}"]`);
 
   // 1. e4 f6 2. Qh5+
-  for (const name of "e2 e4 f7 f6 d1 h5".split(" ")) await square(name).click();
+  await playMoves(page, "e2 e4 d1 h5");
 
   await expect(square("d1")).toHaveAttribute("data-last-move");
   await expect(square("h5")).toHaveAttribute("data-last-move");
@@ -65,28 +63,15 @@ test("BOARD-08, BOARD-09: the last move and a king in check are highlighted", as
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("A11Y-09, A11Y-10: moves and checkmate are announced", async ({ page }) => {
-  await page.goto("/");
-  const square = (name: string) => page.locator(`[data-square="${name}"]`);
-  const announcement = page.getByRole("status");
-  await expect(announcement).toBeEmpty();
-
-  // 1. f3 e5 2. g4 Qh4#
-  for (const name of "f2 f3 e7 e5 g2 g4 d8 h4".split(" ")) await square(name).click();
-
-  await expect(announcement).toHaveText("Bot played queen to h4, checkmate. Bot wins.");
-});
-
 test("A11Y-05, RESP-08: moves can be typed, from a box closed on phones", async ({
   page,
   viewport,
 }) => {
-  await page.goto("/");
-  const box = page.getByRole("textbox", { name: "Move" });
+  await openGame(page, { botMoves: [] });
   if (viewport!.width < 600) {
-    await expect(box).toBeHidden();
-    await page.getByText("Type a move").click();
+    await expect(page.getByRole("textbox", { name: "Move" })).toBeHidden();
   }
+  const box = await openMoveBox(page);
 
   await box.fill("Ke2");
   await box.press("Enter");

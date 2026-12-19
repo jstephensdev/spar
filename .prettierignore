@@ -1,6 +1,7 @@
 *.md
 dist
 public/engine
+public/licenses
 test-results
 playwright-report
 package-lock.json

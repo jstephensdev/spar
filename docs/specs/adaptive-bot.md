@@ -16,6 +16,7 @@ The bot plays at a strength set from the player's rating and chosen mode, usuall
 - **BOT-09** Lower targets produce weaker play: in calibration runs, the bot's average loss per move rises as the target falls. `[M5]` `[manual]`
 - **BOT-10** The bot's measured strength from calibration is what's stored as its rating and used in rating updates. `[M5]` `[manual]`
 - **BOT-11** A generic robot picture, labelled "Bot", sits above the board as the opponent. It doesn't move or react. `[M2]`
+- **BOT-12** If the engine fails, or gives no answer within 10 seconds of its thinking time, a message says the bot has stopped working, and screen readers announce it. No move is made for the bot. `[M2]`
 
 ## Out of scope
 Maia, opening books, automatic difficulty selection, the bot resigning or offering draws.
@@ -40,6 +41,7 @@ Maia, opening books, automatic difficulty selection, the bot resigning or offeri
   2. Pick among them with a softmax over evaluations, with a temperature that rises at lower ratings.
   3. Occasionally allow a move outside the top *N*, more often at lower ratings.
   4. Scale search depth with the target.
+- **Timing before milestone 3:** with no clock yet, Stockfish thinks for one second per move.
 - **Timing:** budget about `remaining ÷ max(20, 40 − moveNumber / 2)` per move; spend more in complex positions, less on obvious ones.
 - **Ratings:** `botTargetRating` is what was asked for; `botRating` is measured strength. They're equal until calibration.
 - **Calibration:** run bot-vs-bot games and games against fixed Stockfish levels. In real play, compare the player's actual score with the expected score per mode (about 50%, 40% and 27%).

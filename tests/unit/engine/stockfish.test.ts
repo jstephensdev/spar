@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { createStockfish, type EngineWorker } from "../../../src/engine/stockfish";
 
 const FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -17,14 +17,21 @@ function fakeWorker() {
   };
   const say = (line: string) => worker.onmessage?.({ data: line });
   const crash = () => worker.onerror?.(new Error("worker failed"));
-  return { worker, sent, say, crash };
+  // What the engine says as it starts up.
+  const ready = () => {
+    say("uciok");
+    say("readyok");
+  };
+  return { worker, sent, say, crash, ready };
 }
 
 test("BOT-01: asks the worker for a move, and answers when it arrives", async () => {
-  const { worker, sent, say } = fakeWorker();
-  const move = createStockfish(worker).bestMove(FEN, 500);
+  const { worker, sent, say, ready } = fakeWorker();
+  const engine = createStockfish(worker);
+  ready();
+  const move = engine.bestMove(FEN, 500);
 
-  expect(sent).toEqual(["uci", `position fen ${FEN}`, "go movetime 500"]);
+  expect(sent.slice(2)).toEqual([`position fen ${FEN}`, "go movetime 500"]);
 
   say("info depth 1 score cp 30 pv e2e4");
   say("bestmove e2e4 ponder e7e5");
@@ -73,4 +80,42 @@ test("BOT-01: quitting stops the worker and ends a request in progress", async (
 
   await rejected;
   expect(worker.terminated).toBe(true);
+});
+
+test("BOT-12: gives up if there's no answer 10 seconds after the thinking time", async () => {
+  vi.useFakeTimers();
+  const engine = createStockfish(fakeWorker().worker);
+  let failure: Error | undefined;
+  engine.bestMove(FEN, 1000).catch((error: Error) => (failure = error));
+
+  await vi.advanceTimersByTimeAsync(10_999);
+  expect(failure).toBeUndefined();
+  await vi.advanceTimersByTimeAsync(1);
+
+  expect(failure?.message).toBe("Stockfish didn't answer");
+  vi.useRealTimers();
+});
+
+test("BOT-01: waits until the engine is ready before asking for a move", () => {
+  const { worker, sent, say } = fakeWorker();
+  void createStockfish(worker).bestMove(FEN, 500);
+  expect(sent).toEqual(["uci"]);
+
+  say("uciok");
+  expect(sent).toEqual(["uci", "isready"]);
+
+  say("readyok");
+  expect(sent).toEqual(["uci", "isready", `position fen ${FEN}`, "go movetime 500"]);
+});
+
+// "0000" is how the UCI specification writes "no move". Stockfish says "(none)".
+test("BOT-01: the specification's empty move means there's nothing to answer", async () => {
+  const { worker, say, ready } = fakeWorker();
+  const engine = createStockfish(worker);
+  ready();
+  const rejected = expect(engine.bestMove(FEN, 500)).rejects.toThrow("no move");
+
+  say("bestmove 0000");
+
+  await rejected;
 });

@@ -1,5 +1,6 @@
 node_modules/
 public/engine
+public/licenses
 dist/
 test-results/
 playwright-report/

@@ -99,3 +99,5 @@ The project owner deploys to **Netlify**, which builds from the repository and s
 ## Licensing
 
 Spar is GPL-3.0, as required for bundling Stockfish. The README credits Stockfish, with a link to its license.
+
+A public site sends these to every visitor, so the app links to a credits page (`public/credits.html`, [FLOW-13](specs/app-flow.md)). `npm run copy-licenses` puts the license texts in `public/licenses/` (not committed). When upgrading Stockfish.js, update the version on that page. Spar's repository must be public before deploying, or its source link won't work.
