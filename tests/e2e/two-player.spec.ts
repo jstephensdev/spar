@@ -64,3 +64,15 @@ test("BOARD-08, BOARD-09: the last move and a king in check are highlighted", as
   await expect(square("e8")).toHaveAttribute("data-check");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("A11Y-09, A11Y-10: moves and checkmate are announced", async ({ page }) => {
+  await page.goto("/");
+  const square = (name: string) => page.locator(`[data-square="${name}"]`);
+  const announcement = page.getByRole("status");
+  await expect(announcement).toBeEmpty();
+
+  // 1. f3 e5 2. g4 Qh4#
+  for (const name of "f2 f3 e7 e5 g2 g4 d8 h4".split(" ")) await square(name).click();
+
+  await expect(announcement).toHaveText("Bot played queen to h4, checkmate. Bot wins.");
+});
