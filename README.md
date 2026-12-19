@@ -38,7 +38,14 @@ A good sparring partner doesn't let you win every game, and doesn't crush you ei
 3. **Moves:** Stockfish suggests several candidate moves. Spar chooses among them with controlled randomness, picking weaker moves more often at lower ratings, so the bot makes believable mistakes instead of playing perfectly or randomly.
 4. **Timing:** the bot budgets its clock like a person: quicker on obvious moves, longer in complicated positions.
 
-The full design, including the data model, interfaces and the reasoning behind each decision, is in [DESIGN.md](DESIGN.md).
+## Design
+
+Each feature's behavior is written as numbered acceptance criteria, and tests name the criteria they cover.
+
+- [DESIGN.md](DESIGN.md): overview, key decisions and milestones
+- [Specs](docs/specs/README.md): what Spar does, feature by feature
+- [Standards](docs/standards.md): accessibility (WCAG 2.2 AA) and responsive design
+- [Engineering](docs/engineering.md): testing, Docker and deployment
 
 ## Tech stack
 
@@ -51,8 +58,7 @@ The full design, including the data model, interfaces and the reasoning behind e
 | Storage | IndexedDB (plain browser API, no wrapper library) |
 | Offline / install | PWA (vite-plugin-pwa) |
 | Testing | Vitest, Playwright, axe-core |
-| Containers | Docker (dev setup and nginx production image) |
-| CI | GitHub Actions |
+| Containers | Docker (dev setup, test runner and nginx production image) |
 | Hosting | Netlify |
 
 ## Roadmap

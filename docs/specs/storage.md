@@ -1,0 +1,79 @@
+# Storage
+
+Milestone 4 · Prefix `STORE`
+
+Keep every game and the player's profile in the browser, with a way to back them up.
+
+## Acceptance criteria
+- **STORE-01** A game in progress is saved after every move.
+- **STORE-02** A finished game is saved with its outcome, end time, ratings and full move record.
+- **STORE-03** At most one game is in progress at a time.
+- **STORE-04** Finished games can be listed newest first.
+- **STORE-05** The player can export all games and their profile as one JSON file.
+- **STORE-06** The player can import an exported file. Games already stored (same ID) are skipped, and the player is told how many were imported and skipped.
+- **STORE-07** The player can export games as PGN, with clock times.
+- **STORE-08** Spar asks the browser for persistent storage the first time it saves a game.
+- **STORE-09** A storage schema upgrade keeps all existing data, from any older version.
+- **STORE-10** If an upgrade is blocked because Spar is open in another tab, the player is told to close it or reload.
+- **STORE-11** If saving fails, the player is told; if storage is full, the message suggests exporting.
+
+## Out of scope
+Deleting games _(proposed)_; syncing across devices.
+
+## Notes
+- Plain IndexedDB, no wrapper library, behind this interface:
+
+  ```ts
+  interface GameRepository {
+    saveGame(game: Game): Promise<void>;
+    getGame(id: string): Promise<Game | undefined>;
+    listGames(opts?: { limit?: number; before?: number }): Promise<GameSummary[]>;
+    getInProgressGame(): Promise<Game | undefined>;
+    getProfile(): Promise<PlayerProfile | undefined>;
+    saveProfile(profile: PlayerProfile): Promise<void>;
+    exportAll(): Promise<Blob>;
+    importAll(file: Blob): Promise<{ imported: number; skipped: number }>;
+  }
+  ```
+
+- Data model (`Color` and `Outcome` are in [Game rules](game-rules.md)):
+
+  ```ts
+  type Mode = "warmup" | "spar" | "challenge";
+
+  interface GameBase {
+    id: string;                 // uuid
+    startedAt: number;          // epoch ms
+    playerColor: Color;
+    mode: Mode;
+    timeControl: { initialMs: number; incrementMs: number };  // 900000, 0
+    playerRatingBefore: number;
+    playerRdBefore: number;
+    botTargetRating: number;
+    botRating: number;
+    botRd: number;
+    botPolicyId: string;
+    seed: number;
+    pgn: string;                // moves with [%clk h:mm:ss]
+  }
+
+  type Game =
+    | (GameBase & { status: "in-progress" })
+    | (GameBase & { status: "finished"; endedAt: number; outcome: Outcome; playerRatingAfter: number });
+
+  interface PlayerProfile {
+    rating: number;
+    rd: number;
+    volatility: number;
+    gamesPlayed: number;
+    lastPlayedAt?: number;
+  }
+  ```
+
+- Object stores: `games` (key `id`; indexes `endedAt` and `status`) and `profile` (one record, key `"me"`).
+- **IndexedDB pitfalls:**
+  - Wrap requests in one small Promise helper.
+  - Run migrations as an ordered list, one step per version; never edit an old step.
+  - Inside a transaction, only `await` IndexedDB requests. Awaiting anything else lets the transaction commit early.
+  - Handle `onblocked` and `onversionchange` (STORE-10).
+- Test against `fake-indexeddb`.

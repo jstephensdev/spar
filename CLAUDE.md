@@ -1,0 +1,29 @@
+# Spar
+
+A local-only web app for playing 15+0 chess games against an adaptive bot, with replay of saved games. TypeScript, React and Vite; chess.js for rules; Stockfish (WebAssembly) in a Web Worker; plain IndexedDB.
+
+**Current milestone: 1 (Board + pieces).** Update this line at the start of each milestone.
+
+## Where things are
+- [DESIGN.md](DESIGN.md): goals, key decisions, milestones
+- [docs/specs/](docs/specs/README.md): one spec per feature, as numbered acceptance criteria (e.g. `CLOCK-06`)
+- [docs/standards.md](docs/standards.md): accessibility (WCAG 2.2 AA) and responsive rules that apply to everything
+- [docs/engineering.md](docs/engineering.md): folder layout, testing, Docker, deployment
+
+## How to work
+- Work from the spec for the current milestone. Read it, and the standards, before starting.
+- Every test name starts with the criterion IDs it covers: `test("BOARD-04: …")`.
+- If behavior changes, update the spec in the same change. Keep each fact in one place.
+- Don't invent requirements. If a spec is unclear or missing something, ask. Criteria marked _(proposed)_ aren't decided yet: check with the owner before building them.
+- Keep docs lean. Don't add new documents unless asked.
+
+## Rules
+- chess.js is the source of truth for rules and game state. Stockfish only suggests the bot's moves, and they're validated before being played.
+- `game/`, `engine/`, `rating/` and `storage/` are plain TypeScript with no React.
+- No new dependencies without asking. Storage uses plain IndexedDB, with no wrapper library.
+- Every UI change must meet [docs/standards.md](docs/standards.md): keyboard, screen reader, contrast, and phone layouts from 320 px.
+- All tests run in Docker, locally, before anything is pushed. There's no hosted CI: don't add GitHub Actions.
+- Don't deploy. The owner deploys to Netlify.
+
+## Commands
+To be added once the project is set up in milestone 1.
