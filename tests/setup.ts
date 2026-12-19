@@ -7,6 +7,14 @@ if (typeof window !== "undefined") {
   window.matchMedia = () => ({ matches: true }) as MediaQueryList;
 }
 
+// Nor can it open dialogs. This does only what the tests need: the end-to-end
+// tests check focus and Escape in real browsers.
+if (typeof HTMLDialogElement !== "undefined") {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+}
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();

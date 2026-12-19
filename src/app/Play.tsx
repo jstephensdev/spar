@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Board, type BoardMove } from "../board/Board";
 import { MoveInput } from "../board/MoveInput";
@@ -8,9 +8,10 @@ import { describeMove } from "../game/describeMove";
 import { newClock } from "../game/clock";
 import { describeOutcome } from "../game/describeOutcome";
 import { newGame, type Game } from "../game/newGame";
-import { gameOutcome, playMove, timeOut } from "../game/playMove";
+import { gameOutcome, playMove, resign, timeOut } from "../game/playMove";
 import { replay } from "../game/rules";
 import { PlayerClock } from "./PlayerClock";
+import { ResignDialog } from "./ResignDialog";
 import robot from "./robot.svg";
 import "./Play.css";
 
@@ -33,6 +34,9 @@ export function Play({ createBot, firstGame }: PlayProps) {
   // Counts the games, so that each one gets a fresh board and move box.
   const [gameNumber, setGameNumber] = useState(1);
   const boardArea = useRef<HTMLDivElement>(null);
+  const [askingToResign, setAskingToResign] = useState(false);
+  const resignButton = useRef<HTMLButtonElement>(null);
+  const newGameButton = useRef<HTMLButtonElement>(null);
   const chess = replay(game.moves);
   const legalMoves = chess.moves({ verbose: true });
   const outcome = gameOutcome(game, chess);
@@ -68,6 +72,25 @@ export function Play({ createBot, firstGame }: PlayProps) {
     return () => clearInterval(timer);
   }, [clockRunning]);
 
+  function keepPlaying() {
+    // Close first: the button can't take focus while the dialog is open.
+    flushSync(() => setAskingToResign(false));
+    resignButton.current?.focus();
+  }
+
+  function confirmResign() {
+    const next = resign({ game, clock }, performance.now());
+    setTurn(next);
+    announceLoss(next.game);
+  }
+
+  // If the game ends while Resign is asking, by resigning or on time, the dialog
+  // closes. Focus moves to New game instead of being lost with it.
+  const dialogCutShort = askingToResign && !playing;
+  useLayoutEffect(() => {
+    if (dialogCutShort) newGameButton.current?.focus();
+  }, [dialogCutShort]);
+
   const bot = useRef<BotPolicy>(undefined);
   useEffect(
     () => () => {
@@ -97,6 +120,7 @@ export function Play({ createBot, firstGame }: PlayProps) {
       setGameNumber(gameNumber + 1);
       setAnnouncement("");
       setBotFailed(false);
+      setAskingToResign(false);
     });
     boardArea.current?.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]')?.focus();
   }
@@ -148,11 +172,20 @@ export function Play({ createBot, firstGame }: PlayProps) {
         />
       </div>
       <PlayerClock clock={clock} />
+      {/* A game the bot has dropped out of has no result, so it can't be resigned. */}
+      {playing && !botFailed && (
+        <div className="controls">
+          <button ref={resignButton} type="button" onClick={() => setAskingToResign(true)}>
+            Resign
+          </button>
+        </div>
+      )}
+      {playing && askingToResign && <ResignDialog onKeep={keepPlaying} onResign={confirmResign} />}
       {outcome && (
         <div className="game-over">
           {/* Already announced with the last move. */}
           <p>{describeOutcome(outcome, game.playerColor)}</p>
-          <button type="button" onClick={startNewGame}>
+          <button ref={newGameButton} type="button" onClick={startNewGame}>
             New game
           </button>
         </div>

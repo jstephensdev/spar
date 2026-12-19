@@ -12,7 +12,7 @@ How a game starts and every way it can end, apart from the clock (see [Clock](cl
 - **RULES-05** Threefold repetition ends the game as a draw automatically. `[M2]`
 - **RULES-06** The fifty-move rule ends the game as a draw automatically. `[M2]`
 - **RULES-07** Insufficient material on both sides ends the game as a draw. `[M2]`
-- **RULES-08** The player can resign at any point. Resigning asks for confirmation; confirming ends the game as a win for the bot. `[M3]`
+- **RULES-08** The player can resign at any point. Resigning asks "Resign this game?", with "Keep playing" (focused first) and "Resign", on either side's turn. The player's clock keeps running while it asks. Confirming ends the game as a win for the bot. It isn't offered once the bot has stopped working, as that game has no result. `[M3]`
 - **RULES-09** The bot never resigns, and never offers or accepts a draw. `[M2]`
 - **RULES-10** The bot's moves are checked by chess.js before they're played, and an illegal move is never played. If Stockfish suggests one, the bot asks again, and if that fails too it plays a legal move. The player sees nothing; it's noted in the browser console. `[M2]`
 - **RULES-11** Every finished game has exactly one outcome: a win (with the winner and reason: checkmate, timeout or resignation) or a draw (with the reason). The PGN result (`1-0`, `0-1`, `1/2-1/2`) is derived from it. `[M3]`

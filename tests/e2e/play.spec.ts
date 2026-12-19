@@ -154,3 +154,28 @@ test("CLOCK-08, A11Y-14: under 30 seconds your clock turns red, with an icon", a
   // A11Y-13: the red is checked for contrast here.
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("RULES-08, A11Y-03, A11Y-10: you can resign with the keyboard", async ({ page }) => {
+  await openGame(page, { botMoves: [] });
+  const resign = page.getByRole("button", { name: "Resign", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Resign this game?" });
+  const keep = dialog.getByRole("button", { name: "Keep playing" });
+
+  await resign.press("Enter");
+  await expect(keep).toBeFocused();
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  // Escape keeps playing.
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(resign).toBeFocused();
+
+  await resign.press("Enter");
+  await dialog.getByRole("button", { name: "Resign" }).press("Enter");
+
+  await expect(page.getByRole("status")).toHaveText("You resigned. Bot wins.");
+  await expect(page.getByRole("button", { name: "New game" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "New game" })).toBeInViewport({ ratio: 1 });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
