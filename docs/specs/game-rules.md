@@ -5,7 +5,7 @@ Milestones 2–3 · Prefix `RULES`
 How a game starts and every way it can end, apart from the clock (see [Clock](clock.md)).
 
 ## Acceptance criteria
-- **RULES-01** The player and the bot take turns being White: each new game gives the player the other color from their previous game. The first game's color is random _(proposed)_. The player doesn't choose. `[M2]`
+- **RULES-01** The player and the bot take turns being White: each new game gives the player the other color from their previous game. The first game's color is random. The player doesn't choose. `[M2]` The last color is remembered after Spar is closed from milestone 4.
 - **RULES-02** White moves first. `[M2]`
 - **RULES-03** Checkmate ends the game as a win for the side that delivered it. `[M2]`
 - **RULES-04** Stalemate ends the game as a draw. `[M2]`
@@ -14,9 +14,10 @@ How a game starts and every way it can end, apart from the clock (see [Clock](cl
 - **RULES-07** Insufficient material on both sides ends the game as a draw. `[M2]`
 - **RULES-08** The player can resign at any point. Resigning asks for confirmation; confirming ends the game as a win for the bot. `[M3]`
 - **RULES-09** The bot never resigns, and never offers or accepts a draw. `[M2]`
-- **RULES-10** The bot's moves are checked by chess.js before they're played, and an illegal move is never played. It's logged, and the bot plays a legal move instead _(proposed)_. `[M2]`
+- **RULES-10** The bot's moves are checked by chess.js before they're played, and an illegal move is never played. If Stockfish suggests one, the bot asks again, and if that fails too it plays a legal move. The player sees nothing; it's noted in the browser console. `[M2]`
 - **RULES-11** Every finished game has exactly one outcome: a win (with the winner and reason: checkmate, timeout or resignation) or a draw (with the reason). The PGN result (`1-0`, `0-1`, `1/2-1/2`) is derived from it. `[M3]`
 - **RULES-12** Once a game is finished, no more moves can be made and both clocks stop. `[M3]`
+- **RULES-13** When a game ends, a short message gives the result, with a New game button. The Game over screen ([FLOW-07](app-flow.md)) replaces it in milestone 5. `[M2]`
 
 ## Out of scope
 Takebacks, draw offers, premoves, variants such as Chess960.
