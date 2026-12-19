@@ -179,3 +179,30 @@ test("RULES-08, A11Y-03, A11Y-10: you can resign with the keyboard", async ({ pa
   await expect(page.getByRole("button", { name: "New game" })).toBeInViewport({ ratio: 1 });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+// With the real engine, which has to cope with being stopped mid-search.
+test("CLOCK-09: hiding the page pauses your clock and the bot", async ({ page }) => {
+  await page.clock.install();
+  await openGame(page);
+  // A test can't hide its own tab, so the page is told that it's hidden.
+  const setVisibility = (state: string) =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, "visibilityState", { value, configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, state);
+  const announcement = page.getByRole("status");
+
+  // Away and straight back while the bot is thinking.
+  await playMoves(page, "e2 e4");
+  await setVisibility("hidden");
+  await setVisibility("visible");
+  await expect(announcement).toContainText("Bot played");
+  await expect(page.getByText("The bot stopped working")).toBeHidden();
+
+  await setVisibility("hidden");
+  await page.clock.fastForward("20:00");
+  await setVisibility("visible");
+
+  await expect(page.getByRole("timer")).toHaveText(/^(15:00|14:5\d)$/);
+  await expect(page.getByRole("grid")).not.toHaveAttribute("aria-readonly");
+});

@@ -5,7 +5,7 @@ import { MoveInput } from "../board/MoveInput";
 import type { BotPolicy } from "../engine/botPolicy";
 import { chooseBotMove } from "../engine/botTurn";
 import { describeMove } from "../game/describeMove";
-import { newClock } from "../game/clock";
+import { newClock, pause, resume } from "../game/clock";
 import { describeOutcome } from "../game/describeOutcome";
 import { newGame, type Game } from "../game/newGame";
 import { gameOutcome, playMove, resign, timeOut } from "../game/playMove";
@@ -91,7 +91,30 @@ export function Play({ createBot, firstGame }: PlayProps) {
     if (dialogCutShort) newGameButton.current?.focus();
   }, [dialogCutShort]);
 
+  // Another tab or app, a call or a locked screen (CLOCK-09).
+  const [hidden, setHidden] = useState(() => document.visibilityState === "hidden");
   const bot = useRef<BotPolicy>(undefined);
+  const visibilityChanged = useEffectEvent(() => {
+    const nowHidden = document.visibilityState === "hidden";
+    const now = performance.now();
+    // Applied at once, so that the bot's turn is called off before anything else.
+    flushSync(() => {
+      setHidden(nowHidden);
+      setTurn((turn) => ({
+        ...turn,
+        clock: nowHidden ? pause(turn.clock, now) : resume(turn.clock, now),
+      }));
+    });
+    // Stops the engine mid-search. A new one is made when the page is back.
+    if (nowHidden && botsTurn) {
+      bot.current?.quit();
+      bot.current = undefined;
+    }
+  });
+  useEffect(() => {
+    document.addEventListener("visibilitychange", visibilityChanged);
+    return () => document.removeEventListener("visibilitychange", visibilityChanged);
+  }, []);
   useEffect(
     () => () => {
       bot.current?.quit();
@@ -127,7 +150,7 @@ export function Play({ createBot, firstGame }: PlayProps) {
 
   const playBotMove = useEffectEvent(play);
   useEffect(() => {
-    if (!botsTurn) return;
+    if (!botsTurn || hidden) return;
     let calledOff = false;
     bot.current ??= createBot();
     chooseBotMove(replay(game.moves), bot.current).then(
@@ -144,7 +167,7 @@ export function Play({ createBot, firstGame }: PlayProps) {
     return () => {
       calledOff = true;
     };
-  }, [game, botsTurn, createBot]);
+  }, [game, botsTurn, hidden, createBot]);
 
   return (
     <>

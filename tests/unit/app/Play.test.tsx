@@ -346,6 +346,57 @@ describe("the clock", () => {
     return view;
   }
 
+  // Another tab or app, a call or a locked screen all look like this to the page.
+  function setVisibility(state: DocumentVisibilityState) {
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue(state);
+    fireEvent(document, new Event("visibilitychange"));
+  }
+
+  test("CLOCK-09: time while the page is hidden isn't counted", async () => {
+    await startRunning();
+
+    setVisibility("hidden");
+    // Longer than the time left, so it would otherwise be a loss.
+    await wait(20 * 60_000);
+    expect(announcement()).not.toHaveTextContent("on time");
+
+    setVisibility("visible");
+    await wait(60_000);
+    expect(clock()).toHaveTextContent("14:00");
+    vi.restoreAllMocks();
+  });
+
+  test("CLOCK-09: the bot stops thinking while hidden, and moves on return", async () => {
+    const bot = fakeBot("e7e5", "e7e5");
+    const { move } = startTimed(bot);
+    move("e2", "e4");
+
+    setVisibility("hidden");
+    await wait(10_000);
+    expect(bot.quit).toHaveBeenCalledOnce();
+    expect(square("e5")).toHaveAccessibleName("e5, empty");
+
+    setVisibility("visible");
+    await wait(1_000);
+    expect(square("e5")).toHaveAccessibleName("e5, black pawn");
+    expect(clock()).toHaveTextContent("15:00");
+    vi.restoreAllMocks();
+  });
+
+  test("CLOCK-09: a game opened in the background waits for you", async () => {
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    const bot = fakeBot("e2e4");
+    render(<Play createBot={() => bot} firstGame={{ playerColor: "b", moves: [] }} />);
+
+    await wait(10_000);
+    expect(bot.chooseMove).not.toHaveBeenCalled();
+
+    setVisibility("visible");
+    await wait(1_000);
+    expect(square("e4")).toHaveAccessibleName("e4, white pawn");
+    vi.restoreAllMocks();
+  });
+
   test("RULES-08, CLOCK-05: your clock keeps running while Resign asks", async () => {
     await startRunning();
     fireEvent.click(resignButton()!);
