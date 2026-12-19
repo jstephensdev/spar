@@ -22,6 +22,14 @@ netlify.toml    Netlify build settings and headers
 
 `game/`, `engine/`, `rating/` and `storage/` contain no React. React components call into them; they never call into React.
 
+## Code quality
+
+- **ESLint** with `typescript-eslint`, `eslint-plugin-react-hooks` and `eslint-plugin-jsx-a11y`
+- **Prettier** for formatting
+- **Type-checking** with `tsc --noEmit`, in strict mode
+
+These run in Docker alongside the tests, before anything is pushed.
+
 ## Testing
 
 All tests run in Docker, locally, before anything is pushed. There's no hosted CI.
