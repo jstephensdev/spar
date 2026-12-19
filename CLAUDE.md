@@ -12,6 +12,7 @@ A local-only web app for playing 15+0 chess games against an adaptive bot, with 
 
 ## How to work
 - Work from the spec for the current milestone. Read it, and the standards, before starting.
+- Follow TDD (see [Test-driven development](docs/engineering.md#test-driven-development)). Write the failing test first, run it and show it failing, then write the code that makes it pass. Don't change a test to make it pass unless the spec changed.
 - Every test name starts with the criterion IDs it covers: `test("BOARD-04: …")`.
 - If behavior changes, update the spec in the same change. Keep each fact in one place.
 - Don't invent requirements. If a spec is unclear or missing something, ask. Criteria marked _(proposed)_ aren't decided yet: check with the owner before building them.

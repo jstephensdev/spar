@@ -43,6 +43,20 @@ All tests run in Docker, locally, before anything is pushed. There's no hosted C
 
 Test names start with the IDs of the criteria they cover (see [Specs](specs/README.md)).
 
+### Test-driven development
+
+Spar is built test-first. For each acceptance criterion:
+
+1. **Red:** write a test named after the criterion, run it, and watch it fail for the right reason.
+2. **Green:** write the simplest code that makes it pass.
+3. **Refactor:** tidy the code and the test, keeping every test green.
+
+- **Bugs** start with a failing test that reproduces them.
+- **Never change a test just to make it pass.** Change it only when the spec changes.
+- **UI:** start with a component test (Testing Library) for the behavior. Write each milestone's end-to-end test first, from its criteria, and let it pass as the pieces come together.
+- **Exceptions:** `[manual]` criteria, and exploratory spikes such as tuning the bot's weakening. Throw spike code away, or cover it with tests before keeping it.
+- Commit when the tests are green.
+
 ## Docker
 
 The containers build, test and serve Spar. They never store game data: games live in the browser's IndexedDB.
