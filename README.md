@@ -57,6 +57,7 @@ Each feature's behavior is written as numbered acceptance criteria, and tests na
 | Rating | Glicko-2 (implemented from scratch) |
 | Storage | IndexedDB (plain browser API, no wrapper library) |
 | Offline / install | PWA (vite-plugin-pwa) |
+| Code quality | ESLint, Prettier, TypeScript strict mode |
 | Testing | Vitest, Playwright, axe-core |
 | Containers | Docker (dev setup, test runner and nginx production image) |
 | Hosting | Netlify |
