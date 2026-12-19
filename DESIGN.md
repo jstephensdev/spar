@@ -42,7 +42,7 @@ Specs are kept up to date with the code: when behavior changes, its spec changes
 | Rating | Glicko-2 | Tracks uncertainty, so a new player's rating settles within 5–10 games |
 | Difficulty | Player picks a mode in Settings, set above their rating; it stays until changed | People improve fastest when stretched; the player stays in control |
 | Time control | 15+0 | Matches the original inspiration; one time control keeps calibration simple |
-| Timeouts | Standard rules: a loss, or a draw if the opponent can't mate | What players expect; matches FIDE, Lichess and Chess.com |
+| Timeouts | Running out of time is always a loss | Only the player has a clock, so one simple rule is enough |
 | Interruptions | Clocks pause when the app is hidden; games resume after closing | A phone call shouldn't lose a game; personal app, no one to cheat |
 | Storage | Plain IndexedDB, no wrapper library | Small needs; no dependency; a chance to learn the platform API |
 | Game format | PGN with `%clk` clock comments | Standard; games open in other chess tools |

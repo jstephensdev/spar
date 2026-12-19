@@ -1,8 +1,8 @@
 import { Chess, type Color } from "chess.js";
 
-// How a game ended. Milestone 3 adds resignation and timeouts (RULES-11).
+/** How a game ended (RULES-11). */
 export type Outcome =
-  | { kind: "win"; winner: Color; reason: "checkmate" }
+  | { kind: "win"; winner: Color; reason: "checkmate" | "timeout" | "resignation" }
   | { kind: "draw"; reason: "stalemate" | "threefold" | "fifty-move" | "insufficient-material" };
 
 /** A move as chess.js accepts it: "Nf3", or { from, to, promotion }. */
@@ -31,4 +31,18 @@ export function outcomeOf(chess: Chess): Outcome | undefined {
   if (chess.isThreefoldRepetition()) return { kind: "draw", reason: "threefold" };
   if (chess.isDrawByFiftyMoves()) return { kind: "draw", reason: "fifty-move" };
   return undefined;
+}
+
+/**
+ * A loss that the board doesn't show: running out of time or resigning. The
+ * position makes no difference, so it isn't asked for (CLOCK-05).
+ */
+export function lossOf(loser: Color, reason: "timeout" | "resignation"): Outcome {
+  return { kind: "win", winner: loser === "w" ? "b" : "w", reason };
+}
+
+/** The result as PGN writes it (RULES-11). */
+export function pgnResult(outcome: Outcome): "1-0" | "0-1" | "1/2-1/2" {
+  if (outcome.kind === "draw") return "1/2-1/2";
+  return outcome.winner === "w" ? "1-0" : "0-1";
 }

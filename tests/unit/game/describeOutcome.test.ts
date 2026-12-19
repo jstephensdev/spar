@@ -12,3 +12,12 @@ test.each<[Outcome, string]>([
 ])("RULES-13: %o reads as %s", (outcome, message) => {
   expect(describeOutcome(outcome, "w")).toBe(message);
 });
+
+test.each<[Outcome, "w" | "b", string]>([
+  [{ kind: "win", winner: "b", reason: "timeout" }, "w", "Bot wins on time."],
+  [{ kind: "win", winner: "w", reason: "timeout" }, "b", "Bot wins on time."],
+  [{ kind: "win", winner: "b", reason: "resignation" }, "w", "You resigned. Bot wins."],
+  [{ kind: "win", winner: "w", reason: "resignation" }, "b", "You resigned. Bot wins."],
+])("RULES-13, RULES-11: %o, playing %s, reads as %s", (outcome, player, message) => {
+  expect(describeOutcome(outcome, player)).toBe(message);
+});

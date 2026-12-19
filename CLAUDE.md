@@ -6,7 +6,7 @@ A local-only web app for playing 15+0 chess games against an adaptive bot, with 
 
 ## Where things are
 - [DESIGN.md](DESIGN.md): goals, key decisions, milestones
-- [docs/specs/](docs/specs/README.md): one spec per feature, as numbered acceptance criteria (e.g. `CLOCK-06`)
+- [docs/specs/](docs/specs/README.md): one spec per feature, as numbered acceptance criteria (e.g. `CLOCK-05`)
 - [docs/standards.md](docs/standards.md): accessibility (WCAG 2.2 AA) and responsive rules that apply to everything
 - [docs/engineering.md](docs/engineering.md): folder layout, testing, Docker, deployment
 

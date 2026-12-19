@@ -1,6 +1,6 @@
 import { Chess } from "chess.js";
 import { expect, test } from "vitest";
-import { outcomeOf, replay } from "../../../src/game/rules";
+import { lossOf, outcomeOf, pgnResult, replay, type Outcome } from "../../../src/game/rules";
 
 // Nf3 Nf6 Ng1 Ng8 puts every piece back where it started.
 const shuffle = ["Nf3", "Nf6", "Ng1", "Ng8"];
@@ -77,4 +77,27 @@ test.each([
   ["bishops on different colors", "2b1k3/8/8/8/8/8/8/2B1K3 w - - 0 1"],
 ])("RULES-07: with %s the game goes on", (_, position) => {
   expect(outcomeOf(new Chess(position))).toBeUndefined();
+});
+
+test.each([
+  ["w", "b"],
+  ["b", "w"],
+] as const)("CLOCK-05, RULES-11: when %s runs out of time, %s wins", (loser, winner) => {
+  expect(lossOf(loser, "timeout")).toEqual({ kind: "win", winner, reason: "timeout" });
+});
+
+test.each([
+  ["w", "b"],
+  ["b", "w"],
+] as const)("RULES-11: when %s resigns, %s wins", (loser, winner) => {
+  expect(lossOf(loser, "resignation")).toEqual({ kind: "win", winner, reason: "resignation" });
+});
+
+test.each<[Outcome, string]>([
+  [{ kind: "win", winner: "w", reason: "checkmate" }, "1-0"],
+  [{ kind: "win", winner: "b", reason: "timeout" }, "0-1"],
+  [{ kind: "win", winner: "w", reason: "resignation" }, "1-0"],
+  [{ kind: "draw", reason: "stalemate" }, "1/2-1/2"],
+])("RULES-11: the PGN result of %o is %s", (outcome, result) => {
+  expect(pgnResult(outcome)).toBe(result);
 });

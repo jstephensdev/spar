@@ -11,5 +11,8 @@ const DRAWS: Record<Extract<Outcome, { kind: "draw" }>["reason"], string> = {
 /** The result of a game in words, for the player of this color (RULES-13). */
 export function describeOutcome(outcome: Outcome, player: Color): string {
   if (outcome.kind === "draw") return DRAWS[outcome.reason];
-  return `${outcome.winner === player ? "You win" : "Bot wins"} by ${outcome.reason}.`;
+  // Only the player has a clock and can resign, so the bot won both of these.
+  if (outcome.reason === "timeout") return "Bot wins on time.";
+  if (outcome.reason === "resignation") return "You resigned. Bot wins.";
+  return `${outcome.winner === player ? "You win" : "Bot wins"} by checkmate.`;
 }
