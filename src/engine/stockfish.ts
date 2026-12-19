@@ -65,25 +65,17 @@ export function createStockfish(worker: EngineWorker) {
       if (stopped) return Promise.reject(stopped);
       if (search) return Promise.reject(new Error("Stockfish is already thinking"));
 
-      return new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => stop("Stockfish didn't answer"), movetimeMs + GRACE_MS);
-        search = {
-          resolve: (move) => {
-            clearTimeout(timeout);
-            resolve(move);
-          },
-          reject: (error) => {
-            clearTimeout(timeout);
-            reject(error);
-          },
-        };
+      const timeout = setTimeout(() => stop("Stockfish didn't answer"), movetimeMs + GRACE_MS);
+
+      return new Promise<string>((resolve, reject) => {
+        search = { resolve, reject };
         const start = () => {
           worker.postMessage(`position fen ${fen}`);
           worker.postMessage(`go movetime ${movetimeMs}`);
         };
         if (ready) start();
         else waiting = start;
-      });
+      }).finally(() => clearTimeout(timeout));
     },
 
     quit() {

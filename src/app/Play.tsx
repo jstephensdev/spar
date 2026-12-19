@@ -46,20 +46,22 @@ export function Play({ createBot, firstGame }: PlayProps) {
   const playBotMove = useEffectEvent(play);
   useEffect(() => {
     if (!botsTurn) return;
-    const turn = new AbortController();
+    let calledOff = false;
     bot.current ??= createBot();
     chooseBotMove(replay(game.moves), bot.current).then(
       (move) => {
-        if (!turn.signal.aborted) playBotMove(move);
+        if (!calledOff) playBotMove(move);
       },
       (error: unknown) => {
         // Calling a turn off also stops the engine, which isn't a failure.
-        if (turn.signal.aborted) return;
+        if (calledOff) return;
         console.warn("The bot failed", error);
         setBotFailed(true);
       },
     );
-    return () => turn.abort();
+    return () => {
+      calledOff = true;
+    };
   }, [game, botsTurn, createBot]);
 
   return (

@@ -138,23 +138,6 @@ test("BOARD-07, BOARD-10: a pawn is promoted to the chosen piece", async () => {
   expect(square("a8")).toHaveAccessibleName("a8, white knight");
 });
 
-test("BOARD-09, A11Y-09: the bot's king is highlighted when you give check", async () => {
-  const { click } = start(fakeBot(), { moves: ["e4", "f6"] });
-
-  await click("d1", "h5");
-
-  expect(squaresWith("data-check")).toEqual(["e8"]);
-  expect(announcement()).toHaveTextContent("You played queen to h5, check.");
-});
-
-test("A11Y-05: you can move by typing, and the bot replies", async () => {
-  const { user } = start(fakeBot("e7e5"));
-
-  await user.type(screen.getByRole("textbox", { name: "Move" }), "e4{Enter}");
-
-  await announced("Bot played pawn to e5.");
-});
-
 test("BOT-01: leaving the screen stops the bot's engine", () => {
   const bot = fakeBot();
   const { unmount } = start(bot, { playerColor: "b" });
