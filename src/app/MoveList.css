@@ -1,0 +1,29 @@
+.move-list {
+  max-width: 40rem;
+  margin-top: 0.5rem;
+}
+
+.move-list summary {
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+.move-list .latest {
+  margin-left: 0.5rem;
+  font-weight: 600;
+}
+
+/* The open list already ends with the latest move. */
+.move-list[open] .latest {
+  display: none;
+}
+
+/* Rows run on like a printed game, so a long game stays short. */
+.move-list ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

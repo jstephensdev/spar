@@ -81,8 +81,9 @@ test("RESP-05: nothing sits under a notch or home indicator", async ({ page }, t
   await notch({ top: 47, bottom: 34 });
   await openGame(page, { botMoves: [] });
   const box = await openMoveBox(page);
-  await box.scrollIntoViewIfNeeded();
   const heading = (await page.getByRole("heading").boundingBox())!;
+  // The box may need scrolling to. At the end of the page it has to be clear.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const input = (await box.boundingBox())!;
   expect(heading.y).toBeGreaterThanOrEqual(47);
   expect(input.y + input.height).toBeLessThanOrEqual(664 - 34);

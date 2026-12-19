@@ -510,3 +510,45 @@ test("RULES-08: there's no Resign once the bot has stopped working", async () =>
   expect(resignButton()).not.toBeInTheDocument();
   warn.mockRestore();
 });
+
+const moveList = () => screen.getByRole("list", { name: "Moves" });
+const rows = () =>
+  within(moveList())
+    .queryAllByRole("listitem")
+    .map((row) => row.textContent);
+// On a phone, this is the line that opens the full list.
+const summary = () => document.querySelector<HTMLElement>(".move-list summary")!;
+
+test("FLOW-06, FLOW-14: the move list shows the game so far, numbered", async () => {
+  const { click } = start(fakeBot("b8c6"), { moves: ["e4", "e5"] });
+
+  await click("g1", "f3");
+  await announced("Bot played knight to c6.");
+
+  expect(rows()).toEqual(["1. e4 e5", "2. Nf3 Nc6"]);
+  expect(within(moveList()).queryByRole("button")).not.toBeInTheDocument();
+});
+
+test("FLOW-14: a wide screen shows the whole list", () => {
+  start(fakeBot(), { moves: ["e4", "e5", "Nf3", "Nc6"] });
+
+  expect(moveList()).toBeVisible();
+});
+
+test("FLOW-14: a phone shows the latest move, and opens to the whole list", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  const { user } = start(fakeBot(), { moves: ["e4", "e5", "Nf3", "Nc6"] });
+
+  expect(summary()).toHaveTextContent("2… Nc6");
+  expect(moveList()).not.toBeVisible();
+
+  await user.click(summary());
+
+  expect(moveList()).toBeVisible();
+});
+
+test("FLOW-14: before the first move the list says so", () => {
+  start(fakeBot());
+
+  expect(summary()).toHaveTextContent("No moves yet");
+});

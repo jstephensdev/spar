@@ -10,6 +10,7 @@ import { describeOutcome } from "../game/describeOutcome";
 import { newGame, type Game } from "../game/newGame";
 import { gameOutcome, playMove, resign, timeOut } from "../game/playMove";
 import { replay } from "../game/rules";
+import { MoveList } from "./MoveList";
 import { PlayerClock } from "./PlayerClock";
 import { ResignDialog } from "./ResignDialog";
 import robot from "./robot.svg";
@@ -195,6 +196,7 @@ export function Play({ createBot, firstGame }: PlayProps) {
         />
       </div>
       <PlayerClock clock={clock} />
+      <MoveList moves={chess.history()} />
       {/* A game the bot has dropped out of has no result, so it can't be resigned. */}
       {playing && !botFailed && (
         <div className="controls">
