@@ -99,6 +99,9 @@ src/
   storage/   game storage (IndexedDB)
   replay/    game history and replay (React)
   app/       screens and routing (React)
+tests/
+  unit/      unit and component tests, by feature
+  e2e/       end-to-end tests (Playwright)
 ```
 
 ## License

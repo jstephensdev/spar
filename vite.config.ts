@@ -22,15 +22,15 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: "unit", environment: "node", include: ["src/**/*.test.ts"] },
+        test: { name: "unit", environment: "node", include: ["tests/unit/**/*.test.ts"] },
       },
       {
         extends: true,
         test: {
           name: "component",
           environment: "jsdom",
-          include: ["src/**/*.test.tsx"],
-          setupFiles: ["src/test/setup.ts"],
+          include: ["tests/unit/**/*.test.tsx"],
+          setupFiles: ["tests/setup.ts"],
         },
       },
     ],

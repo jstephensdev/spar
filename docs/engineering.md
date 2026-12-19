@@ -13,8 +13,10 @@ src/
   storage/      GameRepository interface, IndexedDB impl    (plain TS)
   replay/       GameList, ReplayView                        (React)
   app/          routing, screens, composition               (React)
-  test/         test setup
-e2e/            Playwright tests
+tests/
+  unit/         unit and component tests, one folder per feature (board/, game/, …)
+  e2e/          Playwright tests
+  setup.ts      component test setup
 public/         manifest.webmanifest, icons (PWA)
 Dockerfile      multi-stage production image (build → nginx)
 compose.yaml    dev server, checks, production image, end-to-end tests
@@ -47,7 +49,7 @@ All tests run in Docker, locally, before anything is pushed. There's no hosted C
 
 Test names start with the IDs of the criteria they cover (see [Specs](specs/README.md)).
 
-Unit tests are `*.test.ts` (run in Node) and component tests are `*.test.tsx` (run in jsdom), next to the code they test.
+All tests live in `tests/`, never beside the code. `tests/unit/` has one folder per feature, matching `src/`: `*.test.ts` files run in Node and component tests (`*.test.tsx`) run in jsdom. Playwright tests are in `tests/e2e/`.
 
 ### Test-driven development
 

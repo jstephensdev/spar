@@ -11,11 +11,11 @@ export default defineConfig(
   js.configs.recommended,
   tseslint.configs.recommended,
   {
-    files: ["src/**/*.{ts,tsx}"],
+    files: ["src/**/*.{ts,tsx}", "tests/unit/**/*.{ts,tsx}"],
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ["*.config.{js,ts}", "e2e/**/*.ts"],
+    files: ["*.config.{js,ts}", "tests/e2e/**/*.ts"],
     languageOptions: { globals: globals.node },
   },
   {
