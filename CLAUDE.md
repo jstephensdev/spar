@@ -2,7 +2,7 @@
 
 A local-only web app for playing 15+0 chess games against an adaptive bot, with replay of saved games. TypeScript, React and Vite; chess.js for rules; Stockfish (WebAssembly) in a Web Worker; plain IndexedDB.
 
-**Current milestone: 1 (Board + pieces).** Update this line at the start of each milestone.
+**Current milestone: 2 (Bot opponent).** Update this line at the start of each milestone.
 
 ## Where things are
 - [DESIGN.md](DESIGN.md): goals, key decisions, milestones
