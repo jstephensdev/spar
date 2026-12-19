@@ -1,6 +1,6 @@
 # Adaptive bot
 
-Milestones 2, 3 and 5 · Prefix `BOT`
+Milestones 2 and 5 · Prefix `BOT`
 
 The bot plays at a strength set from the player's rating and chosen mode, usually a little above the player, at a believable human pace. In milestone 2 it plays at full strength; milestone 5 adds the adaptation.
 
@@ -8,7 +8,6 @@ The bot plays at a strength set from the player's rating and chosen mode, usuall
 - **BOT-01** The board, clocks and controls stay responsive while the bot is thinking. `[M2]`
 - **BOT-02** The bot never moves instantly: every move takes at least 500 ms. `[M2]`
 - **BOT-03** When the bot has only one legal move, it plays it after the minimum time. `[M2]`
-- **BOT-04** The bot never runs out of time: it plays faster as its time runs low. `[M3]`
 - **BOT-05** The bot's target rating is the player's rating plus the mode's offset: Warm-up +0, Spar +75, Challenge +175. `[M5]`
 - **BOT-06** The target rating is kept between 400 and 2800. `[M5]`
 - **BOT-07** Given the same seed, moves so far and engine output, the bot chooses the same move. `[M5]`
@@ -30,7 +29,6 @@ Maia, opening books, automatic difficulty selection, the bot resigning or offeri
     chooseMove(input: {
       fen: string;
       targetRating: number;
-      clock: { botMs: number; playerMs: number };
       rng: () => number;            // seeded
     }): Promise<{ move: string; thinkMs: number }>;
   }
@@ -41,7 +39,6 @@ Maia, opening books, automatic difficulty selection, the bot resigning or offeri
   2. Pick among them with a softmax over evaluations, with a temperature that rises at lower ratings.
   3. Occasionally allow a move outside the top *N*, more often at lower ratings.
   4. Scale search depth with the target.
-- **Timing before milestone 3:** with no clock yet, Stockfish thinks for one second per move.
-- **Timing:** budget about `remaining ÷ max(20, 40 − moveNumber / 2)` per move; spend more in complex positions, less on obvious ones.
+- **Timing:** the bot has no clock, and Stockfish thinks for one second per move.
 - **Ratings:** `botTargetRating` is what was asked for; `botRating` is measured strength. They're equal until calibration.
 - **Calibration:** run bot-vs-bot games and games against fixed Stockfish levels. In real play, compare the player's actual score with the expected score per mode (about 50%, 40% and 27%).

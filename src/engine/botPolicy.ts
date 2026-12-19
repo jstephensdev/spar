@@ -1,7 +1,7 @@
 import { createStockfish, type EngineWorker } from "./stockfish";
 
 /**
- * A way of choosing the bot's moves. Milestones 3 and 5 add the clocks, the
+ * A way of choosing the bot's moves. Milestone 5 adds the
  * target rating and a seed to what it's given (see docs/specs/adaptive-bot.md).
  */
 export type BotPolicy = {
