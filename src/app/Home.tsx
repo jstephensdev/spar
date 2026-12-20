@@ -2,9 +2,11 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link, useLocation } from "react-router";
 import { afterBreak, isSettling } from "../rating/glicko2";
+import { difficultyOf } from "../rating/ratedGame";
 import type { GameRecord } from "../storage/gameRecord";
 import type { GameRepository } from "../storage/gameRepository";
 import type { PlayerProfile } from "../storage/profile";
+import { DIFFICULTIES } from "./difficulties";
 import { InProgressDialog } from "./InProgressDialog";
 import { InstallSuggestion } from "./InstallSuggestion";
 import type { PwaState } from "./pwa";
@@ -123,6 +125,9 @@ export function Home({
       >
         New game
       </button>
+      <span className="difficulty">
+        {`Difficulty: ${DIFFICULTIES[difficultyOf(profile, shownAt)].name}`}
+      </span>
       <Link to="/games">Past games</Link>
       <Link to="/settings">Settings</Link>
       {install && (

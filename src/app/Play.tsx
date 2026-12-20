@@ -10,10 +10,12 @@ import { describeOutcome } from "../game/describeOutcome";
 import { newGame, type Game } from "../game/newGame";
 import { gameOutcome, playMove, resign, timeOut } from "../game/playMove";
 import { replay } from "../game/rules";
-import type { GameSetup } from "../rating/ratedGame";
+import type { GameSetup, RatingChange } from "../rating/ratedGame";
+import { DIFFICULTIES } from "./difficulties";
 import { MoveList } from "./MoveList";
 import { toRecord, type GameRecord } from "../storage/gameRecord";
 import { PlayerClock } from "./PlayerClock";
+import { sayChange, showChange } from "./ratingChange";
 import { ResignDialog } from "./ResignDialog";
 import { newSession, type Session } from "./session";
 import robot from "./robot.svg";
@@ -28,8 +30,8 @@ type PlayProps = {
   start?: Session & { resumed: boolean };
   /** The game to start with, for tests. */
   firstGame?: Game;
-  /** Stores the game. */
-  save?: (record: GameRecord) => void;
+  /** Stores the game, and says how a finished one changed the rating. */
+  save?: (record: GameRecord) => Promise<{ change?: RatingChange } | undefined> | void;
   /** Removes it from storage. */
   discard?: (id: string) => void;
   /** What has gone wrong with storage. */
@@ -67,6 +69,8 @@ export function Play({
   const [resumed, setResumed] = useState(start?.resumed ?? false);
   const [announcement, setAnnouncement] = useState("");
   const [botFailed, setBotFailed] = useState(false);
+  // How the finished game changed the rating, once it's been saved.
+  const [counted, setCounted] = useState<{ id: string; change: RatingChange }>();
   // Counts the games, so that each one gets a fresh board and move box.
   const [gameNumber, setGameNumber] = useState(1);
   const boardArea = useRef<HTMLDivElement>(null);
@@ -162,7 +166,13 @@ export function Play({
   function store(now: number) {
     const { id, startedAt, setup } = stored;
     const saved = { ...setup, id, startedAt, savedAt: Date.now() };
-    save?.(toRecord({ game, clock }, saved, now));
+    void save?.(toRecord({ game, clock }, saved, now))?.then((result) => {
+      const change = result?.change;
+      if (!change) return;
+      setCounted({ id, change });
+      // After the result, which has been announced already.
+      setAnnouncement((said) => `${said} ${sayChange(change)}`);
+    });
   }
 
   // Saved after every move, from the player's first (STORE-01), and when it ends.
@@ -182,6 +192,12 @@ export function Play({
   });
   useEffect(() => () => leave(), []);
 
+  // Game over is a screen of its own to a screen reader (FLOW-07, A11Y-12).
+  const finished = !playing;
+  useEffect(() => {
+    document.title = finished ? "Game over · Spar" : "Play · Spar";
+  }, [finished]);
+
   const over = !playing || botFailed;
   const overChanged = useEffectEvent((value: boolean) => onOverChange?.(value));
   useEffect(() => {
@@ -192,7 +208,6 @@ export function Play({
 
   // Arriving from Home, focus goes to the board rather than being lost (A11Y-03).
   const arrive = useEffectEvent(() => {
-    document.title = "Play · Spar";
     if (start) focusBoard({ preventScroll: true });
   });
   useEffect(() => arrive(), []);
@@ -296,6 +311,24 @@ export function Play({
       </div>
       <div className="panel">
         <PlayerClock clock={clock} />
+        {outcome && (
+          <div className="game-over">
+            <h2>Game over</h2>
+            {/* Already announced with the last move. */}
+            <p>{describeOutcome(outcome, game.playerColor)}</p>
+            {/* The buttons come first, to be on screen on a small phone. */}
+            <button ref={newGameButton} type="button" onClick={() => void startNewGame()}>
+              New game
+            </button>
+            {onReplay && (
+              <button type="button" onClick={() => onReplay(stored.id)}>
+                Replay
+              </button>
+            )}
+            {counted?.id === stored.id && <p>{showChange(counted.change)}</p>}
+            <p>{`Difficulty: ${DIFFICULTIES[stored.setup.mode].name}`}</p>
+          </div>
+        )}
         <MoveList moves={chess.history()} />
         {/* A game the bot has dropped out of has no result, so it can't be resigned. */}
         {playing && !botFailed && (
@@ -307,20 +340,6 @@ export function Play({
         )}
         {playing && askingToResign && (
           <ResignDialog onKeep={keepPlaying} onResign={confirmResign} />
-        )}
-        {outcome && (
-          <div className="game-over">
-            {/* Already announced with the last move. */}
-            <p>{describeOutcome(outcome, game.playerColor)}</p>
-            <button ref={newGameButton} type="button" onClick={() => void startNewGame()}>
-              New game
-            </button>
-            {onReplay && (
-              <button type="button" onClick={() => onReplay(stored.id)}>
-                Replay
-              </button>
-            )}
-          </div>
         )}
         <MoveInput
           key={`moves-${gameNumber}`}

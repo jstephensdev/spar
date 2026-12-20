@@ -31,7 +31,7 @@ test("BOARD-11, A11Y-09, A11Y-10: the bot's checkmate is announced and ends inpu
 
   // 1. f3 e5 2. g4 Qh4#
   await playMoves(page, "f2 f3 g2 g4");
-  await expect(announcement).toHaveText("Bot played queen to h4, checkmate. Bot wins.");
+  await expect(announcement).toContainText("Bot played queen to h4, checkmate. Bot wins.");
   await page.locator('[data-square="e2"]').click();
 
   await expect(page.getByRole("grid")).toHaveAttribute("aria-readonly", "true");
@@ -132,7 +132,7 @@ test("CLOCK-05, A11Y-10: running out of time ends the game", async ({ page }) =>
 
   await page.clock.fastForward("15:00");
 
-  await expect(page.getByRole("status")).toHaveText("Bot wins on time.");
+  await expect(page.getByRole("status")).toContainText("Bot wins on time.");
   await expect(page.getByRole("timer")).toHaveText("0:00");
   await expect(page.getByRole("grid")).toHaveAttribute("aria-readonly", "true");
   await expect(page.getByRole("button", { name: "New game" })).toBeInViewport({ ratio: 1 });
@@ -174,7 +174,7 @@ test("RULES-08, A11Y-03, A11Y-10: you can resign with the keyboard", async ({ pa
   await resign.press("Enter");
   await dialog.getByRole("button", { name: "Resign" }).press("Enter");
 
-  await expect(page.getByRole("status")).toHaveText("You resigned. Bot wins.");
+  await expect(page.getByRole("status")).toContainText("You resigned. Bot wins.");
   await expect(page.getByRole("button", { name: "New game" })).toBeFocused();
   await expect(page.getByRole("button", { name: "New game" })).toBeInViewport({ ratio: 1 });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

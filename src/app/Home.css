@@ -10,6 +10,10 @@
   font-weight: 600;
 }
 
+.home > .difficulty {
+  align-self: center;
+}
+
 .home > a {
   align-self: center;
   padding: 0.25rem 0;
