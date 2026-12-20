@@ -5,7 +5,7 @@ Milestone 4 · Prefix `STORE`
 Keep the player's games and profile in the browser, with a way to back them up.
 
 ## Acceptance criteria
-- **STORE-01** A game in progress is saved after every move.
+- **STORE-01** A game in progress is saved after every move, from the player's first move. Before that, nothing is saved.
 - **STORE-02** A finished game is saved with its outcome, end time and full move record, and with its ratings `[M5]`.
 - **STORE-03** At most one game is in progress at a time.
 - **STORE-04** Finished games can be listed newest first.

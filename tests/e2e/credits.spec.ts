@@ -35,7 +35,15 @@ test("FLOW-13, A11Y-01, RESP-01: the credits page offers the source and licenses
   // The libraries in the app share one file, each with its own notice.
   await expect(credits.getByRole("link", { name: "Third-party licenses" })).toBeVisible();
   const combined = await (await credits.request.get("/licenses/third-party.txt")).text();
-  for (const name of ["chess.js", "react", "react-dom", "scheduler"]) {
+  for (const name of [
+    "chess.js",
+    "react",
+    "react-dom",
+    "scheduler",
+    "react-router",
+    "cookie-es",
+    "@remix-run/route-pattern",
+  ]) {
     expect(combined).toContain(`=== ${name} ===`);
   }
   expect(combined).toContain("Jeff Hlywa");

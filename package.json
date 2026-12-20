@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "copy-engine": "mkdir -p public/engine && cp node_modules/stockfish/bin/stockfish-19-lite-single.js node_modules/stockfish/bin/stockfish-19-lite-single.wasm public/engine/",
-    "copy-licenses": "mkdir -p public/licenses && cp LICENSE public/licenses/spar.txt && cp node_modules/stockfish/Copying.txt public/licenses/stockfish.txt && for name in chess.js react react-dom scheduler; do printf '=== %s ===\\n\\n' $name; cat node_modules/$name/LICENSE; echo; done > public/licenses/third-party.txt",
+    "copy-licenses": "mkdir -p public/licenses && cp LICENSE public/licenses/spar.txt && cp node_modules/stockfish/Copying.txt public/licenses/stockfish.txt && for name in chess.js react react-dom scheduler react-router cookie-es @remix-run/route-pattern; do printf '=== %s ===\\n\\n' $name; cat node_modules/$name/LICENSE*; echo; done > public/licenses/third-party.txt",
     "predev": "npm run copy-engine && npm run copy-licenses",
     "dev": "vite",
     "prebuild": "npm run copy-engine && npm run copy-licenses",
@@ -29,6 +29,7 @@
     "chess.js": "1.4.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-router": "8.5.5",
     "stockfish": "19.0.2"
   },
   "devDependencies": {

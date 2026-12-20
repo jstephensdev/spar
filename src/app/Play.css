@@ -54,30 +54,10 @@
 }
 
 .controls button,
-.game-over button,
-.resign-dialog button {
+.game-over button {
   min-height: 2.75rem;
   padding: 0 1rem;
   font: inherit;
-}
-
-.resign-dialog {
-  border: 1px solid #143a5c;
-  border-radius: 0.5rem;
-  text-align: center;
-}
-
-.resign-dialog p {
-  margin: 0 0 1rem;
-  font-weight: 600;
-}
-
-.resign-dialog button + button {
-  margin-left: 0.5rem;
-}
-
-.resign-dialog::backdrop {
-  background: rgb(0 0 0 / 50%);
 }
 
 /* A screen wider than it is tall: the board on the left, the rest beside it. */

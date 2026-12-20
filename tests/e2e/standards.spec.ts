@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { openGame, openMoveBox, playMoves } from "./game";
+import { newGame, openGame, openMoveBox, playMoves } from "./game";
 
 // Ends with the promotion picker open.
 const TO_PROMOTION = "a2 a4 a4 b5 b5 a6 a6 b7 b7 a8";
@@ -64,7 +64,7 @@ test("A11Y-16: with reduced motion, nothing animates", async ({ page }) => {
 test("A11Y-12: the screen has a title and one top-level heading", async ({ page }) => {
   await openGame(page, { botMoves: [] });
 
-  await expect(page).toHaveTitle("Spar");
+  await expect(page).toHaveTitle("Play · Spar");
   await expect(page.getByRole("heading")).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1, name: "Spar" })).toBeVisible();
 });
@@ -94,5 +94,6 @@ test("RESP-05: nothing sits under a notch or home indicator", async ({ page }, t
   await page.setViewportSize({ width: 844, height: 390 });
   await notch({ left: 47, right: 47, bottom: 21 });
   await page.reload();
+  await newGame(page);
   expect((await page.getByRole("grid").boundingBox())!.x).toBeGreaterThanOrEqual(47);
 });

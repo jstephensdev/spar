@@ -34,6 +34,13 @@ export async function openGame(page: Page, { color = "white", botMoves }: Option
     );
   }
   await page.goto("/");
+  await newGame(page);
+}
+
+/** From Home. */
+export async function newGame(page: Page) {
+  await page.getByRole("button", { name: "New game" }).click();
+  await page.getByRole("grid").waitFor();
 }
 
 /** Clicks each pair of squares as one of your moves, waiting for your turn. */
