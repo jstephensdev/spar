@@ -4,6 +4,8 @@
 
 Spar is a web app for playing 15-minute chess games against a bot that adapts to your rating. Pick how hard you want to be pushed, play a timed game, then replay it move by move to see where it was won or lost.
 
+[Play Spar](https://clinquant-gingersnap-d84a59.netlify.app)
+
 > **Status:** in early development. See the [roadmap](#roadmap) for progress.
 
 ---
@@ -69,7 +71,7 @@ Each feature's behavior is written as numbered acceptance criteria, and tests na
 - [x] **3. Clock and game endings:** 15+0 games that end correctly every way they can (still to try on a real phone, after the first deploy)
 - [x] **4. Save and replay:** game history, replay view, backups, install and offline play (still to try on a real phone, after the first deploy)
 - [x] **5. Adaptive bot:** Glicko-2, difficulty modes and a calibrated, weakened bot (still to try on a real phone, after the first deploy)
-- [ ] **6. Polish and deploy:** live demo and write-up
+- [x] **6. Polish and deploy:** live demo
 
 ## Getting started
 
