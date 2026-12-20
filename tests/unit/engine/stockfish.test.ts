@@ -119,3 +119,67 @@ test("BOT-01: the specification's empty move means there's nothing to answer", a
 
   await rejected;
 });
+
+test("BOT-07: the engine is given the game's moves, and asked for several at a set depth", () => {
+  const { worker, sent, ready } = fakeWorker();
+  const engine = createStockfish(worker);
+  ready();
+
+  void engine.candidates(["e2e4", "e7e5"], { depth: 6, count: 4 }).catch(() => {});
+
+  expect(sent.slice(2)).toEqual([
+    "setoption name MultiPV value 4",
+    "position startpos moves e2e4 e7e5",
+    "go depth 6",
+  ]);
+});
+
+test("BOT-07: the deepest line for each candidate is the one kept", async () => {
+  const { worker, say, ready } = fakeWorker();
+  const engine = createStockfish(worker);
+  ready();
+  const found = engine.candidates([], { depth: 2, count: 3 });
+
+  say("info depth 1 seldepth 1 multipv 1 score cp 10 nodes 20 pv a2a3");
+  say("info depth 2 seldepth 2 multipv 1 score cp 35 nodes 90 pv e2e4 e7e5");
+  say("info depth 2 seldepth 2 multipv 2 score cp -20 nodes 90 pv d2d4");
+  say("info depth 2 seldepth 3 multipv 3 score mate -2 nodes 90 pv f2f3");
+  // A bound is only part of an answer.
+  say("info depth 2 seldepth 3 multipv 1 score cp 90 lowerbound nodes 95 pv e2e4");
+  say("info string NNUE evaluation enabled");
+  say("bestmove e2e4 ponder e7e5");
+
+  await expect(found).resolves.toEqual([
+    { move: "e2e4", score: 35 },
+    { move: "d2d4", score: -20 },
+    { move: "f2f3", score: -2000 },
+  ]);
+});
+
+test("BOT-07: a forced mate counts as far better than any material", async () => {
+  const { worker, say, ready } = fakeWorker();
+  const engine = createStockfish(worker);
+  ready();
+  const found = engine.candidates([], { depth: 2, count: 2 });
+
+  say("info depth 2 multipv 1 score mate 3 pv d1h5");
+  say("info depth 2 multipv 2 score cp 5200 pv e2e4");
+  say("bestmove d1h5");
+
+  await expect(found).resolves.toEqual([
+    { move: "d1h5", score: 2000 },
+    { move: "e2e4", score: 2000 },
+  ]);
+});
+
+test("BOT-12: a search for candidates with no answer is given up on", async () => {
+  vi.useFakeTimers();
+  const engine = createStockfish(fakeWorker().worker);
+  let failure: Error | undefined;
+  engine.candidates([], { depth: 6, count: 4 }).catch((error: Error) => (failure = error));
+
+  await vi.advanceTimersByTimeAsync(11_000);
+
+  expect(failure?.message).toBe("Stockfish didn't answer");
+  vi.useRealTimers();
+});

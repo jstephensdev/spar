@@ -12,7 +12,21 @@ export type EngineWorker = {
 /** How long past its thinking time Stockfish gets before it counts as failed (BOT-12). */
 const GRACE_MS = 10_000;
 
-type Search = { resolve: (move: string) => void; reject: (error: Error) => void };
+/** The time a search to a set depth is expected to take, at most. */
+const DEPTH_SEARCH_MS = 1000;
+
+/** Scores beyond this, and forced mates, all count as this much, in centipawns. */
+const MAX_SCORE = 2000;
+
+/** A move the engine suggests, and how good it looks for the side to move, in centipawns. */
+export type Candidate = { move: string; score: number };
+
+type Search = {
+  resolve: (move: string) => void;
+  reject: (error: Error) => void;
+  /** Given the engine's progress lines. */
+  info?: (line: string) => void;
+};
 
 /**
  * Talks to Stockfish running in a worker, in its text protocol (UCI). The
@@ -48,6 +62,7 @@ export function createStockfish(worker: EngineWorker) {
     }
     // The answer looks like "bestmove e2e4 ponder e7e5". Other lines are progress.
     const [word, move] = String(data).split(" ");
+    if (word === "info") search?.info?.(String(data));
     if (word !== "bestmove") return;
     finish(({ resolve, reject }) => {
       // Stockfish says "(none)"; the UCI specification says "0000".
@@ -59,23 +74,51 @@ export function createStockfish(worker: EngineWorker) {
   worker.onerror = () => stop("Stockfish failed");
   worker.postMessage("uci");
 
+  /** Sends a search to the engine, and waits for the move it settles on. */
+  function run(commands: string[], expectedMs: number, info?: Search["info"]): Promise<string> {
+    if (stopped) return Promise.reject(stopped);
+    if (search) return Promise.reject(new Error("Stockfish is already thinking"));
+
+    const timeout = setTimeout(() => stop("Stockfish didn't answer"), expectedMs + GRACE_MS);
+
+    return new Promise<string>((resolve, reject) => {
+      search = { resolve, reject, info };
+      const start = () => commands.forEach((command) => worker.postMessage(command));
+      if (ready) start();
+      else waiting = start;
+    }).finally(() => clearTimeout(timeout));
+  }
+
   return {
     /** The best move in this position, such as "e2e4" or "e7e8q". */
     bestMove(fen: string, movetimeMs: number): Promise<string> {
-      if (stopped) return Promise.reject(stopped);
-      if (search) return Promise.reject(new Error("Stockfish is already thinking"));
+      return run([`position fen ${fen}`, `go movetime ${movetimeMs}`], movetimeMs);
+    },
 
-      const timeout = setTimeout(() => stop("Stockfish didn't answer"), movetimeMs + GRACE_MS);
-
-      return new Promise<string>((resolve, reject) => {
-        search = { resolve, reject };
-        const start = () => {
-          worker.postMessage(`position fen ${fen}`);
-          worker.postMessage(`go movetime ${movetimeMs}`);
-        };
-        if (ready) start();
-        else waiting = start;
-      }).finally(() => clearTimeout(timeout));
+    /**
+     * The best few moves after these ones, best first, looking this many moves
+     * ahead.
+     */
+    async candidates(
+      moves: readonly string[],
+      { depth, count }: { depth: number; count: number },
+    ): Promise<Candidate[]> {
+      // The latest, and so deepest, line for each place in the ranking.
+      const ranked: Candidate[] = [];
+      const best = await run(
+        [
+          `setoption name MultiPV value ${count}`,
+          ["position startpos", ...(moves.length ? ["moves", ...moves] : [])].join(" "),
+          `go depth ${depth}`,
+        ],
+        DEPTH_SEARCH_MS,
+        (line) => {
+          const found = parseCandidate(line);
+          if (found) ranked[found.rank - 1] = found.candidate;
+        },
+      );
+      const listed = ranked.filter(Boolean);
+      return listed.length ? listed : [{ move: best, score: 0 }];
     },
 
     quit() {
@@ -83,4 +126,20 @@ export function createStockfish(worker: EngineWorker) {
       worker.terminate();
     },
   };
+}
+
+/** A line such as "info depth 8 multipv 2 score cp -20 pv d2d4 d7d5". */
+function parseCandidate(line: string) {
+  // A bound is only part of an answer.
+  if (line.includes("bound")) return undefined;
+  const match = line.match(/ multipv (\d+) .*?score (cp|mate) (-?\d+) (?:.*? )?pv (\S+)/);
+  if (!match) return undefined;
+  const [, rank, kind, value, move] = match;
+  const score =
+    kind === "mate"
+      ? Number(value) > 0
+        ? MAX_SCORE
+        : -MAX_SCORE
+      : Math.max(-MAX_SCORE, Math.min(MAX_SCORE, Number(value)));
+  return { rank: Number(rank), candidate: { move: move!, score } };
 }

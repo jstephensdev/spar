@@ -27,18 +27,21 @@ Maia, opening books, automatic difficulty selection, the bot resigning or offeri
   interface BotPolicy {
     readonly id: string;            // e.g. "multipv-softmax@1"
     chooseMove(input: {
-      fen: string;
+      moves: string[];     // the game so far, such as "e2e4", so repetitions are seen
       targetRating: number;
       rng: () => number;            // seeded
     }): Promise<{ move: string; thinkMs: number }>;
   }
   ```
 
-- **Weakening:** Stockfish's own `UCI_Elo` only goes down to about 1320. Below that (or at every level, for consistency):
-  1. Ask for the top *N* moves (MultiPV) at a limited depth.
+- **Weakening:** one method at every level, rather than Stockfish's `UCI_Elo`, which only goes down to about 1320:
+  1. Ask for the best *N* moves (MultiPV) at a limited depth.
   2. Pick among them with a softmax over evaluations, with a temperature that rises at lower ratings.
-  3. Occasionally allow a move outside the top *N*, more often at lower ratings.
+  3. Sometimes play any legal move instead, more often at lower ratings.
   4. Scale search depth with the target.
+
+  The settings are a table every 200 points from 400 to 2800, with values in between blended.
+- **Seeds:** each move's random choices come from the game's seed and the move number, so a resumed game behaves the same.
 - **Timing:** the bot has no clock, and Stockfish thinks for one second per move.
 - **Ratings:** `botTargetRating` is what was asked for; `botRating` is measured strength. They're equal until calibration.
 - **Calibration:** run bot-vs-bot games and games against fixed Stockfish levels. In real play, compare the player's actual score with the expected score per mode (about 50%, 40% and 27%).
