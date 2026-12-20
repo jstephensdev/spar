@@ -90,6 +90,22 @@ test("FLOW-02, REPLAY-01: Past games lists finished games, newest first", async 
   }
 });
 
+test("REPLAY-01: each past game shows its difficulty and both ratings, which Replay doesn't", async () => {
+  const games = await openGameRepository({ factory });
+  const setup = { ...SETUP, mode: "spar" as const, playerRatingBefore: 1199.6, botRating: 1275 };
+  const turn = resign(turnAfter("w", "e2e4"), 0);
+  await games.saveGame(toRecord(turn, { id: "a", startedAt: 0, savedAt: day(1), ...setup }, 0));
+  games.close();
+  const { user } = open("/games");
+
+  const [game] = await rows();
+  expect(game).toHaveTextContent("Spar · You 1200, bot 1275");
+
+  await user.click(game!);
+  expect(await screen.findByRole("grid")).toBeInTheDocument();
+  expect(screen.queryByText(/bot 1275/)).not.toBeInTheDocument();
+});
+
 test("REPLAY-02: with no finished games, Past games offers a new one", async () => {
   const { press } = open("/games");
   expect(await screen.findByText("No finished games yet.")).toBeInTheDocument();

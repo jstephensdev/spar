@@ -227,3 +227,28 @@ test("STORE-14: an unfinished game counts toward the 1,000 during an import", as
   expect(await games.listGames()).toHaveLength(999);
   expect(await games.getGame("1")).toBeUndefined();
 });
+
+const rated = (rating: number) => ({ rating, rd: 90, volatility: 0.06, gamesPlayed: 12 });
+
+test("STORE-17: importing with a profile replaces the stored one", async () => {
+  const games = await open();
+  await games.saveProfile(rated(1800));
+  await games.saveGame(finished("a", 100));
+
+  // Even when every game is stored already.
+  await games.importGames([finished("a", 100)], rated(1100));
+
+  expect(await games.getProfile()).toEqual(rated(1100));
+});
+
+test("STORE-17: the games and the profile are imported together or not at all", async () => {
+  const games = await open();
+  await games.saveProfile(rated(1800));
+  // A function can't be stored.
+  const broken = { ...rated(1100), mode: (() => {}) as never };
+
+  await expect(games.importGames([finished("a", 100)], broken)).rejects.toThrow();
+
+  expect(await games.getGame("a")).toBeUndefined();
+  expect(await games.getProfile()).toEqual(rated(1800));
+});

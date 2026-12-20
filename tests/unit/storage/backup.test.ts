@@ -4,6 +4,7 @@ import { newClock } from "../../../src/game/clock";
 import { playMove, resign, type Turn } from "../../../src/game/playMove";
 import { BackupError, makeBackup, readBackup, toPgnFile } from "../../../src/storage/backup";
 import { toRecord, type GameRecord } from "../../../src/storage/gameRecord";
+import type { PlayerProfile } from "../../../src/storage/profile";
 import { SETUP } from "../rated";
 
 const noon = Date.UTC(2026, 11, 19, 12);
@@ -16,26 +17,51 @@ function game(id: string, playerColor: "w" | "b" = "w"): GameRecord {
   return toRecord(resign(turn, 0), { id, startedAt: noon, savedAt: noon, ...SETUP }, 0);
 }
 
-test("STORE-05: a backup reads back as the same games", () => {
+const profile: PlayerProfile = {
+  rating: 1450.5,
+  rd: 90,
+  volatility: 0.06,
+  gamesPlayed: 12,
+  mode: "challenge",
+  lastPlayedAt: noon,
+};
+
+test("STORE-05: a backup reads back as the same games, rating and difficulty", () => {
   const games = [game("a"), game("b", "b")];
 
-  expect(readBackup(makeBackup(games))).toEqual(games);
+  const text = makeBackup(games, profile);
+
+  expect(JSON.parse(text).version).toBe(2);
+  expect(readBackup(text)).toEqual({ games, profile });
 });
 
 const NOT_OURS = "That file isn't a Spar backup.";
 const DAMAGED = "That backup is damaged, so nothing was imported.";
 const file = (changes: object) =>
-  JSON.stringify({ app: "spar", version: 1, games: [game("a")], ...changes });
+  JSON.stringify({ app: "spar", version: 2, profile, games: [game("a")], ...changes });
 
 test.each([
   ["not JSON", "1. e4 e5", NOT_OURS],
   ["another app's", JSON.stringify({ games: [] }), NOT_OURS],
   [
+    "from before ratings were kept",
+    file({ version: 1, profile: undefined }),
+    "That backup is from an older version of Spar, so it can't be restored.",
+  ],
+  [
     "from a newer version",
-    file({ version: 2 }),
+    file({ version: 3 }),
     "That backup is from a newer version of Spar. Reload to update, then try again.",
   ],
   ["without its list", file({ games: "none" }), DAMAGED],
+  ["without a rating", file({ profile: undefined }), DAMAGED],
+  ["with a rating that isn't a number", file({ profile: { ...profile, rating: "high" } }), DAMAGED],
+  ["with an unknown difficulty", file({ profile: { ...profile, mode: "easy" } }), DAMAGED],
+  [
+    "holding a game without its ratings",
+    file({ games: [{ ...game("a"), botRating: undefined }] }),
+    DAMAGED,
+  ],
   ["holding a game with no ID", file({ games: [game("a"), { ...game("b"), id: 7 }] }), DAMAGED],
   [
     "holding a game with an illegal move",

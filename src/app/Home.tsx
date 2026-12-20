@@ -1,13 +1,13 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link, useLocation } from "react-router";
-import { afterBreak, isSettling } from "../rating/glicko2";
 import { difficultyOf } from "../rating/ratedGame";
 import type { GameRecord } from "../storage/gameRecord";
 import type { GameRepository } from "../storage/gameRepository";
 import type { PlayerProfile } from "../storage/profile";
 import { DIFFICULTIES } from "./difficulties";
 import { InProgressDialog } from "./InProgressDialog";
+import { ratingToday } from "./ratingWords";
 import { InstallSuggestion } from "./InstallSuggestion";
 import type { PwaState } from "./pwa";
 import { ResignDialog } from "./ResignDialog";
@@ -106,7 +106,7 @@ export function Home({
           {problem}
         </p>
       )}
-      <p>{describeRating(profile, shownAt)}</p>
+      <p>{`Rating: ${ratingToday(profile, shownAt)}`}</p>
       {current && (
         <>
           <p>You have an unfinished game.</p>
@@ -148,11 +148,4 @@ export function Home({
       )}
     </div>
   );
-}
-
-/** The rating as it stands today (RATING-05, RATING-06, RATING-09). */
-function describeRating(profile: PlayerProfile, now: number) {
-  const today = afterBreak(profile, now - (profile.lastPlayedAt ?? now));
-  const settling = isSettling(today) ? " · still finding your level" : "";
-  return `Rating: ${Math.round(today.rating)}${settling}`;
 }

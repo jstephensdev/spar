@@ -35,7 +35,9 @@ test("STORE-05, STORE-06, STORE-07, A11Y-01, RESP-01: games can be backed up and
   await page.getByRole("link", { name: "Settings" }).click();
   await page.getByLabel("Restore a backup").setInputFiles(backup);
 
-  await expect(page.getByText("Restored 1 game.")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText(/^Restored 1 game\. Your rating is now \d+/)).toBeInViewport({
+    ratio: 1,
+  });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,

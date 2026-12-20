@@ -1,21 +1,26 @@
 import { Chess } from "chess.js";
 import { fromRecord, type GameRecord } from "./gameRecord";
+import type { Mode, PlayerProfile } from "./profile";
 
 /** Why a file can't be imported, in words for the player (STORE-16). */
 export class BackupError extends Error {}
 
-const VERSION = 1;
+/** Version 2 added ratings. */
+const VERSION = 2;
 const NOT_OURS = "That file isn't a Spar backup.";
+const OLDER = "That backup is from an older version of Spar, so it can't be restored.";
 const NEWER = "That backup is from a newer version of Spar. Reload to update, then try again.";
 const DAMAGED = "That backup is damaged, so nothing was imported.";
 
-/** Every game in one file (STORE-05). */
-export function makeBackup(games: readonly GameRecord[]): string {
-  return JSON.stringify({ app: "spar", version: VERSION, games });
+export type Backup = { games: GameRecord[]; profile: PlayerProfile };
+
+/** Every game, and the player's rating, in one file (STORE-05). */
+export function makeBackup(games: readonly GameRecord[], profile: PlayerProfile): string {
+  return JSON.stringify({ app: "spar", version: VERSION, profile, games });
 }
 
-/** The games in a backup, all of them checked, or none at all. */
-export function readBackup(text: string): GameRecord[] {
+/** What's in a backup, all of it checked, or nothing at all. */
+export function readBackup(text: string): Backup {
   let file: unknown;
   try {
     file = JSON.parse(text);
@@ -24,10 +29,13 @@ export function readBackup(text: string): GameRecord[] {
   }
   if (!isObject(file) || file.app !== "spar") throw new BackupError(NOT_OURS);
   if (typeof file.version === "number" && file.version > VERSION) throw new BackupError(NEWER);
-  if (file.version !== VERSION || !Array.isArray(file.games) || !file.games.every(isFinishedGame)) {
+  if (typeof file.version === "number" && file.version < VERSION) throw new BackupError(OLDER);
+  const { version, games, profile } = file;
+  if (version !== VERSION || !Array.isArray(games) || !games.every(isFinishedGame)) {
     throw new BackupError(DAMAGED);
   }
-  return file.games;
+  if (!isProfile(profile)) throw new BackupError(DAMAGED);
+  return { games, profile };
 }
 
 /** Every game as PGN, for other chess tools (STORE-07). */
@@ -62,6 +70,19 @@ const REASONS: Record<string, readonly unknown[]> = {
   draw: ["stalemate", "threefold", "fifty-move", "insufficient-material"],
 };
 
+const MODES: readonly Mode[] = ["warmup", "spar", "challenge"];
+const isMode = (value: unknown) => MODES.includes(value as Mode);
+
+function isProfile(profile: unknown): profile is PlayerProfile {
+  if (!isObject(profile)) return false;
+  const { rating, rd, volatility, gamesPlayed, mode, lastPlayedAt } = profile;
+  return (
+    [rating, rd, volatility, gamesPlayed].every(Number.isFinite) &&
+    (mode === undefined || isMode(mode)) &&
+    (lastPlayedAt === undefined || Number.isFinite(lastPlayedAt))
+  );
+}
+
 function isFinishedGame(game: unknown): game is GameRecord {
   if (!isObject(game) || !isObject(game.outcome) || !isObject(game.timeControl)) return false;
   const { outcome, timeControl } = game;
@@ -71,10 +92,19 @@ function isFinishedGame(game: unknown): game is GameRecord {
     game.clockLeftMs,
     timeControl.initialMs,
     timeControl.incrementMs,
+    game.playerRatingBefore,
+    game.playerRdBefore,
+    game.botTargetRating,
+    game.botRating,
+    game.botRd,
+    game.seed,
   ];
   const valid =
     typeof game.id === "string" &&
     typeof game.pgn === "string" &&
+    typeof game.botPolicyId === "string" &&
+    isMode(game.mode) &&
+    (game.playerRatingAfter === undefined || Number.isFinite(game.playerRatingAfter)) &&
     game.status === "finished" &&
     (game.playerColor === "w" || game.playerColor === "b") &&
     numbers.every(Number.isFinite) &&

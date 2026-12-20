@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router";
+import { DIFFICULTIES } from "../app/difficulties";
 import { InProgressDialog } from "../app/InProgressDialog";
 import { summarizeOutcome } from "../game/describeOutcome";
 import { fromRecord, type GameRecord } from "../storage/gameRecord";
@@ -117,5 +118,8 @@ function summary(record: GameRecord) {
     date.format(record.endedAt),
     `as ${record.playerColor === "w" ? "White" : "Black"}`,
     `${moves} ${moves === 1 ? "move" : "moves"}`,
+    DIFFICULTIES[record.mode].name,
+    // Yours from before the game, and the bot's.
+    `You ${Math.round(record.playerRatingBefore)}, bot ${Math.round(record.botRating)}`,
   ].join(" · ");
 }

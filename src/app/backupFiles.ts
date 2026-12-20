@@ -1,5 +1,6 @@
 import { fileDate, makeBackup, toPgnFile } from "../storage/backup";
 import type { GameRecord } from "../storage/gameRecord";
+import type { PlayerProfile } from "../storage/profile";
 
 /** Offers this text as a file to save. */
 function download(name: string, type: string, text: string) {
@@ -11,8 +12,9 @@ function download(name: string, type: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
 }
 
-export function downloadBackup(games: readonly GameRecord[]) {
-  download(`spar-backup-${fileDate(Date.now())}.json`, "application/json", makeBackup(games));
+export function downloadBackup(games: readonly GameRecord[], profile: PlayerProfile) {
+  const name = `spar-backup-${fileDate(Date.now())}.json`;
+  download(name, "application/json", makeBackup(games, profile));
 }
 
 export function downloadPgn(games: readonly GameRecord[]) {
