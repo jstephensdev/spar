@@ -86,50 +86,43 @@ test("PWA-03: hidden while a game is waiting to be resumed", async () => {
   expect(await screen.findByRole("button", { name: "Reload" })).toBeInTheDocument();
 });
 
-test("PWA-04: Home suggests installing, and recommends a backup", async () => {
+test("PWA-04: Settings suggests installing, and says nothing about storage", async () => {
   const install = vi.fn();
-  const { press } = open("/", { install: { kind: "button", install } });
+  const { press } = open("/settings", { install: { kind: "button", install } });
 
   const suggestion = await screen.findByRole("region", { name: "Install Spar" });
   expect(suggestion).toHaveTextContent(
-    "Install Spar to keep your saved games safe. It's a good idea to save a backup in Settings too.",
+    "Spar can be installed to feel more like an app, with its own icon and window. It also works offline, but it's still a website, not a native app.",
   );
+  expect(suggestion).not.toHaveTextContent(/backup|games|saved|storage/i);
   await press("Install");
 
   expect(install).toHaveBeenCalled();
 });
 
 test("PWA-04: on an iPhone it gives the steps, and no Install button", async () => {
-  open("/", { install: { kind: "ios" } });
+  open("/settings", { install: { kind: "ios" } });
 
   const suggestion = await screen.findByRole("region", { name: "Install Spar" });
   expect(suggestion).toHaveTextContent(
-    "To install Spar and keep your saved games safe, tap Share, then Add to Home Screen.",
-  );
-  expect(suggestion).toHaveTextContent(
-    "The installed app starts with no games. To bring yours, save a backup in Settings here, then restore it there.",
+    "To install Spar as an app that works offline, tap Share, then Add to Home Screen.",
   );
   expect(screen.queryByRole("button", { name: "Install" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Don't show again" })).not.toBeInTheDocument();
 });
 
-test("PWA-04, A11Y-03: dismissed for good, and focus moves to New game", async () => {
-  const state: PwaState = { install: { kind: "ios" } };
-  const first = open("/", state);
+test("PWA-04: Home doesn't suggest installing", async () => {
+  open("/", { install: { kind: "button", install: () => {} } });
 
-  await first.press("Don't show again");
-
-  expect(screen.queryByRole("region", { name: "Install Spar" })).not.toBeInTheDocument();
-  expect(await newGame()).toHaveFocus();
-  first.unmount();
-  open("/", state);
   await newGame();
+
   expect(screen.queryByRole("region", { name: "Install Spar" })).not.toBeInTheDocument();
 });
 
 test("PWA-04: nothing is suggested when Spar can't be installed", async () => {
-  open("/", {});
+  open("/settings", {});
 
-  await newGame();
+  await screen.findByRole("heading", { name: "Settings" });
 
   expect(screen.queryByRole("region", { name: "Install Spar" })).not.toBeInTheDocument();
 });

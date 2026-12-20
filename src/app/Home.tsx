@@ -9,8 +9,6 @@ import { Robot } from "./Robot";
 import { DIFFICULTIES } from "./difficulties";
 import { InProgressDialog } from "./InProgressDialog";
 import { ratingToday } from "./ratingWords";
-import { InstallSuggestion } from "./InstallSuggestion";
-import type { PwaState } from "./pwa";
 import { ResignDialog } from "./ResignDialog";
 import "./Home.css";
 
@@ -24,8 +22,6 @@ type HomeProps = {
   onLoadFailed: (error: unknown) => void;
   /** What has gone wrong with storage. */
   problem?: string;
-  /** How Spar can be installed, if it isn't yet. */
-  install?: PwaState["install"];
 };
 
 export function Home({
@@ -36,7 +32,6 @@ export function Home({
   onResign,
   onLoadFailed,
   problem,
-  install,
 }: HomeProps) {
   // The unfinished game: null if there's none, undefined while looking.
   const [current, setCurrent] = useState<GameRecord | null>();
@@ -133,9 +128,6 @@ export function Home({
       </span>
       <Link to="/games">Past games</Link>
       <Link to="/settings">Settings</Link>
-      {install && (
-        <InstallSuggestion install={install} onDismiss={() => newGameButton.current?.focus()} />
-      )}
       {current && asking === "resign" && (
         <ResignDialog
           onKeep={() => close(resignButton.current)}

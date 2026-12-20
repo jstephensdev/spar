@@ -14,7 +14,9 @@ import type { ImportResult } from "../storage/importPlan";
 import type { Mode, PlayerProfile } from "../storage/profile";
 import { downloadBackup, downloadPgn } from "./backupFiles";
 import { DIFFICULTIES } from "./difficulties";
+import { InstallSuggestion } from "./InstallSuggestion";
 import { LimitDialog } from "./LimitDialog";
+import type { PwaState } from "./pwa";
 import { ratingToday } from "./ratingWords";
 import { saveProblem } from "./saving";
 import "./Settings.css";
@@ -27,9 +29,18 @@ type SettingsProps = {
   onRestore: (backup: Backup) => Promise<ImportResult>;
   /** What has gone wrong with storage. */
   problem?: string;
+  /** How Spar can be installed, if it isn't yet. */
+  install?: PwaState["install"];
 };
 
-export function Settings({ repository, profile, onDifficulty, onRestore, problem }: SettingsProps) {
+export function Settings({
+  repository,
+  profile,
+  onDifficulty,
+  onRestore,
+  problem,
+  install,
+}: SettingsProps) {
   const [shownAt] = useState(Date.now);
   const difficulty = difficultyOf(profile, shownAt);
   const [message, setMessage] = useState<{ text: string; failed?: boolean }>();
@@ -106,6 +117,7 @@ export function Settings({ repository, profile, onDifficulty, onRestore, problem
           {problem}
         </p>
       )}
+      {install && <InstallSuggestion install={install} />}
       <fieldset>
         <legend>Difficulty</legend>
         {(Object.keys(DIFFICULTIES) as Mode[]).map((mode) => (
