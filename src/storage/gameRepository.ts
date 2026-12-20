@@ -9,6 +9,7 @@ export type GameRepository = {
   /** Finished games, newest first. */
   listGames: () => Promise<GameRecord[]>;
   getInProgressGame: () => Promise<GameRecord | undefined>;
+  deleteGame: (id: string) => Promise<void>;
   close: () => void;
 };
 
@@ -88,6 +89,12 @@ export async function openGameRepository({
       return oldestFirst.reverse();
     },
     getInProgressGame: () => result(games().index("status").get("in-progress")),
+    async deleteGame(id) {
+      const store = games("readwrite");
+      const done = complete(store.transaction);
+      store.delete(id);
+      await done;
+    },
     close: () => db.close(),
   };
 }

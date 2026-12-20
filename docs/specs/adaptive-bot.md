@@ -15,7 +15,7 @@ The bot plays at a strength set from the player's rating and chosen mode, usuall
 - **BOT-09** Lower targets produce weaker play: in calibration runs, the bot's average loss per move rises as the target falls. `[M5]` `[manual]`
 - **BOT-10** The bot's measured strength from calibration is what's stored as its rating and used in rating updates. `[M5]` `[manual]`
 - **BOT-11** A generic robot picture, labelled "Bot", sits above the board as the opponent. It doesn't move or react. `[M2]`
-- **BOT-12** If the engine fails, or gives no answer within 10 seconds of its thinking time, a message says the bot has stopped working, and screen readers announce it. No move is made for the bot. `[M2]`
+- **BOT-12** If the engine fails, or gives no answer within 10 seconds of its thinking time, a message says the bot has stopped working, and screen readers announce it. No move is made for the bot. `[M2]` The saved game is deleted. `[M4]`
 
 ## Out of scope
 Maia, opening books, automatic difficulty selection, the bot resigning or offering draws.

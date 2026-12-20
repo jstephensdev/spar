@@ -1,15 +1,19 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { IDBFactory } from "fake-indexeddb";
+import { IDBFactory, IDBObjectStore } from "fake-indexeddb";
 import { MemoryRouter } from "react-router";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { App } from "../../../src/app/App";
 import type { BotPolicy } from "../../../src/engine/botPolicy";
 import { newClock } from "../../../src/game/clock";
 import type { Game } from "../../../src/game/newGame";
 import { playMove, resign, type Turn } from "../../../src/game/playMove";
 import { toRecord } from "../../../src/storage/gameRecord";
-import { openGameRepository } from "../../../src/storage/gameRepository";
+import {
+  MIGRATIONS,
+  openGameRepository,
+  type Migration,
+} from "../../../src/storage/gameRepository";
 
 // A new, empty browser database for each test.
 let factory: IDBFactory;
@@ -42,11 +46,11 @@ function fakeBot(...moves: string[]) {
 }
 
 /** Opens Spar at this address. */
-function open(path = "/", bot = fakeBot()) {
+function open(path = "/", bot = fakeBot(), migrations?: readonly Migration[]) {
   const user = userEvent.setup();
   render(
     <MemoryRouter initialEntries={[path]}>
-      <App createBot={() => bot} factory={factory} />
+      <App createBot={() => bot} factory={factory} migrations={migrations} />
     </MemoryRouter>,
   );
   const press = async (name: string) => user.click(await screen.findByRole("button", { name }));
@@ -296,4 +300,159 @@ test("A11Y-12: Home and Play each have their own title", async () => {
   await press("New game");
 
   await vi.waitFor(() => expect(document.title).toBe("Play · Spar"));
+});
+
+/** Makes every write fail, as the browser would for this reason. */
+const failWrites = (name: string) =>
+  vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+    throw new DOMException("No", name);
+  });
+
+/** Starts a game and makes your first move, which is when it's first saved. */
+async function startAndMove(bot = fakeBot("e7e5", "b8c6")) {
+  const view = open("/", bot);
+  await view.press("New game");
+  await screen.findByRole("grid");
+  await view.move("e2", "e4");
+  await announced("Bot played pawn to e5.");
+  return view;
+}
+
+const alerted = async (text: string) =>
+  expect(await screen.findByText(text)).toHaveAttribute("role", "alert");
+
+test("STORE-11: a failed save is told, and the game carries on", async () => {
+  failWrites("UnknownError");
+
+  const { move } = await startAndMove();
+
+  await alerted("Your game couldn't be saved.");
+  await move("g1", "f3");
+  await announced("Bot played knight to c6.");
+});
+
+test("STORE-11: when storage is full, the message says the device is out of space", async () => {
+  failWrites("QuotaExceededError");
+
+  await startAndMove();
+
+  await alerted("Not saved: your device is out of storage space.");
+});
+
+test("STORE-11: the message goes once a save succeeds", async () => {
+  const failing = failWrites("UnknownError");
+  const { move } = await startAndMove();
+  await alerted("Your game couldn't be saved.");
+
+  failing.mockRestore();
+  await move("g1", "f3");
+
+  await vi.waitFor(() =>
+    expect(screen.queryByText("Your game couldn't be saved.")).not.toBeInTheDocument(),
+  );
+});
+
+test("STORE-11: if saved games can't be loaded, Home says so and you can still play", async () => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.spyOn(factory, "open").mockImplementation(() => {
+    throw new DOMException("No", "UnknownError");
+  });
+  const { press } = open();
+
+  await alerted("Your saved games couldn't be loaded.");
+  await press("New game");
+
+  expect(await screen.findByRole("grid")).toBeInTheDocument();
+});
+
+test("STORE-15: a save refused because of another tab is told", async () => {
+  const { press, move } = open("/", fakeBot("e7e5"));
+  await press("New game");
+  await screen.findByRole("grid");
+  // Another tab saves its own game first.
+  await store(yourMove(), "elsewhere");
+
+  await move("e2", "e4");
+
+  await alerted("Not saved: another tab has changed your games.");
+  expect((await stored()).current?.id).toBe("elsewhere");
+});
+
+test("STORE-10: an upgrade held up by another tab says what to do, until it's done", async () => {
+  (await openGameRepository({ factory })).close();
+  // A tab that doesn't let go of the database.
+  const otherTab = await new Promise<IDBDatabase>((resolve) => {
+    const request = factory.open("spar");
+    request.onsuccess = () => resolve(request.result);
+  });
+  const message = "Close Spar in your other tabs, or reload, to finish updating.";
+
+  // A later version that changes nothing, to have something to upgrade to.
+  open("/", fakeBot(), [...MIGRATIONS, () => {}]);
+
+  await alerted(message);
+  otherTab.close();
+  expect(await screen.findByRole("button", { name: "New game" })).toBeInTheDocument();
+  expect(screen.queryByText(message)).not.toBeInTheDocument();
+});
+
+describe("persistent storage", () => {
+  const persist = vi.fn(() => Promise.resolve(true));
+  beforeEach(() => {
+    persist.mockClear();
+    Object.defineProperty(navigator, "storage", { value: { persist }, configurable: true });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "storage");
+  });
+
+  test("STORE-08: it's asked for when a game is first saved, and only then", async () => {
+    const { press, move } = open("/", fakeBot("e7e5", "b8c6"));
+    await press("New game");
+    await screen.findByRole("grid");
+    expect(persist).not.toHaveBeenCalled();
+
+    await move("e2", "e4");
+    await announced("Bot played pawn to e5.");
+    await move("g1", "f3");
+    await announced("Bot played knight to c6.");
+
+    expect(persist).toHaveBeenCalledTimes(1);
+  });
+});
+
+test("BOT-12: a game the bot fails in is deleted", async () => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  const bot = fakeBot("e7e5");
+  const { press, move, user } = open("/", bot);
+  await press("New game");
+  await screen.findByRole("grid");
+  await move("e2", "e4");
+  await announced("Bot played pawn to e5.");
+  await vi.waitFor(async () => expect((await stored()).current).toBeDefined());
+  vi.mocked(bot.chooseMove).mockRejectedValue(new Error("Broken"));
+
+  await move("g1", "f3");
+  expect(await screen.findByText(/The bot stopped working/)).toBeInTheDocument();
+
+  await vi.waitFor(async () => expect((await stored()).current).toBeUndefined());
+  // Leaving doesn't bring it back.
+  await user.click(screen.getByRole("link", { name: "Home" }));
+  expect(await screen.findByRole("button", { name: "New game" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Resume" })).not.toBeInTheDocument();
+  expect((await stored()).current).toBeUndefined();
+});
+
+test("STORE-11: a resignation that can't be saved leaves the game to resume", async () => {
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  await store(yourMove());
+  failWrites("UnknownError");
+  const { press, user } = open();
+
+  await press("Resign");
+  await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Resign" }));
+
+  await alerted("Your game couldn't be saved.");
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Resume" })).toBeInTheDocument();
 });

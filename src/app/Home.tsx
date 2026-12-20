@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { GameRecord } from "../storage/gameRecord";
 import type { GameRepository } from "../storage/gameRepository";
@@ -10,22 +10,38 @@ type HomeProps = {
   repository: Promise<GameRepository>;
   onNewGame: () => Promise<void>;
   onResume: (record: GameRecord) => void;
-  onResign: (record: GameRecord) => Promise<void>;
+  /** False if the loss couldn't be saved, so the game is still there. */
+  onResign: (record: GameRecord) => Promise<boolean>;
+  onLoadFailed: (error: unknown) => void;
+  /** What has gone wrong with storage. */
+  problem?: string;
 };
 
-export function Home({ repository, onNewGame, onResume, onResign }: HomeProps) {
+export function Home({
+  repository,
+  onNewGame,
+  onResume,
+  onResign,
+  onLoadFailed,
+  problem,
+}: HomeProps) {
   // The unfinished game: null if there's none, undefined while looking.
   const [current, setCurrent] = useState<GameRecord | null>();
   const [asking, setAsking] = useState<"resign" | "new-game">();
   const newGameButton = useRef<HTMLButtonElement>(null);
   const resignButton = useRef<HTMLButtonElement>(null);
 
+  const loadFailed = useEffectEvent(onLoadFailed);
+
   useEffect(() => {
     document.title = "Spar";
     let gone = false;
     repository
       .then((games) => games.getInProgressGame())
-      .catch((error: unknown) => console.warn("Storage failed", error))
+      .catch((error: unknown) => {
+        loadFailed(error);
+        return undefined;
+      })
       .then((record) => {
         if (!gone) setCurrent(record ?? null);
       });
@@ -44,7 +60,7 @@ export function Home({ repository, onNewGame, onResume, onResign }: HomeProps) {
   }
 
   async function resignFromHome(record: GameRecord) {
-    await onResign(record);
+    if (!(await onResign(record))) return close(resignButton.current);
     flushSync(() => {
       setAsking(undefined);
       setCurrent(null);
@@ -52,8 +68,18 @@ export function Home({ repository, onNewGame, onResume, onResign }: HomeProps) {
     newGameButton.current?.focus();
   }
 
+  async function resignAndStartNew(record: GameRecord) {
+    if (await onResign(record)) await onNewGame();
+    else close(newGameButton.current);
+  }
+
   return (
     <div className="home">
+      {problem && (
+        <p className="problem" role="alert">
+          {problem}
+        </p>
+      )}
       {current && (
         <>
           <p>You have an unfinished game.</p>
@@ -81,7 +107,7 @@ export function Home({ repository, onNewGame, onResume, onResign }: HomeProps) {
       {current && asking === "new-game" && (
         <InProgressDialog
           onResume={() => onResume(current)}
-          onResign={() => void onResign(current).then(onNewGame)}
+          onResign={() => void resignAndStartNew(current)}
           onCancel={() => close(newGameButton.current)}
         />
       )}

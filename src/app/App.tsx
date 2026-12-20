@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { stockfishBot, type BotPolicy } from "../engine/botPolicy";
 import { ENGINE_URL, type EngineWorker } from "../engine/stockfish";
@@ -6,9 +6,10 @@ import { newClock } from "../game/clock";
 import { newGame } from "../game/newGame";
 import { resign } from "../game/playMove";
 import { fromRecord, toRecord, type GameRecord } from "../storage/gameRecord";
-import { openGameRepository } from "../storage/gameRepository";
+import { openGameRepository, type Migration } from "../storage/gameRepository";
 import { Home } from "./Home";
 import { Play } from "./Play";
+import { LOAD_FAILED, saveProblem } from "./saving";
 import { createSessionHolder, newSession, resumeTurn, type Session } from "./session";
 
 // A Worker has all of EngineWorker, but TypeScript types its events more narrowly.
@@ -19,17 +20,60 @@ type AppProps = {
   createBot?: () => BotPolicy;
   /** The browser's database. Tests pass their own. */
   factory?: IDBFactory;
+  /** The database's layout. Tests add a version, to try an upgrade. */
+  migrations?: readonly Migration[];
 };
 
-export function App({ createBot = stockfish, factory }: AppProps) {
-  const [repository] = useState(() => openGameRepository({ factory }));
+export function App({ createBot = stockfish, factory, migrations }: AppProps) {
+  // Another tab is holding up an upgrade (STORE-10).
+  const [blocked, setBlocked] = useState(false);
+  // What has gone wrong with storage, until a save succeeds (STORE-11).
+  const [problem, setProblem] = useState<string>();
+  const askedToPersist = useRef(false);
+  const [repository] = useState(() => {
+    const opening = openGameRepository({ factory, migrations, onBlocked: () => setBlocked(true) });
+    // Each use of it reports its own failure.
+    opening.then(
+      () => setBlocked(false),
+      () => setBlocked(false),
+    );
+    return opening;
+  });
   const [session] = useState(createSessionHolder);
   const navigate = useNavigate();
   const onPlay = useLocation().pathname === "/play";
 
   // Saves are started in the order they're asked for, and so are stored in it.
   const save = (record: GameRecord) =>
-    repository.then((games) => games.saveGame(record)).catch(warn);
+    repository
+      .then((games) => games.saveGame(record))
+      .then(
+        () => {
+          setProblem(undefined);
+          askToPersist();
+          return true;
+        },
+        (error: unknown) => {
+          warn(error);
+          setProblem(saveProblem(error));
+          return false;
+        },
+      );
+
+  const discard = (id: string) => repository.then((games) => games.deleteGame(id)).catch(warn);
+
+  /** Asks the browser not to clear the games when it's short of space (STORE-08). */
+  function askToPersist() {
+    if (askedToPersist.current) return;
+    askedToPersist.current = true;
+    // Not there on a page served without HTTPS.
+    navigator.storage?.persist?.().catch(warn);
+  }
+
+  function loadFailed(error: unknown) {
+    warn(error);
+    setProblem(LOAD_FAILED);
+  }
 
   function play(next: Session) {
     session.set(next);
@@ -44,9 +88,15 @@ export function App({ createBot = stockfish, factory }: AppProps) {
   }
 
   async function resignStored(record: GameRecord) {
-    session.set(undefined);
     const now = performance.now();
-    await save(toRecord(resign(fromRecord(record), now), { ...record, savedAt: Date.now() }, now));
+    const resigned = toRecord(
+      resign(fromRecord(record), now),
+      { ...record, savedAt: Date.now() },
+      now,
+    );
+    const saved = await save(resigned);
+    if (saved) session.set(undefined);
+    return saved;
   }
 
   return (
@@ -59,6 +109,11 @@ export function App({ createBot = stockfish, factory }: AppProps) {
           Credits and licenses <span className="visually-hidden">(opens in a new tab)</span>
         </a>
       </header>
+      {blocked && (
+        <p className="problem" role="alert">
+          Close Spar in your other tabs, or reload, to finish updating.
+        </p>
+      )}
       <Routes>
         <Route
           path="/"
@@ -70,12 +125,22 @@ export function App({ createBot = stockfish, factory }: AppProps) {
                 play({ id: record.id, startedAt: record.startedAt, turn: fromRecord(record) })
               }
               onResign={resignStored}
+              onLoadFailed={loadFailed}
+              problem={problem}
             />
           }
         />
         <Route
           path="/play"
-          element={<PlayScreen createBot={createBot} session={session} save={save} />}
+          element={
+            <PlayScreen
+              createBot={createBot}
+              session={session}
+              save={save}
+              discard={discard}
+              problem={problem}
+            />
+          }
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -87,10 +152,12 @@ type PlayScreenProps = {
   createBot: () => BotPolicy;
   session: ReturnType<typeof createSessionHolder>;
   save: (record: GameRecord) => void;
+  discard: (id: string) => void;
+  problem?: string;
 };
 
 /** Play with the game in hand, or Home if there isn't one (FLOW-09). */
-function PlayScreen({ createBot, session, save }: PlayScreenProps) {
+function PlayScreen({ createBot, session, save, discard, problem }: PlayScreenProps) {
   const [start] = useState(() => {
     const held = session.get();
     if (!held) return undefined;
@@ -99,7 +166,16 @@ function PlayScreen({ createBot, session, save }: PlayScreenProps) {
   });
 
   if (!start) return <Navigate to="/" replace />;
-  return <Play createBot={createBot} start={start} save={save} onLeave={session.set} />;
+  return (
+    <Play
+      createBot={createBot}
+      start={start}
+      save={save}
+      discard={discard}
+      problem={problem}
+      onLeave={session.set}
+    />
+  );
 }
 
 function warn(error: unknown) {

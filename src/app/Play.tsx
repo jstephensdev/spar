@@ -27,12 +27,16 @@ type PlayProps = {
   firstGame?: Game;
   /** Stores the game. */
   save?: (record: GameRecord) => void;
+  /** Removes it from storage. */
+  discard?: (id: string) => void;
+  /** What has gone wrong with storage. */
+  problem?: string;
   /** Called on leaving Play, with the game if it's unfinished. */
   onLeave?: (session: Session | undefined) => void;
 };
 
 /** A game against the bot. */
-export function Play({ createBot, start, firstGame, save, onLeave }: PlayProps) {
+export function Play({ createBot, start, firstGame, save, discard, problem, onLeave }: PlayProps) {
   // The game and the player's clock, which change together with each move.
   const [{ game, clock }, setTurn] = useState(
     () => start?.turn ?? { game: firstGame ?? newGame(), clock: newClock() },
@@ -147,7 +151,8 @@ export function Play({ createBot, start, firstGame, save, onLeave }: PlayProps) 
 
   // Leaving for another screen keeps the time used so far (FLOW-15).
   const leave = useEffectEvent(() => {
-    if (outcome) return onLeave?.(undefined);
+    // A game the bot dropped out of is gone, so it mustn't be saved again.
+    if (outcome || botFailed) return onLeave?.(undefined);
     const now = performance.now();
     if (clock.moved) store(now);
     const stopped = { leftMs: timeLeft(clock, now), moved: clock.moved };
@@ -201,6 +206,11 @@ export function Play({ createBot, start, firstGame, save, onLeave }: PlayProps) 
   }
 
   const playBotMove = useEffectEvent(play);
+  // The game has no result, so it isn't kept (BOT-12).
+  const botGaveUp = useEffectEvent(() => {
+    setBotFailed(true);
+    discard?.(stored.id);
+  });
   useEffect(() => {
     if (!botsTurn || hidden) return;
     let calledOff = false;
@@ -213,7 +223,7 @@ export function Play({ createBot, start, firstGame, save, onLeave }: PlayProps) 
         // Calling a turn off also stops the engine, which isn't a failure.
         if (calledOff) return;
         console.warn("The bot failed", error);
-        setBotFailed(true);
+        botGaveUp();
       },
     );
     return () => {
@@ -228,8 +238,13 @@ export function Play({ createBot, start, firstGame, save, onLeave }: PlayProps) 
         <img src={robot} alt="" />
         Bot
         {botFailed && (
-          <p className="bot-failed" role="alert">
+          <p className="problem" role="alert">
             The bot stopped working. Reload the page to start a new game.
+          </p>
+        )}
+        {problem && (
+          <p className="problem" role="alert">
+            {problem}
           </p>
         )}
       </div>
