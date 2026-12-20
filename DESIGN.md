@@ -87,7 +87,3 @@ The adaptive bot comes after the full game loop on purpose: tuning is much easie
 - Rating history chart
 - Move and capture sounds, board themes
 - A backend for accounts and sync
-
-## Open questions
-
-- **Criteria marked _(proposed)_** were filled in to make them testable and haven't been decided. Confirm or change each one before its milestone.

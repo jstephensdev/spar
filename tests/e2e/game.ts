@@ -26,15 +26,19 @@ export async function routeBot(page: Page, botMoves: string[]) {
   );
 }
 
-/** Opens Spar with a known color, and a scripted bot unless Stockfish is wanted. */
-export async function openGame(page: Page, { color = "white", botMoves }: Options = {}) {
-  // A new game picks its first color with Math.random.
+/** A new game picks its first color with Math.random, so this fixes it. */
+export async function pinColor(page: Page, color: "white" | "black") {
   await page.addInitScript(
     (value) => {
       Math.random = () => value;
     },
     color === "white" ? 0 : 0.9,
   );
+}
+
+/** Opens Spar with a known color, and a scripted bot unless Stockfish is wanted. */
+export async function openGame(page: Page, { color = "white", botMoves }: Options = {}) {
+  await pinColor(page, color);
   if (botMoves) await routeBot(page, botMoves);
   await page.goto("/");
   await pickLevel(page);
@@ -43,7 +47,8 @@ export async function openGame(page: Page, { color = "white", botMoves }: Option
   await newGame(page);
 }
 
-async function setRating(page: Page, rating: number) {
+/** Replaces the rating, from Home. */
+export async function setRating(page: Page, rating: number) {
   await page.getByRole("button", { name: "New game" }).waitFor();
   await page.evaluate(
     (profile) =>
