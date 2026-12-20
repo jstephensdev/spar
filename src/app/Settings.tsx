@@ -120,7 +120,11 @@ export function Settings({ repository, profile, onDifficulty, onRestore, problem
           </label>
         ))}
       </fieldset>
-      <p>Your games are kept in this browser. Save a backup to keep them safe.</p>
+      <p>
+        Spar keeps your last 1,000 games in this browser. To get them out, use these buttons. A
+        backup is the file you can restore into Spar later. The other download is a PGN file for
+        other chess apps, and Spar can't restore it.
+      </p>
       <div className="settings-actions">
         <button type="button" onClick={() => void exportGames(saveBackup)}>
           Save a backup
