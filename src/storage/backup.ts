@@ -1,5 +1,6 @@
 import { Chess } from "chess.js";
-import { fromRecord, type GameRecord } from "./gameRecord";
+import { fromRecord, setupOf, type GameRecord } from "./gameRecord";
+import { MAX_FINISHED } from "./importPlan";
 import type { Mode, PlayerProfile } from "./profile";
 
 /** Why a file can't be imported, in words for the player (STORE-16). */
@@ -10,7 +11,14 @@ const VERSION = 2;
 const NOT_OURS = "That file isn't a Spar backup.";
 const OLDER = "That backup is from an older version of Spar, so it can't be restored.";
 const NEWER = "That backup is from a newer version of Spar. Reload to update, then try again.";
+const TOO_BIG = "That file is too big to be a Spar backup.";
 const DAMAGED = "That backup is damaged, so nothing was imported.";
+
+/** Far more than 1,000 games take up, so a bigger file isn't a backup. */
+export const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
+
+/** Said for a file over the limit, before it's read. */
+export const BACKUP_TOO_BIG = TOO_BIG;
 
 export type Backup = { games: GameRecord[]; profile: PlayerProfile };
 
@@ -21,6 +29,7 @@ export function makeBackup(games: readonly GameRecord[], profile: PlayerProfile)
 
 /** What's in a backup, all of it checked, or nothing at all. */
 export function readBackup(text: string): Backup {
+  if (text.length > MAX_BACKUP_BYTES) throw new BackupError(TOO_BIG);
   let file: unknown;
   try {
     file = JSON.parse(text);
@@ -31,11 +40,47 @@ export function readBackup(text: string): Backup {
   if (typeof file.version === "number" && file.version > VERSION) throw new BackupError(NEWER);
   if (typeof file.version === "number" && file.version < VERSION) throw new BackupError(OLDER);
   const { version, games, profile } = file;
-  if (version !== VERSION || !Array.isArray(games) || !games.every(isFinishedGame)) {
+  if (version !== VERSION || !Array.isArray(games) || games.length > MAX_FINISHED) {
+    throw new BackupError(DAMAGED);
+  }
+  if (!games.every(isFinishedGame)) {
     throw new BackupError(DAMAGED);
   }
   if (!isProfile(profile)) throw new BackupError(DAMAGED);
-  return { games, profile };
+  // Only the fields Spar keeps, whatever else the file carries.
+  return { games: games.map(keepKnown), profile: keepProfile(profile) };
+}
+
+function keepProfile({ rating, rd, volatility, gamesPlayed, mode, lastPlayedAt }: PlayerProfile) {
+  const kept: PlayerProfile = { rating, rd, volatility, gamesPlayed };
+  if (mode !== undefined) kept.mode = mode;
+  if (lastPlayedAt !== undefined) kept.lastPlayedAt = lastPlayedAt;
+  return kept;
+}
+
+function keepKnown(game: GameRecord): GameRecord {
+  if (game.status !== "finished") return game;
+  const { outcome } = game;
+  const kept: GameRecord = {
+    ...setupOf(game),
+    id: game.id,
+    startedAt: game.startedAt,
+    playerColor: game.playerColor,
+    timeControl: {
+      initialMs: game.timeControl.initialMs,
+      incrementMs: game.timeControl.incrementMs,
+    },
+    pgn: game.pgn,
+    clockLeftMs: game.clockLeftMs,
+    status: "finished",
+    endedAt: game.endedAt,
+    outcome:
+      outcome.kind === "draw"
+        ? { kind: "draw", reason: outcome.reason }
+        : { kind: "win", winner: outcome.winner, reason: outcome.reason },
+  };
+  if (game.playerRatingAfter !== undefined) kept.playerRatingAfter = game.playerRatingAfter;
+  return kept;
 }
 
 /** Every game as PGN, for other chess tools (STORE-07). */

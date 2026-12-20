@@ -1,6 +1,12 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { flushSync } from "react-dom";
-import { BackupError, readBackup, type Backup } from "../storage/backup";
+import {
+  BACKUP_TOO_BIG,
+  BackupError,
+  MAX_BACKUP_BYTES,
+  readBackup,
+  type Backup,
+} from "../storage/backup";
 import { difficultyOf } from "../rating/ratedGame";
 import type { GameRecord } from "../storage/gameRecord";
 import type { GameRepository } from "../storage/gameRepository";
@@ -71,6 +77,7 @@ export function Settings({ repository, profile, onDifficulty, onRestore, problem
     if (!file) return;
     setMessage(undefined);
     try {
+      if (file.size > MAX_BACKUP_BYTES) throw new BackupError(BACKUP_TOO_BIG);
       const backup = readBackup(await file.text());
       const { removed } = await (await repository).previewImport(backup.games);
       if (removed) setPending({ backup, removed });
