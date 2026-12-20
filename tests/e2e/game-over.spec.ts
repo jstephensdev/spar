@@ -9,7 +9,7 @@ test("FLOW-04, FLOW-07, FLOW-08, A11Y-01, RESP-01: choose a difficulty and see a
   page,
 }) => {
   await openGame(page, { botMoves: [] });
-  await page.getByRole("link", { name: "Home" }).click();
+  await page.getByRole("link", { name: "Spar" }).click();
   await page.getByRole("link", { name: "Settings" }).click();
   // By keyboard, from the one that's chosen.
   await page.getByRole("radio", { name: /^Warm-up/ }).focus();
@@ -19,7 +19,7 @@ test("FLOW-04, FLOW-07, FLOW-08, A11Y-01, RESP-01: choose a difficulty and see a
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await fits(page)).toBe(true);
 
-  await page.getByRole("link", { name: "Home" }).click();
+  await page.getByRole("link", { name: "Spar" }).click();
   await expect(page.getByText("Difficulty: Challenge")).toBeVisible();
   await page.getByRole("button", { name: "New game" }).click();
   await page.getByRole("button", { name: "Resign", exact: true }).click();

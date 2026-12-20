@@ -179,7 +179,7 @@ test("STORE-17: restoring an older backup replaces your rating and difficulty", 
   ).toBeInTheDocument();
   expect(screen.getByRole("radio", { name: /^Challenge/ })).toBeChecked();
   expect(await storedProfile()).toMatchObject({ rating: 1200, mode: "challenge" });
-  await user.click(screen.getByRole("link", { name: "Home" }));
+  await user.click(screen.getByRole("link", { name: "Spar" }));
   expect(await screen.findByText("Rating: 1200 · still finding your level")).toBeInTheDocument();
   expect(screen.getByText("Difficulty: Challenge")).toBeInTheDocument();
 });

@@ -9,7 +9,7 @@ test("STORE-05, STORE-06, STORE-07, A11Y-01, RESP-01: games can be backed up and
   await openGame(page, { botMoves: [] });
   await page.getByRole("button", { name: "Resign", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Resign" }).click();
-  await page.getByRole("link", { name: "Home" }).click();
+  await page.getByRole("link", { name: "Spar" }).click();
   await page.getByRole("link", { name: "Settings" }).click();
 
   const download = async (name: string) => {

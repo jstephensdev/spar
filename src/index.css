@@ -78,8 +78,17 @@ header a {
 }
 
 /* The credits link stays at the end, however many links come before it. */
-header a:last-child {
+header > a:last-child {
   margin-left: auto;
+}
+
+/* The title links Home, but looks like a heading, as titles on most sites do. */
+h1 a {
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  text-decoration: none;
 }
 
 a {

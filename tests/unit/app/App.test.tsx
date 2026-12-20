@@ -168,7 +168,7 @@ test("FLOW-15, CLOCK-10: the Home link saves your time and stops the bot", async
   await announced("Bot played pawn to e5.");
 
   now = 60_000;
-  await user.click(screen.getByRole("link", { name: "Home" }));
+  await user.click(screen.getByRole("link", { name: "Spar" }));
 
   expect(await screen.findByRole("button", { name: "Resume" })).toBeInTheDocument();
   await vi.waitFor(async () => expect((await stored()).current?.clockLeftMs).toBe(14 * 60_000));
@@ -444,7 +444,7 @@ test("BOT-12: a game the bot fails in is deleted", async () => {
 
   await vi.waitFor(async () => expect((await stored()).current).toBeUndefined());
   // Leaving doesn't bring it back.
-  await user.click(screen.getByRole("link", { name: "Home" }));
+  await user.click(screen.getByRole("link", { name: "Spar" }));
   expect(await screen.findByRole("button", { name: "New game" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Resume" })).not.toBeInTheDocument();
   expect((await stored()).current).toBeUndefined();

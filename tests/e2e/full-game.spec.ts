@@ -34,7 +34,7 @@ test("FLOW-01, FLOW-02, FLOW-07, FLOW-09, FLOW-15, RATING-01, RATING-03, REPLAY-
   await expect(page.getByRole("status")).toContainText("Bot played");
 
   // Away and back again, part way through.
-  await enter(page, "link", "Home");
+  await enter(page, "link", "Spar");
   // The new bot after resuming has only the mating move left.
   await page.context().unrouteAll();
   await routeBot(page, ["d8h4"]);
@@ -51,7 +51,7 @@ test("FLOW-01, FLOW-02, FLOW-07, FLOW-09, FLOW-15, RATING-01, RATING-03, REPLAY-
   await expect(page.getByRole("grid")).toBeVisible();
   await page.keyboard.press("End");
   await expect(page.locator('[data-square="h4"]')).toHaveAccessibleName("h4, black queen");
-  await enter(page, "link", "Home");
+  await enter(page, "link", "Spar");
   await expect(page.getByRole("button", { name: "New game" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Resume" })).toHaveCount(0);
   // The loss was counted.

@@ -12,7 +12,7 @@ test("REPLAY-01, REPLAY-03, REPLAY-04, A11Y-01, RESP-01: a finished game can be 
   await openGame(page, { botMoves: ["e7e5", "d8h4"] });
   await playMoves(page, "f2 f3 g2 g4");
   await expect(page.getByRole("status")).toContainText("Bot wins.");
-  await page.getByRole("link", { name: "Home" }).click();
+  await page.getByRole("link", { name: "Spar" }).click();
 
   await page.getByRole("link", { name: "Past games" }).click();
   const game = page.getByRole("link", { name: /Lost by checkmate/ });
