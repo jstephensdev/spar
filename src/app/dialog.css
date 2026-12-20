@@ -1,0 +1,24 @@
+.dialog {
+  border: 1px solid #143a5c;
+  border-radius: 0.5rem;
+  text-align: center;
+}
+
+.dialog p {
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+
+.dialog button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+}
+
+.dialog button + button {
+  margin-left: 0.5rem;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}

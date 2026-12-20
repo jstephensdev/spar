@@ -5,31 +5,41 @@ import { MoveInput } from "../board/MoveInput";
 import type { BotPolicy } from "../engine/botPolicy";
 import { chooseBotMove } from "../engine/botTurn";
 import { describeMove } from "../game/describeMove";
-import { newClock, pause, resume } from "../game/clock";
+import { newClock, pause, resume, timeLeft } from "../game/clock";
 import { describeOutcome } from "../game/describeOutcome";
 import { newGame, type Game } from "../game/newGame";
 import { gameOutcome, playMove, resign, timeOut } from "../game/playMove";
 import { replay } from "../game/rules";
 import { MoveList } from "./MoveList";
+import { toRecord, type GameRecord } from "../storage/gameRecord";
 import { PlayerClock } from "./PlayerClock";
 import { ResignDialog } from "./ResignDialog";
+import { newSession, type Session } from "./session";
 import robot from "./robot.svg";
 import "./Play.css";
 
 type PlayProps = {
   /** Makes the opponent, the first time it has to move. */
   createBot: () => BotPolicy;
+  /** The game to show, new or resumed. A new one is made without it. */
+  start?: Session & { resumed: boolean };
   /** The game to start with, for tests. */
   firstGame?: Game;
+  /** Stores the game. */
+  save?: (record: GameRecord) => void;
+  /** Called on leaving Play, with the game if it's unfinished. */
+  onLeave?: (session: Session | undefined) => void;
 };
 
 /** A game against the bot. */
-export function Play({ createBot, firstGame }: PlayProps) {
+export function Play({ createBot, start, firstGame, save, onLeave }: PlayProps) {
   // The game and the player's clock, which change together with each move.
-  const [{ game, clock }, setTurn] = useState(() => ({
-    game: firstGame ?? newGame(),
-    clock: newClock(),
-  }));
+  const [{ game, clock }, setTurn] = useState(
+    () => start?.turn ?? { game: firstGame ?? newGame(), clock: newClock() },
+  );
+  // What the game is stored as.
+  const [stored, setStored] = useState(() => start ?? newSession({ game, clock }));
+  const [resumed, setResumed] = useState(start?.resumed ?? false);
   const [announcement, setAnnouncement] = useState("");
   const [botFailed, setBotFailed] = useState(false);
   // Counts the games, so that each one gets a fresh board and move box.
@@ -124,29 +134,70 @@ export function Play({ createBot, firstGame }: PlayProps) {
     [],
   );
 
+  function store(now: number) {
+    const saved = { id: stored.id, startedAt: stored.startedAt, savedAt: Date.now() };
+    save?.(toRecord({ game, clock }, saved, now));
+  }
+
+  // Saved after every move, from the player's first (STORE-01), and when it ends.
+  const gameChanged = useEffectEvent(() => {
+    if (clock.moved || outcome) store(performance.now());
+  });
+  useEffect(() => gameChanged(), [game]);
+
+  // Leaving for another screen keeps the time used so far (FLOW-15).
+  const leave = useEffectEvent(() => {
+    if (outcome) return onLeave?.(undefined);
+    const now = performance.now();
+    if (clock.moved) store(now);
+    const stopped = { leftMs: timeLeft(clock, now), moved: clock.moved };
+    onLeave?.({ id: stored.id, startedAt: stored.startedAt, turn: { game, clock: stopped } });
+  });
+  useEffect(() => () => leave(), []);
+
+  // Arriving from Home, focus goes to the board rather than being lost (A11Y-03).
+  const arrive = useEffectEvent(() => {
+    document.title = "Play · Spar";
+    if (start) focusBoard({ preventScroll: true });
+  });
+  useEffect(() => arrive(), []);
+
   // Said a moment after the live region appears, so that it's noticed (RULES-14).
   useEffect(() => {
     const color = game.playerColor === "w" ? "White" : "Black";
     const soon = setTimeout(
-      () => setAnnouncement((said) => said || `New game. You play ${color}.`),
+      () =>
+        setAnnouncement(
+          (said) => said || `${resumed ? "Game resumed" : "New game"}. You play ${color}.`,
+        ),
       100,
     );
     return () => clearTimeout(soon);
-  }, [game.playerColor]);
+  }, [game.playerColor, resumed]);
 
   function startNewGame() {
     // A new game gets a new engine, which knows nothing of the last one.
     bot.current?.quit();
     bot.current = undefined;
     // Redraw first, so that the new board can be given focus.
+    const next = { game: newGame(game), clock: newClock() };
     flushSync(() => {
-      setTurn({ game: newGame(game), clock: newClock() });
+      setTurn(next);
+      setStored(newSession(next));
+      setResumed(false);
       setGameNumber(gameNumber + 1);
       setAnnouncement("");
       setBotFailed(false);
       setAskingToResign(false);
     });
-    boardArea.current?.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]')?.focus();
+    focusBoard();
+  }
+
+  /** Focuses the board's one tab stop. */
+  function focusBoard(options?: FocusOptions) {
+    boardArea.current
+      ?.querySelector<HTMLElement>('[role="gridcell"][tabindex="0"]')
+      ?.focus(options);
   }
 
   const playBotMove = useEffectEvent(play);

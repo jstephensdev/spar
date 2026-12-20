@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from "react";
+import "./dialog.css";
 
 type ResignDialogProps = {
   onKeep: () => void;
@@ -18,7 +19,7 @@ export function ResignDialog({ onKeep, onResign }: ResignDialogProps) {
   }, []);
 
   return (
-    <dialog ref={dialog} className="resign-dialog" aria-labelledby={questionId} onClose={onKeep}>
+    <dialog ref={dialog} className="dialog" aria-labelledby={questionId} onClose={onKeep}>
       <p id={questionId}>Resign this game?</p>
       <button ref={keep} type="button" onClick={onKeep}>
         Keep playing

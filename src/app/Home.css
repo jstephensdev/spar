@@ -1,0 +1,17 @@
+.home {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.home > p {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 600;
+}
+
+.home > button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+}
