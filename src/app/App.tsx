@@ -286,7 +286,6 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
                 onResign={resignStored}
                 onLoadFailed={loadFailed}
                 problem={problem}
-                install={install}
               />
             }
           />
@@ -315,6 +314,7 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
                 onDifficulty={chooseDifficulty}
                 onRestore={restore}
                 problem={problem}
+                install={install}
               />
             }
           />

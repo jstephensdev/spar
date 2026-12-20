@@ -65,7 +65,7 @@ test("PWA-02, PWA-05: after one visit, Spar works with no connection", async ({
   await expect(page.locator("body")).toContainText("GNU GENERAL PUBLIC LICENSE");
 });
 
-test("PWA-04, A11Y-01, RESP-01: the install suggestion fits, and stays dismissed", async ({
+test("PWA-04, A11Y-01, RESP-01: the install suggestion fits, in Settings and not Home", async ({
   page,
 }) => {
   await page.goto("/");
@@ -76,15 +76,13 @@ test("PWA-04, A11Y-01, RESP-01: the install suggestion fits, and stays dismissed
     window.dispatchEvent(new Event("beforeinstallprompt", { cancelable: true })),
   );
   const suggestion = page.getByRole("region", { name: "Install Spar" });
+  await expect(suggestion).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Settings" }).click();
 
   await expect(suggestion).toBeInViewport({ ratio: 1 });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
-
-  await suggestion.getByRole("button", { name: "Don't show again" }).click();
-  await page.reload();
-  await expect(page.getByRole("button", { name: "New game" })).toBeVisible();
-  await expect(suggestion).toHaveCount(0);
 });
