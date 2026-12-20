@@ -1,0 +1,28 @@
+.prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 40rem;
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #595959;
+  border-radius: 0.5rem;
+}
+
+.prompt p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.prompt button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font: inherit;
+}
+
+/* Below the buttons on Home, across the page. */
+.home > .prompt {
+  flex-basis: 100%;
+  margin: 0;
+}

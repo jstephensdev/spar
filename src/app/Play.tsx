@@ -35,6 +35,8 @@ type PlayProps = {
   onReplay?: (id: string) => void;
   /** Asks, if need be, before another game is started. */
   confirmNewGame?: () => Promise<boolean>;
+  /** Says whether there's no longer a game being played. */
+  onOverChange?: (over: boolean) => void;
   /** Called on leaving Play, with the game if it's unfinished. */
   onLeave?: (session: Session | undefined) => void;
 };
@@ -50,6 +52,7 @@ export function Play({
   onReplay,
   confirmNewGame,
   onLeave,
+  onOverChange,
 }: PlayProps) {
   // The game and the player's clock, which change together with each move.
   const [{ game, clock }, setTurn] = useState(
@@ -173,6 +176,14 @@ export function Play({
     onLeave?.({ id: stored.id, startedAt: stored.startedAt, turn: { game, clock: stopped } });
   });
   useEffect(() => () => leave(), []);
+
+  const over = !playing || botFailed;
+  const overChanged = useEffectEvent((value: boolean) => onOverChange?.(value));
+  useEffect(() => {
+    overChanged(over);
+    // The next game starts out unfinished.
+    return () => overChanged(false);
+  }, [over]);
 
   // Arriving from Home, focus goes to the board rather than being lost (A11Y-03).
   const arrive = useEffectEvent(() => {
