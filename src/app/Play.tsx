@@ -10,6 +10,7 @@ import { describeOutcome } from "../game/describeOutcome";
 import { newGame, type Game } from "../game/newGame";
 import { gameOutcome, playMove, resign, timeOut } from "../game/playMove";
 import { replay } from "../game/rules";
+import type { GameSetup } from "../rating/ratedGame";
 import { MoveList } from "./MoveList";
 import { toRecord, type GameRecord } from "../storage/gameRecord";
 import { PlayerClock } from "./PlayerClock";
@@ -21,6 +22,8 @@ import "./Play.css";
 type PlayProps = {
   /** Makes the opponent, the first time it has to move. */
   createBot: () => BotPolicy;
+  /** Settles the bot's strength for another game. */
+  newSetup: () => GameSetup;
   /** The game to show, new or resumed. A new one is made without it. */
   start?: Session & { resumed: boolean };
   /** The game to start with, for tests. */
@@ -44,6 +47,7 @@ type PlayProps = {
 /** A game against the bot. */
 export function Play({
   createBot,
+  newSetup,
   start,
   firstGame,
   save,
@@ -59,7 +63,7 @@ export function Play({
     () => start?.turn ?? { game: firstGame ?? newGame(), clock: newClock() },
   );
   // What the game is stored as.
-  const [stored, setStored] = useState(() => start ?? newSession({ game, clock }));
+  const [stored, setStored] = useState(() => start ?? newSession({ game, clock }, newSetup()));
   const [resumed, setResumed] = useState(start?.resumed ?? false);
   const [announcement, setAnnouncement] = useState("");
   const [botFailed, setBotFailed] = useState(false);
@@ -156,7 +160,8 @@ export function Play({
   );
 
   function store(now: number) {
-    const saved = { id: stored.id, startedAt: stored.startedAt, savedAt: Date.now() };
+    const { id, startedAt, setup } = stored;
+    const saved = { ...setup, id, startedAt, savedAt: Date.now() };
     save?.(toRecord({ game, clock }, saved, now));
   }
 
@@ -173,7 +178,7 @@ export function Play({
     const now = performance.now();
     if (clock.moved) store(now);
     const stopped = { leftMs: timeLeft(clock, now), moved: clock.moved };
-    onLeave?.({ id: stored.id, startedAt: stored.startedAt, turn: { game, clock: stopped } });
+    onLeave?.({ ...stored, turn: { game, clock: stopped } });
   });
   useEffect(() => () => leave(), []);
 
@@ -214,7 +219,7 @@ export function Play({
     const next = { game: newGame(game), clock: newClock() };
     flushSync(() => {
       setTurn(next);
-      setStored(newSession(next));
+      setStored(newSession(next, newSetup()));
       setResumed(false);
       setGameNumber(gameNumber + 1);
       setAnnouncement("");
@@ -241,7 +246,8 @@ export function Play({
     if (!botsTurn || hidden) return;
     let calledOff = false;
     bot.current ??= createBot();
-    chooseBotMove(replay(game.moves), bot.current).then(
+    const { botTargetRating: targetRating, seed } = stored.setup;
+    chooseBotMove(replay(game.moves), bot.current, { targetRating, seed }).then(
       (move) => {
         if (!calledOff) playBotMove(move);
       },
@@ -255,7 +261,7 @@ export function Play({
     return () => {
       calledOff = true;
     };
-  }, [game, botsTurn, hidden, createBot]);
+  }, [game, botsTurn, hidden, createBot, stored.setup]);
 
   return (
     // One column, or a panel beside the board on a sideways screen (RESP-02, RESP-03).

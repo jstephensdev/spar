@@ -15,6 +15,7 @@ import {
   type Migration,
 } from "../../../src/storage/gameRepository";
 import { seedProfile } from "../seedProfile";
+import { SETUP } from "../rated";
 
 // A new, empty browser database for each test.
 let factory: IDBFactory;
@@ -78,7 +79,9 @@ async function stored() {
 async function store(turn: Turn, id = "old") {
   const games = await openGameRepository({ factory });
   // Saved the moment the last move was made.
-  await games.saveGame(toRecord(turn, { id, startedAt: 0, savedAt: 1 }, turn.clock.since ?? 0));
+  await games.saveGame(
+    toRecord(turn, { id, startedAt: 0, savedAt: 1, ...SETUP }, turn.clock.since ?? 0),
+  );
   games.close();
 }
 

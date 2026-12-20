@@ -10,6 +10,7 @@ import { playMove, resign, timeOut, type Turn } from "../../../src/game/playMove
 import { toRecord } from "../../../src/storage/gameRecord";
 import { openGameRepository } from "../../../src/storage/gameRepository";
 import { seedProfile } from "../seedProfile";
+import { SETUP } from "../rated";
 
 // A new, empty browser database for each test.
 let factory: IDBFactory;
@@ -59,7 +60,7 @@ const shortDate = (date: number) =>
 
 async function store(turn: Turn, id: string, endedAt = day(1)) {
   const games = await openGameRepository({ factory });
-  await games.saveGame(toRecord(turn, { id, startedAt: 0, savedAt: endedAt }, 0));
+  await games.saveGame(toRecord(turn, { id, startedAt: 0, savedAt: endedAt, ...SETUP }, 0));
   games.close();
 }
 

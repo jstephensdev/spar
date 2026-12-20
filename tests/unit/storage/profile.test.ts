@@ -8,6 +8,7 @@ import {
 } from "../../../src/storage/gameRepository";
 import type { GameRecord } from "../../../src/storage/gameRecord";
 import type { PlayerProfile } from "../../../src/storage/profile";
+import { SETUP } from "../rated";
 
 // A new, empty browser database for each test.
 let factory: IDBFactory;
@@ -18,6 +19,7 @@ beforeEach(() => {
 const open = (migrations?: readonly Migration[]) => openGameRepository({ factory, migrations });
 
 const base = {
+  ...SETUP,
   id: "a",
   startedAt: 0,
   playerColor: "w" as const,

@@ -9,6 +9,7 @@ import { playMove, resign, type Turn } from "../../../src/game/playMove";
 import { toRecord, type GameRecord } from "../../../src/storage/gameRecord";
 import { openGameRepository } from "../../../src/storage/gameRepository";
 import { seedProfile } from "../seedProfile";
+import { SETUP } from "../rated";
 
 let factory: IDBFactory;
 /** The files Spar has offered for download. */
@@ -44,13 +45,13 @@ const textOf = (file: Blob) =>
 function game(id: string, endedAt: number): GameRecord {
   let turn: Turn = { game: { playerColor: "w", moves: [] }, clock: newClock() };
   turn = playMove(turn, { from: "e2", to: "e4" }, 0);
-  return toRecord(resign(turn, 0), { id, startedAt: 0, savedAt: endedAt }, 0);
+  return toRecord(resign(turn, 0), { id, startedAt: 0, savedAt: endedAt, ...SETUP }, 0);
 }
 
 function unfinished(id: string): GameRecord {
   const turn: Turn = { game: { playerColor: "w", moves: [] }, clock: newClock() };
   const first = playMove(turn, { from: "e2", to: "e4" }, 0);
-  return toRecord(first, { id, startedAt: 0, savedAt: 0 }, 0);
+  return toRecord(first, { id, startedAt: 0, savedAt: 0, ...SETUP }, 0);
 }
 
 const backup = (...games: GameRecord[]) =>

@@ -38,7 +38,33 @@ export async function openGame(page: Page, { color = "white", botMoves }: Option
   if (botMoves) await routeBot(page, botMoves);
   await page.goto("/");
   await pickLevel(page);
+  // At the top strength the bot never plays a random move in place of the script.
+  if (botMoves) await setRating(page, 2800);
   await newGame(page);
+}
+
+async function setRating(page: Page, rating: number) {
+  await page.getByRole("button", { name: "New game" }).waitFor();
+  await page.evaluate(
+    (profile) =>
+      new Promise<void>((resolve) => {
+        const opening = indexedDB.open("spar");
+        opening.onsuccess = () => {
+          const db = opening.result;
+          const transaction = db.transaction("profile", "readwrite");
+          // Not `put`, which some tests make fail.
+          const store = transaction.objectStore("profile");
+          store.delete("me");
+          store.add(profile, "me");
+          transaction.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+        };
+      }),
+    { rating, rd: 350, volatility: 0.06, gamesPlayed: 0 },
+  );
+  await page.reload();
 }
 
 /** From Welcome. */

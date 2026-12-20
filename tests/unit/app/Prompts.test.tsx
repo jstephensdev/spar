@@ -10,6 +10,7 @@ import { playMove, type Turn } from "../../../src/game/playMove";
 import { toRecord } from "../../../src/storage/gameRecord";
 import { openGameRepository } from "../../../src/storage/gameRepository";
 import { seedProfile } from "../seedProfile";
+import { SETUP } from "../rated";
 
 let factory: IDBFactory;
 beforeEach(async () => {
@@ -40,7 +41,7 @@ async function storeUnfinished() {
   const turn: Turn = { game: { playerColor: "w", moves: [] }, clock: newClock() };
   const first = playMove(turn, { from: "e2", to: "e4" }, 0);
   const games = await openGameRepository({ factory });
-  await games.saveGame(toRecord(first, { id: "now", startedAt: 0, savedAt: 0 }, 0));
+  await games.saveGame(toRecord(first, { id: "now", startedAt: 0, savedAt: 0, ...SETUP }, 0));
   games.close();
 }
 

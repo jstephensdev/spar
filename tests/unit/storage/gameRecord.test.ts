@@ -3,10 +3,11 @@ import { newClock } from "../../../src/game/clock";
 import type { Game } from "../../../src/game/newGame";
 import { playMove, resign, timeOut, type Turn } from "../../../src/game/playMove";
 import { fromRecord, toRecord } from "../../../src/storage/gameRecord";
+import { SETUP } from "../rated";
 
 const FIFTEEN_MINUTES = 15 * 60_000;
 // When the game started and when it was saved, as dates in epoch milliseconds.
-const SAVED = { id: "game-1", startedAt: 1_000_000, savedAt: 2_000_000 };
+const SAVED = { id: "game-1", startedAt: 1_000_000, savedAt: 2_000_000, ...SETUP };
 
 /** Plays moves from the start of a game, each at the given time in milliseconds. */
 function play(playerColor: Game["playerColor"], ...moves: [move: string, at: number][]): Turn {
@@ -140,4 +141,8 @@ test("STORE-02, BOARD-07: a promotion reads back as the same piece", () => {
     to: "a8",
     promotion: "n",
   });
+});
+
+test("STORE-02, BOT-08, RATING-08: the game's setup is stored with it", () => {
+  expect(toRecord(unfinished(), SAVED, 30_000)).toMatchObject(SETUP);
 });
