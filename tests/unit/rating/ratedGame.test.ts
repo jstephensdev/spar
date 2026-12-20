@@ -41,9 +41,9 @@ test("BOT-08, RATING-07, RATING-08: a game records you, the bot and the seed", (
     playerRatingBefore: 1462.6,
     playerRdBefore: 50,
     botTargetRating: 1538,
-    // Until calibration, the bot is taken to be what was asked for.
+    // The bot's rating is its target, and that's well known after calibration.
     botRating: 1538,
-    botRd: 150,
+    botRd: 50,
     botPolicyId: "multipv-softmax@1",
     seed: 99,
   });

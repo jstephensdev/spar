@@ -23,8 +23,8 @@ export type FinishedGame = GameSetup & { playerColor: Color; outcome: Outcome; e
 const OFFSETS: Record<Mode, number> = { warmup: 0, spar: 75, challenge: 175 };
 const LOWEST_TARGET = 400;
 const HIGHEST_TARGET = 2800;
-/** How unsure the bot's rating is until it's been calibrated (RATING-07). */
-const BOT_RD = 150;
+/** How unsure the bot's rating is, now that it's been calibrated (RATING-07). */
+const BOT_RD = 50;
 
 /** The rating before a game and after it. */
 export type RatingChange = { before: number; after: number; settling: boolean };
@@ -45,7 +45,8 @@ export function setupGame(profile: PlayerProfile, now: number, seed: number): Ga
     playerRatingBefore: today.rating,
     playerRdBefore: today.rd,
     botTargetRating: target,
-    // Until calibration, the bot is taken to be as strong as was asked for.
+    // The rating is the target, as calibration matched the settings to ratings. At 2200 it
+    // didn't, so the bot plays stronger than this says (BOT-10, adaptive-bot spec).
     botRating: target,
     botRd: BOT_RD,
     botPolicyId: POLICY_ID,

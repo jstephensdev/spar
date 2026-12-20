@@ -183,3 +183,20 @@ test("BOT-12: a search for candidates with no answer is given up on", async () =
   expect(failure?.message).toBe("Stockfish didn't answer");
   vi.useRealTimers();
 });
+
+// Calibration asks for every legal move at once, which can take far longer than a move in a game.
+test("BOT-09: a search told to expect longer is given that long, and the same grace", async () => {
+  vi.useFakeTimers();
+  const engine = createStockfish(fakeWorker().worker);
+  let failure: Error | undefined;
+  engine
+    .candidates([], { depth: 10, count: 40, expectedMs: 60_000 })
+    .catch((error: Error) => (failure = error));
+
+  await vi.advanceTimersByTimeAsync(69_999);
+  expect(failure).toBeUndefined();
+  await vi.advanceTimersByTimeAsync(1);
+
+  expect(failure?.message).toBe("Stockfish didn't answer");
+  vi.useRealTimers();
+});

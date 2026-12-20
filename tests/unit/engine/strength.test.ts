@@ -25,14 +25,27 @@ test("BOT-09: every level can be searched", () => {
   }
 });
 
-test("BOT-09: a target between two levels is blended from them", () => {
-  const [low, between, high] = [1000, 1100, 1200].map(settingsFor);
-
-  expect(between!.temperature).toBeCloseTo((low!.temperature + high!.temperature) / 2);
-  expect(between!.randomChance).toBeCloseTo((low!.randomChance + high!.randomChance) / 2);
+// What each of these sets of settings measured in calibration.
+test.each([
+  [856, { depth: 3, candidates: 8, temperature: 160, randomChance: 0.08 }],
+  [1127, { depth: 4, candidates: 6, temperature: 125, randomChance: 0.05 }],
+  [1373, { depth: 5, candidates: 6, temperature: 95, randomChance: 0.03 }],
+  [1972, { depth: 7, candidates: 5, temperature: 50, randomChance: 0.008 }],
+  [2715, { depth: 9, candidates: 4, temperature: 22, randomChance: 0 }],
+])("BOT-10: asking for %i uses the settings that measured it", (rating, settings) => {
+  expect(settingsFor(rating)).toEqual(settings);
 });
 
-test("BOT-09: targets beyond the table use its ends", () => {
-  expect(settingsFor(100)).toEqual(settingsFor(400));
-  expect(settingsFor(3000)).toEqual(settingsFor(2800));
+test("BOT-09, BOT-10: a target between two measured levels is blended from them", () => {
+  // Halfway from 1127 to 1373.
+  const between = settingsFor(1250);
+
+  expect(between.temperature).toBeCloseTo(110);
+  expect(between.randomChance).toBeCloseTo(0.04);
+});
+
+test("BOT-09: targets beyond what was measured use the ends", () => {
+  // The weakest settings measured 15, and the strongest 3431.
+  expect(settingsFor(0)).toEqual(settingsFor(15));
+  expect(settingsFor(4000)).toEqual(settingsFor(3431));
 });

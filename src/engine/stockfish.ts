@@ -89,29 +89,38 @@ export function createStockfish(worker: EngineWorker) {
     }).finally(() => clearTimeout(timeout));
   }
 
+  /** The position after these moves, so that the engine sees repetitions coming. */
+  const after = (moves: readonly string[]) =>
+    ["position startpos", ...(moves.length ? ["moves", ...moves] : [])].join(" ");
+
   return {
     /** The best move in this position, such as "e2e4" or "e7e8q". */
     bestMove(fen: string, movetimeMs: number): Promise<string> {
       return run([`position fen ${fen}`, `go movetime ${movetimeMs}`], movetimeMs);
     },
 
+    /** The best move after these ones. */
+    bestMoveAfter(moves: readonly string[], movetimeMs: number): Promise<string> {
+      return run([after(moves), `go movetime ${movetimeMs}`], movetimeMs);
+    },
+
     /**
      * The best few moves after these ones, best first, looking this many moves
-     * ahead.
+     * ahead. A search that's expected to take longer than usual says so.
      */
     async candidates(
       moves: readonly string[],
-      { depth, count }: { depth: number; count: number },
+      {
+        depth,
+        count,
+        expectedMs = DEPTH_SEARCH_MS,
+      }: { depth: number; count: number; expectedMs?: number },
     ): Promise<Candidate[]> {
       // The latest, and so deepest, line for each place in the ranking.
       const ranked: Candidate[] = [];
       const best = await run(
-        [
-          `setoption name MultiPV value ${count}`,
-          ["position startpos", ...(moves.length ? ["moves", ...moves] : [])].join(" "),
-          `go depth ${depth}`,
-        ],
-        DEPTH_SEARCH_MS,
+        [`setoption name MultiPV value ${count}`, after(moves), `go depth ${depth}`],
+        expectedMs,
         (line) => {
           const found = parseCandidate(line);
           if (found) ranked[found.rank - 1] = found.candidate;
