@@ -15,7 +15,7 @@ The screens of Spar and how the player moves between them.
 - **FLOW-08** On Home and Game over, the current difficulty is shown next to New game. `[M5]`
 - **FLOW-09** If a game is in progress when Spar launches or is reloaded, at any address, Home offers to resume or resign it. Resigning asks first, as in [RULES-08](game-rules.md), and counts as a loss. With no game to play, `/play` goes to Home. `[M4]`
 - **FLOW-10** Choosing New game while a game is in progress first asks: Resume, Resign (which then starts the new game) or Cancel. `[M4]`
-- **FLOW-11** Home links to Settings, where the player can export and import ([STORE-05 to STORE-07](storage.md)). `[M4]`
+- **FLOW-11** Home links to Settings, where the player can export and import ([STORE-05 to STORE-07](storage.md), [STORE-16](storage.md)), with "Save a backup", "Restore a backup" and "Download for other chess apps". `[M4]`
 - **FLOW-12** A difficulty changed during a game applies from the next game. `[M5]`
 - **FLOW-13** Play has a Credits and licenses link. It opens, in a new tab so the game isn't lost, a page with links to the source of Spar and of the Stockfish.js version it ships, and the license texts and copyright notices of everything Spar ships. `[M2]`
 - **FLOW-14** The move list shows the game's moves in numbered notation, such as "1. e4 e5 2. Nf3". Screens narrower than 600 CSS pixels show the latest move, and expand to the full list; wider screens show it all. Choosing a move does nothing until replay. `[M3]`

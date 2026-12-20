@@ -9,20 +9,21 @@ Keep the player's games and profile in the browser, with a way to back them up.
 - **STORE-02** A finished game is saved with its outcome, end time and full move record, and with its ratings `[M5]`.
 - **STORE-03** At most one game is in progress at a time.
 - **STORE-04** Finished games can be listed newest first.
-- **STORE-05** The player can export all stored games as one JSON file, with their profile `[M5]`.
+- **STORE-05** The player can export all finished games as one JSON file, with their profile `[M5]`. A game in progress isn't exported.
 - **STORE-06** The player can import an exported file. Games already stored (same ID) are skipped, and the player is told how many were imported and skipped.
-- **STORE-07** The player can export games as PGN, with clock times.
+- **STORE-07** The player can export all finished games as one PGN file, with clock times.
 - **STORE-08** Spar asks the browser for persistent storage the first time it saves a game in a visit.
 - **STORE-09** A storage schema upgrade keeps all existing data, from any older version.
 - **STORE-10** If an upgrade is blocked because Spar is open in another tab, the player is told to close it or reload.
 - **STORE-11** If saving or loading games fails, the player is told, and play carries on. If storage is full, the message says the device is out of storage space; no stored game is removed to make room. The message goes once a save succeeds.
 - **STORE-12** Spar keeps at most 1,000 finished games. Saving one more removes the oldest; the player's rating and profile are unaffected.
-- **STORE-13** No game is removed without the player first being prompted to export. Starting a new game with 1,000 finished games stored says that finishing it will remove the oldest, and offers to export, continue or cancel _(proposed)_.
-- **STORE-14** An import that would take the total past 1,000 keeps the newest 1,000, after the same prompt to export _(proposed)_.
+- **STORE-13** No game is removed without the player first being prompted to export. Starting a new game with 1,000 finished games stored says that finishing it will remove the oldest, and offers to export, continue or cancel. Exporting leaves the choice open.
+- **STORE-14** An import that would take the total past 1,000 keeps the newest 1,000, after the same prompt. The player is told how many games weren't kept. A game in progress counts toward the total.
 - **STORE-15** Saving a second game in progress, or saving a finished game as in progress again (as two open tabs could), is refused, and the player is told.
+- **STORE-16** A file that isn't a Spar backup, is damaged, or comes from a newer version imports nothing, and the player is told why.
 
 ## Out of scope
-Deleting games by hand _(proposed)_; syncing across devices.
+Deleting games by hand; syncing across devices.
 
 ## Notes
 - Plain IndexedDB, no wrapper library, behind this interface:
@@ -36,8 +37,7 @@ Deleting games by hand _(proposed)_; syncing across devices.
     deleteGame(id: string): Promise<void>;
     getProfile(): Promise<PlayerProfile | undefined>;        // [M5]
     saveProfile(profile: PlayerProfile): Promise<void>;       // [M5]
-    exportAll(): Promise<Blob>;
-    importAll(file: Blob): Promise<{ imported: number; skipped: number }>;
+    importGames(games: GameRecord[]): Promise<{ imported: number; skipped: number; removed: number }>;
   }
   ```
 
@@ -86,3 +86,4 @@ Deleting games by hand _(proposed)_; syncing across devices.
   - Inside a transaction, only `await` IndexedDB requests. Awaiting anything else lets the transaction commit early.
   - Handle `onblocked` and `onversionchange` (STORE-10).
 - Test against `fake-indexeddb`.
+- A backup is `{ app: "spar", version: 1, games: GameRecord[] }`.

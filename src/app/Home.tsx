@@ -70,8 +70,14 @@ export function Home({
   }
 
   async function resignAndStartNew(record: GameRecord) {
-    if (await onResign(record)) await onNewGame();
-    else close(newGameButton.current);
+    if (!(await onResign(record))) return close(newGameButton.current);
+    // The old game is over, whether or not the new one is then started.
+    flushSync(() => {
+      setAsking(undefined);
+      setCurrent(null);
+    });
+    newGameButton.current?.focus();
+    await onNewGame();
   }
 
   return (
@@ -100,6 +106,7 @@ export function Home({
         New game
       </button>
       <Link to="/games">Past games</Link>
+      <Link to="/settings">Settings</Link>
       {current && asking === "resign" && (
         <ResignDialog
           onKeep={() => close(resignButton.current)}
