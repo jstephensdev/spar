@@ -20,7 +20,7 @@ Keep the player's games and profile in the browser, with a way to back them up.
 - **STORE-13** No game is removed without the player first being prompted to export. Starting a new game with 1,000 finished games stored says that finishing it will remove the oldest, and offers to export, continue or cancel. Exporting leaves the choice open.
 - **STORE-14** An import that would take the total past 1,000 keeps the newest 1,000, after the same prompt. The player is told how many games weren't kept. A game in progress counts toward the total.
 - **STORE-15** Saving a second game in progress, or saving a finished game as in progress again (as two open tabs could), is refused, and the player is told.
-- **STORE-16** A file that isn't a Spar backup, is damaged, or comes from an older `[M5]` or newer version imports nothing, and the player is told why.
+- **STORE-16** A file that isn't a Spar backup, is damaged, is over 50 MB, holds more than 1,000 games, or comes from an older `[M5]` or newer version imports nothing, and the player is told why. Only the fields Spar stores are imported; any others in the file are dropped.
 - **STORE-17** Restoring a backup replaces the player's rating and chosen difficulty with the backup's, even if the backup is older. `[M5]`
 
 ## Out of scope

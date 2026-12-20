@@ -2,7 +2,13 @@ import { Chess } from "chess.js";
 import { expect, test } from "vitest";
 import { newClock } from "../../../src/game/clock";
 import { playMove, resign, type Turn } from "../../../src/game/playMove";
-import { BackupError, makeBackup, readBackup, toPgnFile } from "../../../src/storage/backup";
+import {
+  BackupError,
+  MAX_BACKUP_BYTES,
+  makeBackup,
+  readBackup,
+  toPgnFile,
+} from "../../../src/storage/backup";
 import { toRecord, type GameRecord } from "../../../src/storage/gameRecord";
 import type { PlayerProfile } from "../../../src/storage/profile";
 import { SETUP } from "../rated";
@@ -92,4 +98,33 @@ test("STORE-07: the PGN file has every game, with who played and your clock", ()
   expect(second).toContain('[Black "You"]');
   // Each one opens on its own in other chess tools.
   for (const part of [first!, second!]) expect(() => new Chess().loadPgn(part)).not.toThrow();
+});
+
+test("STORE-16: a file too big to be a backup is refused, saying why", () => {
+  const text = file({ padding: "x".repeat(MAX_BACKUP_BYTES) });
+
+  expect(() => readBackup(text)).toThrow(
+    new BackupError("That file is too big to be a Spar backup."),
+  );
+});
+
+test("STORE-16: a backup with more than 1,000 games is refused", () => {
+  const games = Array.from({ length: 1001 }, (_, index) => game(`g${index}`));
+
+  expect(() => readBackup(file({ games }))).toThrow(new BackupError(DAMAGED));
+});
+
+test("STORE-16: only the fields Spar keeps are imported", () => {
+  const extra = {
+    ...game("a"),
+    injected: "<b>x</b>",
+    timeControl: { initialMs: 1, incrementMs: 0, x: 1 },
+  };
+  const text = file({ games: [extra], profile: { ...profile, extra: true }, extra: 1 });
+
+  const backup = readBackup(text);
+
+  expect(backup.games[0]!).not.toHaveProperty("injected");
+  expect(backup.games[0]!.timeControl).toEqual({ initialMs: 1, incrementMs: 0 });
+  expect(backup.profile).toEqual(profile);
 });

@@ -193,6 +193,19 @@ test("STORE-16: a file that isn't a backup imports nothing", async () => {
   expect(await storedIds()).toEqual([]);
 });
 
+test("STORE-16: a file over the size limit is refused without being read", async () => {
+  const { choose } = open("/settings");
+  const big = new File(["{}"], "big.json");
+  Object.defineProperty(big, "size", { value: 60 * 1024 * 1024 });
+  const read = vi.spyOn(big, "text");
+
+  await choose(big);
+
+  expect(await screen.findByText("That file is too big to be a Spar backup.")).toBeInTheDocument();
+  expect(read).not.toHaveBeenCalled();
+  expect(await storedIds()).toEqual([]);
+});
+
 test("STORE-13, STORE-14: an import past 1,000 asks first, and can be cancelled", async () => {
   await fill();
   const { choose, user } = open("/settings");
