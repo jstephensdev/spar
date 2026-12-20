@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { openGame, playMoves } from "./game";
 
@@ -62,4 +63,27 @@ test("PWA-02, PWA-05: after one visit, Spar works with no connection", async ({
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Credits and licenses");
   await page.goto("/licenses/stockfish.txt");
   await expect(page.locator("body")).toContainText("GNU GENERAL PUBLIC LICENSE");
+});
+
+test("PWA-04, A11Y-01, RESP-01: the install suggestion fits, and stays dismissed", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "New game" })).toBeVisible();
+  // Stands in for the browser's offer. An iPhone already has its suggestion.
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event("beforeinstallprompt", { cancelable: true })),
+  );
+  const suggestion = page.getByRole("region", { name: "Install Spar" });
+
+  await expect(suggestion).toBeInViewport({ ratio: 1 });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+
+  await suggestion.getByRole("button", { name: "Don't show again" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "New game" })).toBeVisible();
+  await expect(suggestion).toHaveCount(0);
 });

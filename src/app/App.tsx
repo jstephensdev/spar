@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { stockfishBot, type BotPolicy } from "../engine/botPolicy";
@@ -15,9 +15,11 @@ import { downloadBackup } from "./backupFiles";
 import { Home } from "./Home";
 import { LimitDialog } from "./LimitDialog";
 import { Play } from "./Play";
+import type { Pwa, PwaState } from "./pwa";
 import { LOAD_FAILED, saveProblem } from "./saving";
 import { createSessionHolder, newSession, resumeTurn, type Session } from "./session";
 import { Settings } from "./Settings";
+import { UpdatePrompt } from "./UpdatePrompt";
 
 // A Worker has all of EngineWorker, but TypeScript types its events more narrowly.
 const stockfish = () => stockfishBot(new Worker(ENGINE_URL) as EngineWorker);
@@ -29,9 +31,19 @@ type AppProps = {
   factory?: IDBFactory;
   /** The database's layout. Tests add a version, to try an upgrade. */
   migrations?: readonly Migration[];
+  /** New versions and installing. There's none in most tests. */
+  pwa?: Pwa;
 };
 
-export function App({ createBot = stockfish, factory, migrations }: AppProps) {
+const NOTHING: PwaState = {};
+const noPwa: Pwa = { subscribe: () => () => {}, snapshot: () => NOTHING };
+
+export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }: AppProps) {
+  const { update, install } = useSyncExternalStore(pwa.subscribe, pwa.snapshot);
+  // Whether the game on the board is over, or was dropped by the bot.
+  const [over, setOver] = useState(false);
+  // Counts the changes to stored games.
+  const [changes, setChanges] = useState(0);
   // Another tab is holding up an upgrade (STORE-10).
   const [blocked, setBlocked] = useState(false);
   // What has gone wrong with storage, until a save succeeds (STORE-11).
@@ -50,7 +62,8 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
   });
   const [session] = useState(createSessionHolder);
   const navigate = useNavigate();
-  const atHome = useLocation().pathname === "/";
+  const { pathname } = useLocation();
+  const atHome = pathname === "/";
 
   // Saves are started in the order they're asked for, and so are stored in it.
   const save = (record: GameRecord) =>
@@ -59,6 +72,7 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
       .then(
         () => {
           setProblem(undefined);
+          setChanges((count) => count + 1);
           askToPersist();
           return true;
         },
@@ -69,7 +83,11 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
         },
       );
 
-  const discard = (id: string) => repository.then((games) => games.deleteGame(id)).catch(warn);
+  const discard = (id: string) =>
+    repository
+      .then((games) => games.deleteGame(id))
+      .then(() => setChanges((count) => count + 1))
+      .catch(warn);
 
   /** Asks the browser not to clear the games when it's short of space (STORE-08). */
   function askToPersist() {
@@ -143,6 +161,12 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
           Close Spar in your other tabs, or reload, to finish updating.
         </p>
       )}
+      <UpdatePrompt
+        update={update}
+        repository={repository}
+        playing={pathname === "/play" && !over}
+        revision={`${pathname} ${changes}`}
+      />
       <Routes>
         <Route
           path="/"
@@ -154,6 +178,7 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
               onResign={resignStored}
               onLoadFailed={loadFailed}
               problem={problem}
+              install={install}
             />
           }
         />
@@ -168,6 +193,7 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
               problem={problem}
               onReplay={(id) => navigate(`/games/${id}`)}
               confirmNewGame={confirmNewGame}
+              onOverChange={setOver}
             />
           }
         />
@@ -211,6 +237,7 @@ type PlayScreenProps = {
   problem?: string;
   onReplay: (id: string) => void;
   confirmNewGame: () => Promise<boolean>;
+  onOverChange: (over: boolean) => void;
 };
 
 /** Play with the game in hand, or Home if there isn't one (FLOW-09). */
@@ -222,6 +249,7 @@ function PlayScreen({
   problem,
   onReplay,
   confirmNewGame,
+  onOverChange,
 }: PlayScreenProps) {
   const [start] = useState(() => {
     const held = session.get();
@@ -241,6 +269,7 @@ function PlayScreen({
       onReplay={onReplay}
       confirmNewGame={confirmNewGame}
       onLeave={session.set}
+      onOverChange={onOverChange}
     />
   );
 }
