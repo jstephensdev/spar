@@ -7,6 +7,7 @@ async function layout(page: Page) {
   return {
     bot: await boxOf(".opponent"),
     board: await boxOf('[role="grid"]'),
+    panel: await boxOf(".panel"),
     clock: await boxOf(".player-clock"),
     moves: await boxOf(".move-list"),
     resign: await boxOf(".controls button"),
@@ -68,7 +69,6 @@ for (const [width, height] of [
 }
 
 for (const [width, height] of [
-  [1280, 720],
   [844, 390],
   [568, 320],
 ] as const) {
@@ -78,17 +78,45 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await openGame(page, { botMoves: [] });
 
-    const { bot, board, clock, moves, resign } = await layout(page);
+    const { bot, board, panel, clock, moves, resign } = await layout(page);
 
     expect(board.y).toBeGreaterThanOrEqual(bottom(bot));
     for (const part of [clock, moves, resign]) {
       expect(part.x).toBeGreaterThanOrEqual(board.x + board.width);
     }
-    expect(Math.abs(clock.y - board.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(panel.y - board.y)).toBeLessThanOrEqual(1);
     expect(moves.y).toBeGreaterThanOrEqual(bottom(clock));
     expect(resign.y).toBeGreaterThanOrEqual(bottom(moves));
   });
 }
+
+test("RESP-03, RESP-11: on a wide screen the bot, board and panel are in a row, the board in the middle", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openGame(page, { botMoves: [] });
+
+  const { bot, board, panel, clock, moves, resign } = await layout(page);
+
+  expect(bot.x + bot.width).toBeLessThanOrEqual(board.x);
+  for (const part of [clock, moves, resign]) {
+    expect(part.x).toBeGreaterThanOrEqual(board.x + board.width);
+  }
+  expect(Math.abs(panel.y - board.y)).toBeLessThanOrEqual(1);
+  expect(moves.y).toBeGreaterThanOrEqual(bottom(clock));
+  expect(resign.y).toBeGreaterThanOrEqual(bottom(moves));
+  // RESP-11: as far from the left edge of the window as from the right.
+  expect(Math.abs(board.x + board.width / 2 - 1280 / 2)).toBeLessThanOrEqual(1);
+});
+
+test("RESP-11: Home's card is in the middle of a wide window", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openGame(page, { botMoves: [] });
+  await page.getByRole("link", { name: "Home" }).click();
+
+  const card = (await page.locator(".home").boundingBox())!;
+  expect(Math.abs(card.x + card.width / 2 - 1280 / 2)).toBeLessThanOrEqual(1);
+});
 
 test("RESP-04: on a short screen the board stays large", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });

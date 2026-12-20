@@ -5,6 +5,7 @@ import { difficultyOf } from "../rating/ratedGame";
 import type { GameRecord } from "../storage/gameRecord";
 import type { GameRepository } from "../storage/gameRepository";
 import type { PlayerProfile } from "../storage/profile";
+import { Robot } from "./Robot";
 import { DIFFICULTIES } from "./difficulties";
 import { InProgressDialog } from "./InProgressDialog";
 import { ratingToday } from "./ratingWords";
@@ -106,6 +107,7 @@ export function Home({
           {problem}
         </p>
       )}
+      <Robot />
       <p>{`Rating: ${ratingToday(profile, shownAt)}`}</p>
       {current && (
         <>
@@ -120,6 +122,7 @@ export function Home({
       )}
       <button
         ref={newGameButton}
+        className="primary"
         type="button"
         onClick={() => (current ? setAsking("new-game") : void onNewGame())}
       >

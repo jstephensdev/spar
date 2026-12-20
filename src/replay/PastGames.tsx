@@ -80,6 +80,7 @@ export function PastGames({
           <p>No finished games yet.</p>
           <button
             ref={newGameButton}
+            className="primary"
             type="button"
             onClick={() => (loaded.current ? setAsking(true) : void onNewGame())}
           >

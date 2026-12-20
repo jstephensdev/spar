@@ -1,10 +1,12 @@
 .past-games {
   max-width: 40rem;
+  margin: 1rem auto 0;
+  padding: 1.25rem;
 }
 
 .past-games h2,
 .replay h2 {
-  font-size: 1.25rem;
+  font-size: 1.375rem;
 }
 
 .past-games h2 {
@@ -18,16 +20,10 @@
 }
 
 .past-games li {
-  border-top: 1px solid #ccc;
+  border-top: 2px solid var(--edge);
 }
 
 .past-games li a {
   display: block;
   padding: 0.75rem 0;
-}
-
-.past-games button {
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  font: inherit;
 }

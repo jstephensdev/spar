@@ -1,10 +1,12 @@
 .settings {
   max-width: 40rem;
+  margin: 1rem auto 0;
+  padding: 1.25rem;
 }
 
 .settings h2 {
   margin: 0 0 0.75rem;
-  font-size: 1.25rem;
+  font-size: 1.375rem;
 }
 
 .settings-actions {
@@ -14,19 +16,14 @@
   margin-bottom: 1.25rem;
 }
 
-.settings button,
 .settings input {
   min-height: 2.75rem;
   font: inherit;
 }
 
-.settings button {
-  padding: 0 1rem;
-}
-
 .settings label {
   display: block;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .settings input {
@@ -41,7 +38,7 @@
 
 .settings legend {
   padding: 0;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .settings fieldset label {
@@ -58,4 +55,5 @@
   min-height: 0;
   margin: 0;
   flex: none;
+  accent-color: var(--coral);
 }
