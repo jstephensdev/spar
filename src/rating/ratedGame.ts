@@ -26,10 +26,18 @@ const HIGHEST_TARGET = 2800;
 /** How unsure the bot's rating is until it's been calibrated (RATING-07). */
 const BOT_RD = 150;
 
+/** The rating before a game and after it. */
+export type RatingChange = { before: number; after: number; settling: boolean };
+
+/** The chosen difficulty, or else one that suits how well the level is known (FLOW-05). */
+export function difficultyOf(profile: PlayerProfile, now: number): Mode {
+  const today = afterBreak(profile, now - (profile.lastPlayedAt ?? now));
+  return profile.mode ?? (isSettling(today) ? "warmup" : "spar");
+}
+
 export function setupGame(profile: PlayerProfile, now: number, seed: number): GameSetup {
   const today = afterBreak(profile, now - (profile.lastPlayedAt ?? now));
-  // Until one is chosen, it follows how well the player's level is known (FLOW-05).
-  const mode = profile.mode ?? (isSettling(today) ? "warmup" : "spar");
+  const mode = difficultyOf(profile, now);
   const aim = Math.round(today.rating + OFFSETS[mode]);
   const target = Math.min(HIGHEST_TARGET, Math.max(LOWEST_TARGET, aim));
   return {

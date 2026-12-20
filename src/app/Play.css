@@ -39,12 +39,21 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1rem;
-  margin-top: 0.5rem;
-  font-weight: 600;
+  margin-bottom: 0.5rem;
 }
 
+.game-over h2,
 .game-over p {
+  flex-basis: 100%;
   margin: 0;
+}
+
+.game-over h2 {
+  font-size: 1.25rem;
+}
+
+.game-over h2 + p {
+  font-weight: 600;
 }
 
 .controls button,

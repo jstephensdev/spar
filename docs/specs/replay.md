@@ -14,7 +14,7 @@ Browse past games and step through any of them, with the clocks as they stood at
 - **REPLAY-07** The move that led to the shown position is highlighted on the board and in the list. A collapsed list shows that move.
 - **REPLAY-08** The board is shown from the player's side, and no moves can be made on it.
 - **REPLAY-09** The game's result and how it ended are shown.
-- **REPLAY-10** A Replay button on the message at the end of a game opens that game's replay. From milestone 5 it's on the Game over screen.
+- **REPLAY-10** A Replay button on [Game over](app-flow.md) opens that game's replay.
 - **REPLAY-11** Each step is announced: the move that led to the shown position, as during play, or "Start of the game."
 - **REPLAY-12** A Play button steps through the game at one move a second, and reads Pause while it does. It stops at the end. Stepping by hand pauses it. At the end, Play starts again from the beginning.
 - **REPLAY-13** At an address for a game that isn't stored, or isn't finished, a message says so, with a link to Past games.

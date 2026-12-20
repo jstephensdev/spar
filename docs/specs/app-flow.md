@@ -8,10 +8,10 @@ The screens of Spar and how the player moves between them.
 - **FLOW-01** Whenever there's no rating, every screen gives way to Welcome, which asks for a starting level ([RATING-01](rating.md)). Choosing one goes to Home. `[M5]`
 - **FLOW-02** Home shows New game and Past games `[M4]`, and the current rating, saying if it's [still settling](rating.md) `[M5]`.
 - **FLOW-03** New game starts a game straight away, at the chosen difficulty, with the player's color set by [RULES-01](game-rules.md). `[M2]`
-- **FLOW-04** Settings lets the player choose the difficulty: Warm-up, Spar or Challenge, each with a short description, such as "Spar: a bit stronger than you". `[M5]`
+- **FLOW-04** Settings lets the player choose the difficulty: "Warm-up: about your level", "Spar: a bit stronger than you" or "Challenge: much stronger than you". `[M5]`
 - **FLOW-05** Until the player chooses a difficulty, it's Warm-up while the rating is still settling and Spar after that. A chosen difficulty stays until the player changes it. `[M5]`
 - **FLOW-06** Play shows the board, the player's clock, the move list and a Resign button. `[M3]`
-- **FLOW-07** Game over shows the result, how the game ended and the rating change, with Replay and New game. `[M5]`
+- **FLOW-07** Game over stays on Play, with the final board, clock and moves. It's headed "Game over" and shows the result, how the game ended, the rating change and the difficulty, with Replay and New game. The change reads like "Your rating: 1200 → 1362 (up 162)", with "down" or "(no change)", and says if the level is [still being found](rating.md). If the rating couldn't be saved, no change is shown. `[M5]`
 - **FLOW-08** On Home and Game over, the current difficulty is shown next to New game. `[M5]`
 - **FLOW-09** If a game is in progress when Spar launches or is reloaded, at any address, Home offers to resume or resign it. Resigning asks first, as in [RULES-08](game-rules.md), and counts as a loss. With no game to play, `/play` goes to Home. `[M4]`
 - **FLOW-10** Choosing New game while a game is in progress first asks: Resume, Resign (which then starts the new game) or Cancel. `[M4]`

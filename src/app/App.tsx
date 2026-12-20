@@ -7,12 +7,12 @@ import { weakenedBot } from "../engine/weakenedBot";
 import { newClock } from "../game/clock";
 import { newGame } from "../game/newGame";
 import { resign } from "../game/playMove";
-import { newRating } from "../rating/glicko2";
-import { profileAfter, setupGame, type GameSetup } from "../rating/ratedGame";
+import { isSettling, newRating } from "../rating/glicko2";
+import { profileAfter, setupGame, type GameSetup, type RatingChange } from "../rating/ratedGame";
 import { fromRecord, setupOf, toRecord, type GameRecord } from "../storage/gameRecord";
 import { openGameRepository, type GameRepository, type Migration } from "../storage/gameRepository";
 import { MAX_FINISHED } from "../storage/importPlan";
-import type { PlayerProfile } from "../storage/profile";
+import type { Mode, PlayerProfile } from "../storage/profile";
 import { PastGames } from "../replay/PastGames";
 import { Replay } from "../replay/Replay";
 import { downloadBackup } from "./backupFiles";
@@ -20,7 +20,7 @@ import { Home } from "./Home";
 import { LimitDialog } from "./LimitDialog";
 import { Play } from "./Play";
 import type { Pwa, PwaState } from "./pwa";
-import { LOAD_FAILED, RATING_NOT_SAVED, saveProblem } from "./saving";
+import { DIFFICULTY_NOT_SAVED, LOAD_FAILED, RATING_NOT_SAVED, saveProblem } from "./saving";
 import { createSessionHolder, newSession, resumeTurn, type Session } from "./session";
 import { Settings } from "./Settings";
 import { UpdatePrompt } from "./UpdatePrompt";
@@ -86,28 +86,52 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
     repository
       .then((games) => store(games, record))
       .then(
-        () => {
+        (change) => {
           setProblem(undefined);
           setChanges((count) => count + 1);
           askToPersist();
-          return true;
+          return { change };
         },
         (error: unknown) => {
           warn(error);
           setProblem(saveProblem(error));
-          return false;
+          return undefined;
         },
       );
 
   /** A finished game counts toward the rating as it's saved (RATING-03). */
-  async function store(games: GameRepository, record: GameRecord) {
+  async function store(
+    games: GameRepository,
+    record: GameRecord,
+  ): Promise<RatingChange | undefined> {
     const current = profileRef.current;
-    if (record.status !== "finished" || !current) return games.saveGame(record);
+    if (record.status !== "finished" || !current) {
+      await games.saveGame(record);
+      return undefined;
+    }
     const next = profileAfter(record, current);
     const counted = { ...record, playerRatingAfter: next.rating };
     if (keepProfile.current) await games.finishGame(counted, next);
     else await games.saveGame(counted);
     updateProfile(next);
+    const before = record.playerRatingBefore;
+    return { before, after: next.rating, settling: isSettling(next) };
+  }
+
+  /** Keeps the difficulty picked in Settings. Games in progress keep theirs (FLOW-12). */
+  async function chooseDifficulty(mode: Mode) {
+    updateProfile({ ...profileRef.current!, mode });
+    if (!keepProfile.current) return;
+    try {
+      const games = await repository;
+      // Read again, so as not to undo a game counted in another tab.
+      const latest = (await games.getProfile()) ?? profileRef.current!;
+      await games.saveProfile({ ...latest, mode });
+      setProblem(undefined);
+    } catch (error) {
+      warn(error);
+      setProblem(DIFFICULTY_NOT_SAVED);
+    }
   }
 
   /** The bot for another game, from the rating as it is now. */
@@ -200,7 +224,7 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
     );
     const saved = await save(resigned);
     if (saved) session.set(undefined);
-    return saved;
+    return saved !== undefined;
   }
 
   const resume = (record: GameRecord) =>
@@ -273,7 +297,17 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
               />
             }
           />
-          <Route path="/settings" element={<Settings repository={repository} />} />
+          <Route
+            path="/settings"
+            element={
+              <Settings
+                repository={repository}
+                profile={profile}
+                onDifficulty={chooseDifficulty}
+                problem={problem}
+              />
+            }
+          />
           <Route
             path="/games"
             element={
@@ -312,7 +346,7 @@ type PlayScreenProps = {
   createBot: () => BotPolicy;
   newSetup: () => GameSetup;
   session: ReturnType<typeof createSessionHolder>;
-  save: (record: GameRecord) => void;
+  save: (record: GameRecord) => Promise<{ change?: RatingChange } | undefined>;
   discard: (id: string) => void;
   problem?: string;
   onReplay: (id: string) => void;

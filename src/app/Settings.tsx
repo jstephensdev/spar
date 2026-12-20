@@ -1,15 +1,28 @@
 import { useEffect, useId, useState, type ChangeEvent } from "react";
 import { flushSync } from "react-dom";
 import { BackupError, readBackup } from "../storage/backup";
+import { difficultyOf } from "../rating/ratedGame";
 import type { GameRecord } from "../storage/gameRecord";
 import type { GameRepository } from "../storage/gameRepository";
 import type { ImportResult } from "../storage/importPlan";
+import type { Mode, PlayerProfile } from "../storage/profile";
 import { downloadBackup, downloadPgn } from "./backupFiles";
+import { DIFFICULTIES } from "./difficulties";
 import { LimitDialog } from "./LimitDialog";
 import { saveProblem } from "./saving";
 import "./Settings.css";
 
-export function Settings({ repository }: { repository: Promise<GameRepository> }) {
+type SettingsProps = {
+  repository: Promise<GameRepository>;
+  profile: PlayerProfile;
+  onDifficulty: (mode: Mode) => void;
+  /** What has gone wrong with storage. */
+  problem?: string;
+};
+
+export function Settings({ repository, profile, onDifficulty, problem }: SettingsProps) {
+  const [shownAt] = useState(Date.now);
+  const difficulty = difficultyOf(profile, shownAt);
   const [message, setMessage] = useState<{ text: string; failed?: boolean }>();
   // An import waiting to hear whether old games may be left out.
   const [pending, setPending] = useState<{ games: GameRecord[]; removed: number }>();
@@ -63,6 +76,25 @@ export function Settings({ repository }: { repository: Promise<GameRepository> }
   return (
     <div className="settings">
       <h2>Settings</h2>
+      {problem && (
+        <p className="problem" role="alert">
+          {problem}
+        </p>
+      )}
+      <fieldset>
+        <legend>Difficulty</legend>
+        {(Object.keys(DIFFICULTIES) as Mode[]).map((mode) => (
+          <label key={mode}>
+            <input
+              type="radio"
+              name="difficulty"
+              checked={mode === difficulty}
+              onChange={() => onDifficulty(mode)}
+            />
+            {DIFFICULTIES[mode].name}: {DIFFICULTIES[mode].description}
+          </label>
+        ))}
+      </fieldset>
       <p>Your games are kept in this browser. Save a backup to keep them safe.</p>
       <div className="settings-actions">
         <button type="button" onClick={() => void exportGames(downloadBackup)}>
