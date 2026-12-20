@@ -43,6 +43,11 @@ test("FLOW-13, A11Y-01, RESP-01: the credits page offers the source and licenses
     "react-router",
     "cookie-es",
     "@remix-run/route-pattern",
+    "workbox-core",
+    "workbox-precaching",
+    "workbox-routing",
+    "workbox-strategies",
+    "workbox-window",
   ]) {
     expect(combined).toContain(`=== ${name} ===`);
   }

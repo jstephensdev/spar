@@ -1,4 +1,5 @@
 import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
 // Cross-origin isolation, which a multi-threaded Stockfish would need. nginx.conf
@@ -9,7 +10,38 @@ const isolationHeaders = {
 };
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    // Makes Spar installable and keeps it working offline (PWA-01, PWA-02).
+    VitePWA({
+      // A new version waits, and never reloads a page by itself (PWA-03).
+      registerType: "prompt",
+      injectRegister: false,
+      manifest: {
+        name: "Spar",
+        short_name: "Spar",
+        description: "Chess against an adaptive bot",
+        display: "standalone",
+        start_url: "/",
+        theme_color: "#ffffff",
+        background_color: "#ffffff",
+        icons: ["any", "maskable"].flatMap((purpose) =>
+          [192, 512].map((size) => ({
+            src: `/icons/icon-${size}.png`,
+            sizes: `${size}x${size}`,
+            type: "image/png",
+            purpose,
+          })),
+        ),
+      },
+      workbox: {
+        // Everything Spar ships: the app, the engine, the credits and licenses.
+        globPatterns: ["**/*.{html,js,css,wasm,txt,svg,png}"],
+        // These are pages of their own, not screens of the app.
+        navigateFallbackDenylist: [/^\/credits\.html/, /^\/licenses\//],
+      },
+    }),
+  ],
   server: {
     host: true,
     port: 5173,

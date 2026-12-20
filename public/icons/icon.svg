@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The board runs to the edges; the robot stays inside the area a mask keeps. -->
+  <path d="M0 0h512v512H0z" fill="#e9e4d4"/>
+  <path d="M128 0h128v128h-128zM384 0h128v128h-128zM0 128h128v128h-128zM256 128h128v128h-128zM128 256h128v128h-128zM384 256h128v128h-128zM0 384h128v128h-128zM256 384h128v128h-128z" fill="#7d9474"/>
+  <g transform="translate(136 94) scale(2)">
+  <g stroke="#1a1a1a" stroke-width="4" stroke-linejoin="round">
+    <path d="M60 26V10" fill="none"/>
+    <circle cx="60" cy="10" r="8" fill="#d9534f"/>
+    <rect x="8" y="26" width="104" height="90" rx="10" fill="#b9c0c6"/>
+    <circle cx="38" cy="62" r="12" fill="#143a5c"/>
+    <circle cx="82" cy="62" r="12" fill="#143a5c"/>
+    <rect x="32" y="88" width="56" height="12" rx="3" fill="#fbf8f1"/>
+    <path d="M46 88v12M60 88v12M74 88v12" fill="none" stroke-width="2"/>
+    <rect x="46" y="116" width="28" height="14" fill="#8b939a"/>
+    <rect x="12" y="130" width="96" height="28" rx="10" fill="#b9c0c6"/>
+  </g>
+  </g>
+</svg>
