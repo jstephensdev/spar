@@ -37,4 +37,5 @@ docker compose up --build --exit-code-from e2e e2e              # end-to-end and
 docker compose up --build web                                   # production image, http://localhost:8080
 docker compose run --rm --build test npm run format             # apply Prettier
 docker compose run --rm --build dev npm install <package>       # add an approved dependency
+docker compose run --rm --build test npm run calibrate          # measure the bot's strength (2–3 hours)
 ```

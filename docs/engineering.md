@@ -18,6 +18,7 @@ tests/
   e2e/          Playwright tests
   setup.ts      component test setup
 public/         manifest.webmanifest, icons (PWA)
+scripts/        calibration of the bot's strength, run by hand
 Dockerfile      multi-stage production image (build → nginx)
 compose.yaml    dev server, checks, production image, end-to-end tests
 nginx.conf      serving and headers for the production image
@@ -29,6 +30,16 @@ netlify.toml    Netlify build settings and headers
 ## Stockfish
 
 Spar uses the lite, single-threaded build from the [`stockfish`](https://github.com/nmrugg/stockfish.js) package: about 1.9 MB, and far stronger than any player. `npm run copy-engine` puts its two files in `public/engine/` (not committed) before the dev server or a build starts.
+
+## Calibration
+
+Measures how strong the bot is at each level ([what it does](specs/adaptive-bot.md#notes)):
+
+```bash
+docker compose run --rm --build test npm run calibrate
+```
+
+It plays 3,850 games, up to 8 at a time, which takes an estimated 2–3 hours, so keep the computer awake. Run it again to carry on after a stop. Add `-- --games 20` for a rougher, shorter run. The summary is printed and saved to `calibration-results/summary.txt`; that folder isn't committed.
 
 ## Code quality
 

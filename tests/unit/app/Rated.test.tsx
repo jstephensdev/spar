@@ -97,7 +97,7 @@ test("FLOW-05, BOT-05, BOT-08: a new player's game is a warm-up, and is stored s
       playerRdBefore: 350,
       botTargetRating: 1200,
       botRating: 1200,
-      botRd: 150,
+      botRd: 50,
       botPolicyId: "multipv-softmax@1",
       seed: 0,
     }),

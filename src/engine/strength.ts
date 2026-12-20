@@ -10,30 +10,40 @@ export type Strength = {
   randomChance: number;
 };
 
-const LOWEST = 400;
-const STEP = 200;
-
-// A first guess, to be replaced by calibration.
+// The settings calibration was run on, weakest first.
 // prettier-ignore
 const TABLE: [depth: number, candidates: number, temperature: number, randomChance: number][] = [
-  [1, 10, 400, 0.35],   // 400
-  [1, 10, 320, 0.25],   // 600
-  [2, 8, 250, 0.18],    // 800
-  [2, 8, 200, 0.12],    // 1000
-  [3, 8, 160, 0.08],    // 1200
-  [4, 6, 125, 0.05],    // 1400
-  [5, 6, 95, 0.03],     // 1600
-  [6, 5, 70, 0.015],    // 1800
-  [7, 5, 50, 0.008],    // 2000
-  [8, 4, 35, 0.004],    // 2200
-  [9, 4, 22, 0],        // 2400
-  [10, 3, 12, 0],       // 2600
-  [12, 3, 5, 0],        // 2800
+  [1, 10, 400, 0.35],
+  [1, 10, 320, 0.25],
+  [2, 8, 250, 0.18],
+  [2, 8, 200, 0.12],
+  [3, 8, 160, 0.08],
+  [4, 6, 125, 0.05],
+  [5, 6, 95, 0.03],
+  [6, 5, 70, 0.015],
+  [7, 5, 50, 0.008],
+  [8, 4, 35, 0.004],
+  [9, 4, 22, 0],
+  [10, 3, 12, 0],
+  [12, 3, 5, 0],
 ];
 
+// The rating each row of the table measured in calibration, on Stockfish's scale.
+// Rough above about 2200. If the table changes, these must be measured again.
+// prettier-ignore
+const MEASURED = [15, 173, 462, 637, 856, 1127, 1373, 1717, 1972, 2340, 2715, 3092, 3431];
+
+/** Where a rating falls in the table: 2.5 is halfway between the third and fourth rows. */
+function positionOf(rating: number) {
+  const above = MEASURED.findIndex((measured) => measured >= rating);
+  if (above === 0) return 0;
+  if (above === -1) return MEASURED.length - 1;
+  const below = MEASURED[above - 1]!;
+  return above - 1 + (rating - below) / (MEASURED[above]! - below);
+}
+
 export function settingsFor(targetRating: number): Strength {
-  const last = TABLE.length - 1;
-  const position = Math.min(last, Math.max(0, (targetRating - LOWEST) / STEP));
+  const position = positionOf(targetRating);
   const low = TABLE[Math.floor(position)]!;
   const high = TABLE[Math.ceil(position)]!;
   const blend = (column: 0 | 1 | 2 | 3) =>
