@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { IDBFactory } from "fake-indexeddb";
 import { MemoryRouter } from "react-router";
@@ -16,6 +16,7 @@ beforeEach(() => {
   factory = new IDBFactory();
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -247,4 +248,146 @@ test("FLOW-10: New game on Past games asks first if a game is in progress", asyn
 
   expect(screen.getByRole("dialog", { name: "You have a game in progress." })).toBeInTheDocument();
   expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+});
+
+const moveButton = (name: string) =>
+  within(screen.getByRole("list", { name: "Moves" })).getByRole("button", { name });
+const highlighted = () =>
+  [...document.querySelectorAll<HTMLElement>("[data-last-move]")]
+    .map((cell) => cell.dataset.square)
+    .sort();
+
+test("REPLAY-05: selecting a move in the list jumps to the position after it", async () => {
+  const { user } = await openReplay();
+
+  await user.click(moveButton("2. g4"));
+
+  expect(square("g4")).toHaveAccessibleName("g4, white pawn");
+  expect(square("h4")).toHaveAccessibleName("h4, empty");
+  await announced("You played pawn to g4.");
+});
+
+test("REPLAY-07: the move shown is highlighted on the board and in the list", async () => {
+  const { press, user } = await openReplay();
+  expect(highlighted()).toEqual([]);
+
+  await press("Next move");
+  expect(highlighted()).toEqual(["f2", "f3"]);
+  expect(moveButton("1. f3")).toHaveAttribute("aria-current", "step");
+
+  await user.click(moveButton("1… e5"));
+  expect(highlighted()).toEqual(["e5", "e7"]);
+  expect(moveButton("1… e5")).toHaveAttribute("aria-current", "step");
+  expect(moveButton("1. f3")).not.toHaveAttribute("aria-current");
+});
+
+test("REPLAY-07: a collapsed list shows the move on the board", async () => {
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  const { press } = await openReplay();
+  const summary = () => document.querySelector(".move-list summary");
+  expect(summary()).toHaveTextContent("Start of the game");
+
+  await press("Next move");
+
+  expect(summary()).toHaveTextContent("1. f3");
+});
+
+/** 1. e4 e5 2. Nf3 Nc6, taking a minute over Nf3. */
+function timedGame() {
+  let turn: Turn = { game: { playerColor: "w", moves: [] }, clock: newClock() };
+  for (const [move, at] of [
+    ["e2e4", 0],
+    ["e7e5", 0],
+    ["g1f3", 60_000],
+    ["b8c6", 60_000],
+  ] as const) {
+    turn = playMove(turn, { from: move.slice(0, 2), to: move.slice(2) }, at);
+  }
+  return resign(turn, 60_000);
+}
+
+test("REPLAY-06: your clock shows the time recorded at each position", async () => {
+  const { press } = await openReplay(timedGame());
+  const clock = () => screen.getByRole("timer");
+
+  for (const time of ["15:00", "15:00", "15:00", "14:00", "14:00"]) {
+    expect(clock()).toHaveTextContent(time);
+    await press("Next move");
+  }
+});
+
+test("REPLAY-06: a game lost on time ends at 0:00, without a spoken warning", async () => {
+  const { press } = await openReplay(timeOut(turnAfter("w", "e2e4", "e7e5"), 900_000));
+
+  await press("End");
+
+  expect(screen.getByRole("timer")).toHaveTextContent("0:00");
+  // Only the step is read out.
+  expect(screen.queryByTestId("clock-warning")).not.toBeInTheDocument();
+});
+
+test("REPLAY-10: the message at the end of a game has a Replay button", async () => {
+  const { press, user } = open("/");
+  await press("New game");
+  await screen.findByRole("grid");
+  await press("Resign");
+  await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Resign" }));
+
+  await press("Replay");
+
+  expect(await screen.findByRole("heading", { name: "Replay" })).toBeInTheDocument();
+  expect(await screen.findByText("You resigned. Bot wins.")).toBeInTheDocument();
+});
+
+/** Opens a replay, then fakes the timers, so that seconds can pass at once. */
+async function openAutoplay() {
+  await openReplay();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+  // userEvent hangs on faked timers, so these are plain clicks.
+  const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+  const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+  return { click, wait };
+}
+
+test("REPLAY-12: Play steps through the game, a move a second, and stops", async () => {
+  const { click, wait } = await openAutoplay();
+
+  click("Play");
+  await wait(999);
+  expect(square("f3")).toHaveAccessibleName("f3, empty");
+  await wait(1);
+  expect(square("f3")).toHaveAccessibleName("f3, white pawn");
+
+  // A second at a time: the screen is only redrawn after each wait.
+  for (let second = 2; second <= 4; second++) await wait(1_000);
+  expect(square("h4")).toHaveAccessibleName("h4, black queen");
+  expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+});
+
+test("REPLAY-12: Pause stops it, and so does stepping by hand", async () => {
+  const { click, wait } = await openAutoplay();
+
+  click("Play");
+  await wait(1_000);
+  click("Pause");
+  await wait(5_000);
+  expect(square("e5")).toHaveAccessibleName("e5, empty");
+
+  click("Play");
+  click("Next move");
+  await wait(5_000);
+  expect(square("e5")).toHaveAccessibleName("e5, black pawn");
+  expect(square("g4")).toHaveAccessibleName("g4, empty");
+  expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+});
+
+test("REPLAY-12: at the end, Play starts again from the beginning", async () => {
+  const { click, wait } = await openAutoplay();
+  click("End");
+
+  click("Play");
+
+  expect(square("f3")).toHaveAccessibleName("f3, empty");
+  await wait(1_000);
+  expect(square("f3")).toHaveAccessibleName("f3, white pawn");
 });

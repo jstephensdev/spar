@@ -27,3 +27,20 @@
   padding: 0;
   list-style: none;
 }
+
+/* Moves that can be chosen, in replay. */
+.move-list button {
+  min-width: 2.75rem;
+  min-height: 1.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* An outline and bold type, so color isn't the only signal (A11Y-14). */
+.move-list button[aria-current] {
+  border-color: currentColor;
+  font-weight: 700;
+}

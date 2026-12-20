@@ -142,6 +142,7 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
               save={save}
               discard={discard}
               problem={problem}
+              onReplay={(id) => navigate(`/games/${id}`)}
             />
           }
         />
@@ -174,10 +175,11 @@ type PlayScreenProps = {
   save: (record: GameRecord) => void;
   discard: (id: string) => void;
   problem?: string;
+  onReplay: (id: string) => void;
 };
 
 /** Play with the game in hand, or Home if there isn't one (FLOW-09). */
-function PlayScreen({ createBot, session, save, discard, problem }: PlayScreenProps) {
+function PlayScreen({ createBot, session, save, discard, problem, onReplay }: PlayScreenProps) {
   const [start] = useState(() => {
     const held = session.get();
     if (!held) return undefined;
@@ -193,6 +195,7 @@ function PlayScreen({ createBot, session, save, discard, problem }: PlayScreenPr
       save={save}
       discard={discard}
       problem={problem}
+      onReplay={onReplay}
       onLeave={session.set}
     />
   );
