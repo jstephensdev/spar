@@ -15,8 +15,11 @@ export type GameRepository = {
   finishGame: (game: GameRecord, profile: PlayerProfile) => Promise<void>;
   /** What importing these would do, without doing it. */
   previewImport: (games: GameRecord[]) => Promise<ImportResult>;
-  /** Adds the games that aren't stored, all or nothing. */
-  importGames: (games: GameRecord[]) => Promise<ImportResult>;
+  /**
+   * Adds the games that aren't stored, and replaces the profile if one is given,
+   * all or nothing (STORE-17).
+   */
+  importGames: (games: GameRecord[], profile?: PlayerProfile) => Promise<ImportResult>;
   close: () => void;
 };
 
@@ -83,12 +86,20 @@ export async function openGameRepository({
     async previewImport(incoming) {
       return (await plan(games(), incoming)).result;
     },
-    async importGames(incoming) {
-      const store = games("readwrite");
-      const done = complete(store.transaction);
+    async importGames(incoming, profile) {
+      const transaction = db.transaction(["games", "profile"], "readwrite");
+      const done = complete(transaction);
+      const store = transaction.objectStore("games");
       const { add, remove, result: counts } = await plan(store, incoming);
-      for (const game of remove) store.delete(game.id);
-      for (const game of add) store.put(game);
+      try {
+        for (const game of remove) store.delete(game.id);
+        for (const game of add) store.put(game);
+        if (profile) transaction.objectStore("profile").put(profile, PROFILE_KEY);
+      } catch (error) {
+        // Or some of it would be stored.
+        transaction.abort();
+        throw error;
+      }
       await done;
       return counts;
     },

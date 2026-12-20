@@ -8,6 +8,7 @@ import { newClock } from "../../../src/game/clock";
 import { playMove, resign, type Turn } from "../../../src/game/playMove";
 import { toRecord, type GameRecord } from "../../../src/storage/gameRecord";
 import { openGameRepository } from "../../../src/storage/gameRepository";
+import type { PlayerProfile } from "../../../src/storage/profile";
 import { seedProfile } from "../seedProfile";
 import { SETUP } from "../rated";
 
@@ -54,8 +55,25 @@ function unfinished(id: string): GameRecord {
   return toRecord(first, { id, startedAt: 0, savedAt: 0, ...SETUP }, 0);
 }
 
-const backup = (...games: GameRecord[]) =>
-  new File([JSON.stringify({ app: "spar", version: 1, games })], "backup.json");
+/** As it's in a backup: the rating the tests start with, unless said otherwise. */
+const rated = (changes: Partial<PlayerProfile> = {}): PlayerProfile => ({
+  rating: 1200,
+  rd: 350,
+  volatility: 0.06,
+  gamesPlayed: 0,
+  ...changes,
+});
+
+const backupWith = (profile: PlayerProfile, ...games: GameRecord[]) =>
+  new File([JSON.stringify({ app: "spar", version: 2, profile, games })], "backup.json");
+const backup = (...games: GameRecord[]) => backupWith(rated(), ...games);
+
+async function storedProfile() {
+  const games = await openGameRepository({ factory });
+  const profile = await games.getProfile();
+  games.close();
+  return profile;
+}
 
 async function store(...records: GameRecord[]) {
   const games = await openGameRepository({ factory });
@@ -112,8 +130,9 @@ test("STORE-05: Save a backup downloads every finished game", async () => {
 
   await vi.waitFor(() => expect(downloads).toHaveLength(1));
   expect(downloads[0]!.name).toMatch(/^spar-backup-\d{4}-\d\d-\d\d\.json$/);
-  const { games } = JSON.parse(await textOf(downloads[0]!.file));
+  const { games, profile } = JSON.parse(await textOf(downloads[0]!.file));
   expect(games.map((record: GameRecord) => record.id)).toEqual(["b", "a"]);
+  expect(profile).toEqual(rated());
 });
 
 test("STORE-07: the games can be downloaded for other chess apps", async () => {
@@ -136,16 +155,33 @@ test("STORE-05: with no finished games there's nothing to export", async () => {
   expect(downloads).toHaveLength(0);
 });
 
-test("STORE-06: importing says how many were imported and skipped", async () => {
+test("STORE-06: importing says how many were imported and skipped, and your rating", async () => {
   await store(game("a", 1));
   const { choose } = open("/settings");
 
-  await choose(backup(game("a", 1), game("b", 2), game("c", 3)));
+  const settled = rated({ rating: 1449.6, rd: 90, lastPlayedAt: Date.now() });
+  await choose(backupWith(settled, game("a", 1), game("b", 2), game("c", 3)));
 
   expect(
-    await screen.findByText("Restored 2 games. Skipped 1 already stored."),
+    await screen.findByText("Restored 2 games. Skipped 1 already stored. Your rating is now 1450."),
   ).toBeInTheDocument();
   expect(await storedIds()).toEqual(["c", "b", "a"]);
+});
+
+test("STORE-17: restoring an older backup replaces your rating and difficulty", async () => {
+  await seedProfile(factory, { rating: 1800, rd: 60, mode: "warmup", lastPlayedAt: Date.now() });
+  const { choose, user } = open("/settings");
+
+  await choose(backupWith(rated({ mode: "challenge", lastPlayedAt: 1 }), game("a", 1)));
+
+  expect(
+    await screen.findByText("Restored 1 game. Your rating is now 1200 · still finding your level."),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("radio", { name: /^Challenge/ })).toBeChecked();
+  expect(await storedProfile()).toMatchObject({ rating: 1200, mode: "challenge" });
+  await user.click(screen.getByRole("link", { name: "Home" }));
+  expect(await screen.findByText("Rating: 1200 · still finding your level")).toBeInTheDocument();
+  expect(screen.getByText("Difficulty: Challenge")).toBeInTheDocument();
 });
 
 test("STORE-16: a file that isn't a backup imports nothing", async () => {
@@ -161,7 +197,7 @@ test("STORE-13, STORE-14: an import past 1,000 asks first, and can be cancelled"
   await fill();
   const { choose, user } = open("/settings");
 
-  await choose(backup(game("new", 2000)));
+  await choose(backupWith(rated({ rating: 1500 }), game("new", 2000)));
 
   expect(await dialog()).toHaveAccessibleName(
     "Spar keeps 1,000 games. Restoring these will leave out the oldest 1. Save a backup first to keep them.",
@@ -169,6 +205,7 @@ test("STORE-13, STORE-14: an import past 1,000 asks first, and can be cancelled"
   await user.click(await inDialog("Cancel"));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(await storedIds()).not.toContain("new");
+  expect(await storedProfile()).toEqual(rated());
 });
 
 test("STORE-13, STORE-14: exporting leaves the choice open, then Continue imports", async () => {
@@ -197,6 +234,7 @@ test("STORE-13: with 1,000 games stored, New game warns first", async () => {
   expect(await dialog()).toHaveAccessibleName(WARNING);
   await user.click(await inDialog("Save a backup"));
   await vi.waitFor(() => expect(downloads).toHaveLength(1));
+  expect(JSON.parse(await textOf(downloads[0]!.file)).profile).toEqual(rated());
 
   await user.click(await inDialog("Cancel"));
   expect(screen.queryByRole("grid")).not.toBeInTheDocument();

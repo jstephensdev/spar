@@ -17,6 +17,7 @@ test("REPLAY-01, REPLAY-03, REPLAY-04, A11Y-01, RESP-01: a finished game can be 
   await page.getByRole("link", { name: "Past games" }).click();
   const game = page.getByRole("link", { name: /Lost by checkmate/ });
   await expect(game).toBeInViewport({ ratio: 1 });
+  await expect(game).toContainText(/Warm-up · You \d+, bot \d+/);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await noSidewaysScroll(page)).toBe(true);
 

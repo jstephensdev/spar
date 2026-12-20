@@ -9,6 +9,7 @@ import { newGame } from "../game/newGame";
 import { resign } from "../game/playMove";
 import { isSettling, newRating } from "../rating/glicko2";
 import { profileAfter, setupGame, type GameSetup, type RatingChange } from "../rating/ratedGame";
+import type { Backup } from "../storage/backup";
 import { fromRecord, setupOf, toRecord, type GameRecord } from "../storage/gameRecord";
 import { openGameRepository, type GameRepository, type Migration } from "../storage/gameRepository";
 import { MAX_FINISHED } from "../storage/importPlan";
@@ -132,6 +133,15 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
       warn(error);
       setProblem(DIFFICULTY_NOT_SAVED);
     }
+  }
+
+  /** A backup's rating and difficulty replace the ones here (STORE-17). */
+  async function restore({ games, profile: restored }: Backup) {
+    // A rating that couldn't be loaded isn't written over (STORE-11).
+    const replacement = keepProfile.current ? restored : undefined;
+    const counts = await (await repository).importGames(games, replacement);
+    updateProfile(restored);
+    return counts;
   }
 
   /** The bot for another game, from the rating as it is now. */
@@ -304,6 +314,7 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
                 repository={repository}
                 profile={profile}
                 onDifficulty={chooseDifficulty}
+                onRestore={restore}
                 problem={problem}
               />
             }
@@ -333,7 +344,7 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
       {limit && (
         <LimitDialog
           warning="Spar keeps 1,000 games. Finishing this one will remove your oldest. Save a backup first to keep it."
-          onExport={() => downloadBackup(limit.games)}
+          onExport={() => downloadBackup(limit.games, profileRef.current!)}
           onContinue={() => limit.answer(true)}
           onCancel={() => limit.answer(false)}
         />

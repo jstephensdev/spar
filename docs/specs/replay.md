@@ -5,7 +5,7 @@ Milestone 4 · Prefix `REPLAY`
 Browse past games and step through any of them, with the clocks as they stood at each move.
 
 ## Acceptance criteria
-- **REPLAY-01** Past games lists every stored finished game ([STORE-12](storage.md)), newest first, with the date, result, how it ended, the player's color and number of full moves, and with its mode and both ratings `[M5]`.
+- **REPLAY-01** Past games lists every stored finished game ([STORE-12](storage.md)), newest first, with the date, result, how it ended, the player's color and number of full moves, and with its difficulty and both ratings, yours from before the game and the bot's: "Spar · You 1200, bot 1275". Replay itself doesn't add them.
 - **REPLAY-02** With no finished games, Past games shows a short message and a New game button.
 - **REPLAY-03** Opening a game shows it at the starting position with the full move list.
 - **REPLAY-04** Buttons and the ← and → keys step one move; buttons and the Home and End keys jump to the start and end. The keys do nothing while the board or a text box has focus, or with a modifier key held.
