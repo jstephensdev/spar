@@ -39,6 +39,13 @@ header a {
   font-size: 0.875rem;
 }
 
+/* Something has gone wrong. At least 4.5:1 on white (A11Y-13). */
+.problem {
+  margin: 0;
+  color: #7a0000;
+  font-size: 0.875rem;
+}
+
 /* Out of sight, but still read by screen readers. */
 .visually-hidden {
   position: absolute;

@@ -38,3 +38,22 @@ test("FLOW-15, FLOW-10, A11Y-01, RESP-01: Back leaves the game, which Home keeps
     true,
   );
 });
+
+test("STORE-11, RESP-01, RESP-04, A11Y-01: a failed save is shown, with the board in view", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException("No", "QuotaExceededError");
+    };
+  });
+  await openGame(page, { botMoves: ["e7e5"] });
+  await playMoves(page, "e2 e4");
+
+  await expect(page.getByText("Not saved: your device is out of storage space.")).toBeInViewport({
+    ratio: 1,
+  });
+  await expect(page.getByRole("grid")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("timer")).toBeInViewport({ ratio: 1 });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

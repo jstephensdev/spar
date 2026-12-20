@@ -173,3 +173,13 @@ test("STORE-10: an older tab of Spar lets go, so it doesn't block the upgrade", 
 
   expect(onBlocked).not.toHaveBeenCalled();
 });
+
+test("BOT-12: a game can be deleted", async () => {
+  const games = await open();
+  await games.saveGame(unfinished("a"));
+
+  await games.deleteGame("a");
+
+  expect(await games.getGame("a")).toBeUndefined();
+  expect(await games.getInProgressGame()).toBeUndefined();
+});
