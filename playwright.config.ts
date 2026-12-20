@@ -8,6 +8,8 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:8080",
     trace: "retain-on-failure",
+    // A service worker would answer before a test's stand-ins. pwa.spec.ts allows it.
+    serviceWorkers: "block",
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
