@@ -9,7 +9,7 @@ Keep the player's games and profile in the browser, with a way to back them up.
 - **STORE-02** A finished game is saved with its outcome, end time and full move record, and with its ratings `[M5]`.
 - **STORE-03** At most one game is in progress at a time.
 - **STORE-04** Finished games can be listed newest first.
-- **STORE-05** The player can export all stored games and their profile as one JSON file.
+- **STORE-05** The player can export all stored games as one JSON file, with their profile `[M5]`.
 - **STORE-06** The player can import an exported file. Games already stored (same ID) are skipped, and the player is told how many were imported and skipped.
 - **STORE-07** The player can export games as PGN, with clock times.
 - **STORE-08** Spar asks the browser for persistent storage the first time it saves a game.
@@ -19,6 +19,7 @@ Keep the player's games and profile in the browser, with a way to back them up.
 - **STORE-12** Spar keeps at most 1,000 finished games. Saving one more removes the oldest; the player's rating and profile are unaffected.
 - **STORE-13** No game is removed without the player first being prompted to export. Starting a new game with 1,000 finished games stored says that finishing it will remove the oldest, and offers to export, continue or cancel _(proposed)_.
 - **STORE-14** An import that would take the total past 1,000 keeps the newest 1,000, after the same prompt to export _(proposed)_.
+- **STORE-15** Saving a second game in progress, or saving a finished game as in progress again (as two open tabs could), is refused, and the player is told.
 
 ## Out of scope
 Deleting games by hand _(proposed)_; syncing across devices.
@@ -30,10 +31,10 @@ Deleting games by hand _(proposed)_; syncing across devices.
   interface GameRepository {
     saveGame(game: GameRecord): Promise<void>;
     getGame(id: string): Promise<GameRecord | undefined>;
-    listGames(opts?: { limit?: number; before?: number }): Promise<GameSummary[]>;
+    listGames(): Promise<GameRecord[]>;   // finished, newest first
     getInProgressGame(): Promise<GameRecord | undefined>;
-    getProfile(): Promise<PlayerProfile | undefined>;
-    saveProfile(profile: PlayerProfile): Promise<void>;
+    getProfile(): Promise<PlayerProfile | undefined>;        // [M5]
+    saveProfile(profile: PlayerProfile): Promise<void>;       // [M5]
     exportAll(): Promise<Blob>;
     importAll(file: Blob): Promise<{ imported: number; skipped: number }>;
   }
@@ -66,6 +67,7 @@ Deleting games by hand _(proposed)_; syncing across devices.
     | (GameBase & { status: "in-progress" })
     | (GameBase & { status: "finished"; endedAt: number; outcome: Outcome; playerRatingAfter?: number });
 
+  // [M5]
   interface PlayerProfile {
     rating: number;
     rd: number;
@@ -76,7 +78,7 @@ Deleting games by hand _(proposed)_; syncing across devices.
   }
   ```
 
-- Object stores: `games` (key `id`; indexes `endedAt` and `status`) and `profile` (one record, key `"me"`).
+- Object stores: `games` (key `id`; indexes `endedAt` and `status`) and `profile` (one record, key `"me"`), which milestone 5 adds as an upgrade `[M5]`.
 - **IndexedDB pitfalls:**
   - Wrap requests in one small Promise helper.
   - Run migrations as an ordered list, one step per version; never edit an old step.
