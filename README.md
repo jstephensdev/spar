@@ -29,7 +29,7 @@ A good sparring partner doesn't let you win every game, and doesn't crush you ei
 - **Accessible:** built to WCAG 2.2 AA. Play with a mouse, the keyboard, or a screen reader, or type your moves in algebraic notation.
 - **Mobile-friendly:** a responsive layout from small phones to desktops, with tap-to-move on touch screens.
 - **Installable and offline:** add Spar to your home screen and play without a connection.
-- **Local-first:** everything runs in your browser. No account, no server. Export and import your games at any time.
+- **Local-first:** everything runs in your browser. No account, no server. Save a backup and restore it at any time, or download your games as PGN.
 
 ## How it works
 
@@ -86,7 +86,9 @@ The other commands (tests, production image) are in [CLAUDE.md](CLAUDE.md#comman
 | Development server | `http://localhost:5173` |
 | Production image | `http://localhost:8080` |
 
-Games are stored in your browser, separately for each address, so keep to these ports. Use export/import to move games between them.
+Games are stored in your browser, separately for each address, so keep to these ports. To move games between them, save a backup in Settings and restore it.
+
+Installing and offline play work in the production image (`docker compose up --build web`), not on the development server.
 
 ## Project structure
 

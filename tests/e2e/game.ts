@@ -8,6 +8,24 @@ type Options = {
   botMoves?: string[];
 };
 
+/** Replaces Stockfish with a bot that plays these moves, then stays silent. */
+export async function routeBot(page: Page, botMoves: string[]) {
+  const body = `
+    const moves = ${JSON.stringify(botMoves)};
+    onmessage = ({ data }) => {
+      if (data === "uci") postMessage("uciok");
+      if (data === "isready") postMessage("readyok");
+      if (data.startsWith("go") && moves.length) postMessage("bestmove " + moves.shift());
+    };`;
+  await page.context().route(`**${ENGINE_URL}`, (route) =>
+    route.fulfill({
+      body,
+      contentType: "text/javascript",
+      headers: { "Cross-Origin-Embedder-Policy": "require-corp" },
+    }),
+  );
+}
+
 /** Opens Spar with a known color, and a scripted bot unless Stockfish is wanted. */
 export async function openGame(page: Page, { color = "white", botMoves }: Options = {}) {
   // A new game picks its first color with Math.random.
@@ -17,22 +35,7 @@ export async function openGame(page: Page, { color = "white", botMoves }: Option
     },
     color === "white" ? 0 : 0.9,
   );
-  if (botMoves) {
-    const body = `
-      const moves = ${JSON.stringify(botMoves)};
-      onmessage = ({ data }) => {
-        if (data === "uci") postMessage("uciok");
-        if (data === "isready") postMessage("readyok");
-        if (data.startsWith("go") && moves.length) postMessage("bestmove " + moves.shift());
-      };`;
-    await page.context().route(`**${ENGINE_URL}`, (route) =>
-      route.fulfill({
-        body,
-        contentType: "text/javascript",
-        headers: { "Cross-Origin-Embedder-Policy": "require-corp" },
-      }),
-    );
-  }
+  if (botMoves) await routeBot(page, botMoves);
   await page.goto("/");
   await newGame(page);
 }
