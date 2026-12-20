@@ -7,6 +7,8 @@ import { newGame } from "../game/newGame";
 import { resign } from "../game/playMove";
 import { fromRecord, toRecord, type GameRecord } from "../storage/gameRecord";
 import { openGameRepository, type Migration } from "../storage/gameRepository";
+import { PastGames } from "../replay/PastGames";
+import { Replay } from "../replay/Replay";
 import { Home } from "./Home";
 import { Play } from "./Play";
 import { LOAD_FAILED, saveProblem } from "./saving";
@@ -41,7 +43,7 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
   });
   const [session] = useState(createSessionHolder);
   const navigate = useNavigate();
-  const onPlay = useLocation().pathname === "/play";
+  const atHome = useLocation().pathname === "/";
 
   // Saves are started in the order they're asked for, and so are stored in it.
   const save = (record: GameRecord) =>
@@ -99,11 +101,14 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
     return saved;
   }
 
+  const resume = (record: GameRecord) =>
+    play({ id: record.id, startedAt: record.startedAt, turn: fromRecord(record) });
+
   return (
     <main>
       <header>
         <h1>Spar</h1>
-        {onPlay && <Link to="/">Home</Link>}
+        {!atHome && <Link to="/">Home</Link>}
         {/* A new tab, so that reading it doesn't lose the game. */}
         <a href="/credits.html" target="_blank" rel="noopener">
           Credits and licenses <span className="visually-hidden">(opens in a new tab)</span>
@@ -121,9 +126,7 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
             <Home
               repository={repository}
               onNewGame={startNewGame}
-              onResume={(record) =>
-                play({ id: record.id, startedAt: record.startedAt, turn: fromRecord(record) })
-              }
+              onResume={resume}
               onResign={resignStored}
               onLoadFailed={loadFailed}
               problem={problem}
@@ -141,6 +144,23 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
               problem={problem}
             />
           }
+        />
+        <Route
+          path="/games"
+          element={
+            <PastGames
+              repository={repository}
+              onNewGame={startNewGame}
+              onResume={resume}
+              onResign={resignStored}
+              onLoadFailed={loadFailed}
+              problem={problem}
+            />
+          }
+        />
+        <Route
+          path="/games/:id"
+          element={<Replay repository={repository} onLoadFailed={loadFailed} problem={problem} />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

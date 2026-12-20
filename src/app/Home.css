@@ -10,6 +10,11 @@
   font-weight: 600;
 }
 
+.home > a {
+  align-self: center;
+  padding: 0.25rem 0;
+}
+
 .home > button {
   min-height: 2.75rem;
   padding: 0 1rem;

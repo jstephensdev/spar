@@ -1,0 +1,21 @@
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.steps button {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  font: inherit;
+}
+
+.steps button[aria-disabled] {
+  opacity: 0.5;
+}
+
+.replay .result {
+  margin: 0.5rem 0 0;
+  font-weight: 600;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { Link } from "react-router";
 import type { GameRecord } from "../storage/gameRecord";
 import type { GameRepository } from "../storage/gameRepository";
 import { InProgressDialog } from "./InProgressDialog";
@@ -98,6 +99,7 @@ export function Home({
       >
         New game
       </button>
+      <Link to="/games">Past games</Link>
       {current && asking === "resign" && (
         <ResignDialog
           onKeep={() => close(resignButton.current)}
