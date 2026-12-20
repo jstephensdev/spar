@@ -1,5 +1,6 @@
 import type { GameRecord } from "./gameRecord";
 import { MAX_FINISHED, planImport, type ImportResult } from "./importPlan";
+import type { PlayerProfile } from "./profile";
 
 export type GameRepository = {
   saveGame: (game: GameRecord) => Promise<void>;
@@ -8,6 +9,10 @@ export type GameRepository = {
   listGames: () => Promise<GameRecord[]>;
   getInProgressGame: () => Promise<GameRecord | undefined>;
   deleteGame: (id: string) => Promise<void>;
+  getProfile: () => Promise<PlayerProfile | undefined>;
+  saveProfile: (profile: PlayerProfile) => Promise<void>;
+  /** Saves a finished game and the new rating together, once (STORE-02). */
+  finishGame: (game: GameRecord, profile: PlayerProfile) => Promise<void>;
   /** What importing these would do, without doing it. */
   previewImport: (games: GameRecord[]) => Promise<ImportResult>;
   /** Adds the games that aren't stored, all or nothing. */
@@ -29,7 +34,14 @@ export const MIGRATIONS: readonly Migration[] = [
     games.createIndex("endedAt", "endedAt");
     games.createIndex("status", "status");
   },
+  // Holds the one profile.
+  (db) => {
+    db.createObjectStore("profile");
+  },
 ];
+
+/** The one record in the profile store. */
+const PROFILE_KEY = "me";
 
 type Options = {
   factory?: IDBFactory;
@@ -56,6 +68,8 @@ export async function openGameRepository({
 
   const games = (mode: IDBTransactionMode = "readonly") =>
     db.transaction("games", mode).objectStore("games");
+  const profiles = (mode: IDBTransactionMode = "readonly") =>
+    db.transaction("profile", mode).objectStore("profile");
 
   /** Plans an import against what's in this store. */
   async function plan(store: IDBObjectStore, incoming: GameRecord[]) {
@@ -95,13 +109,7 @@ export async function openGameRepository({
         }
       }
       await result(store.put(game));
-
-      const byEnd = store.index("endedAt");
-      const extra = (await result(byEnd.count())) - MAX_FINISHED;
-      if (extra > 0) {
-        const oldest = await result(byEnd.getAllKeys(null, extra));
-        for (const id of oldest) store.delete(id);
-      }
+      await removeOldest(store);
       await done;
     },
 
@@ -117,8 +125,45 @@ export async function openGameRepository({
       store.delete(id);
       await done;
     },
+    getProfile: () => result(profiles().get(PROFILE_KEY)),
+    async saveProfile(profile) {
+      const store = profiles("readwrite");
+      const done = complete(store.transaction);
+      store.put(profile, PROFILE_KEY);
+      await done;
+    },
+    async finishGame(game, profile) {
+      const transaction = db.transaction(["games", "profile"], "readwrite");
+      const done = complete(transaction);
+      const store = transaction.objectStore("games");
+      // Looked at inside the transaction, so another tab can't finish it too.
+      const stored: GameRecord | undefined = await result(store.get(game.id));
+      if (stored?.status === "finished") {
+        throw new SaveRefusedError("This game has already finished");
+      }
+      try {
+        store.put(game);
+        transaction.objectStore("profile").put(profile, PROFILE_KEY);
+      } catch (error) {
+        // Or the game would be saved without the rating.
+        transaction.abort();
+        throw error;
+      }
+      await removeOldest(store);
+      await done;
+    },
     close: () => db.close(),
   };
+}
+
+/** Drops the oldest finished games past the limit (STORE-12). */
+async function removeOldest(games: IDBObjectStore) {
+  const byEnd = games.index("endedAt");
+  const extra = (await result(byEnd.count())) - MAX_FINISHED;
+  if (extra > 0) {
+    const oldest = await result(byEnd.getAllKeys(null, extra));
+    for (const id of oldest) games.delete(id);
+  }
 }
 
 function result<T>(request: IDBRequest<T>): Promise<T> {

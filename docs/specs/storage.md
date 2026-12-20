@@ -6,7 +6,7 @@ Keep the player's games and profile in the browser, with a way to back them up.
 
 ## Acceptance criteria
 - **STORE-01** A game in progress is saved after every move, from the player's first move. Before that, nothing is saved.
-- **STORE-02** A finished game is saved with its outcome, end time and full move record, and with its ratings `[M5]`.
+- **STORE-02** A finished game is saved with its outcome, end time and full move record, and with its ratings `[M5]`. It and the player's new rating are saved together, and only once: saving it as finished again changes neither. `[M5]`
 - **STORE-03** At most one game is in progress at a time.
 - **STORE-04** Finished games can be listed newest first.
 - **STORE-05** The player can export all finished games as one JSON file, with their profile `[M5]`. A game in progress isn't exported.
@@ -37,6 +37,7 @@ Deleting games by hand; syncing across devices.
     deleteGame(id: string): Promise<void>;
     getProfile(): Promise<PlayerProfile | undefined>;        // [M5]
     saveProfile(profile: PlayerProfile): Promise<void>;       // [M5]
+    finishGame(game: GameRecord, profile: PlayerProfile): Promise<void>;  // [M5]
     importGames(games: GameRecord[]): Promise<{ imported: number; skipped: number; removed: number }>;
   }
   ```
