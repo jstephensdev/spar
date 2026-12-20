@@ -23,8 +23,8 @@ export default defineConfig({
         description: "Chess against an adaptive bot",
         display: "standalone",
         start_url: "/",
-        theme_color: "#ffffff",
-        background_color: "#ffffff",
+        theme_color: "#fff4e0",
+        background_color: "#fff4e0",
         icons: ["any", "maskable"].flatMap((purpose) =>
           [192, 512].map((size) => ({
             src: `/icons/icon-${size}.png`,

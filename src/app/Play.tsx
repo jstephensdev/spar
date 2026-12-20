@@ -18,7 +18,7 @@ import { PlayerClock } from "./PlayerClock";
 import { sayChange, showChange } from "./ratingChange";
 import { ResignDialog } from "./ResignDialog";
 import { newSession, type Session } from "./session";
-import robot from "./robot.svg";
+import { Robot } from "./Robot";
 import "./Play.css";
 
 type PlayProps = {
@@ -282,7 +282,7 @@ export function Play({
     // One column, or a panel beside the board on a sideways screen (RESP-02, RESP-03).
     <div className="play">
       <div className="opponent">
-        <img src={robot} alt="" />
+        <Robot />
         Bot
         {botFailed && (
           <p className="problem" role="alert">
@@ -317,7 +317,12 @@ export function Play({
             {/* Already announced with the last move. */}
             <p>{describeOutcome(outcome, game.playerColor)}</p>
             {/* The buttons come first, to be on screen on a small phone. */}
-            <button ref={newGameButton} type="button" onClick={() => void startNewGame()}>
+            <button
+              ref={newGameButton}
+              className="primary"
+              type="button"
+              onClick={() => void startNewGame()}
+            >
               New game
             </button>
             {onReplay && (

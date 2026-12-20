@@ -1,5 +1,16 @@
 :root {
-  font-family: system-ui, sans-serif;
+  /* Sunny: cream, butter and coral. Text pairs are at least 4.5:1 (A11Y-13). */
+  --cream: #fff4e0;
+  --butter: #ffd98a;
+  --edge: #f2d9a6;
+  --ink: #4a2f0c;
+  --ink-soft: #7a4f14;
+  --coral: #c8421a;
+  --coral-dark: #a33212;
+  --card-shadow: 0 2px 0 #f2d9a6;
+
+  font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+  color: var(--ink);
   /*
    * What has to fit on screen with the board: the heading, bot, clock, page
    * padding and any notch (RESP-04). The rest may need scrolling.
@@ -10,28 +21,55 @@
 /* Sideways, the clock is beside the board, so the board has its height too. */
 @media (orientation: landscape) and (min-width: 480px) {
   :root {
-    --around-board: calc(8.5rem + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+    --around-board: calc(9rem + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+  }
+
+  /* A tighter heading, so that the board stays large on a short screen (RESP-04). */
+  header {
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+}
+
+/* Wide enough for the bot to have its own column, so only the heading is above the board. */
+@media (orientation: landscape) and (min-width: 1100px) {
+  :root {
+    --around-board: calc(7rem + env(safe-area-inset-top) + env(safe-area-inset-bottom));
   }
 }
 
 body {
   margin: 0;
+  min-height: 100dvh;
+  background: var(--cream);
   /* Keeps everything clear of a notch or home indicator (RESP-05). */
   padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
     max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  box-sizing: border-box;
+}
+
+/* Everything sits in the middle of the window, not against its left edge. */
+main {
+  max-width: 72rem;
+  margin: 0 auto;
 }
 
 header {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 1rem;
-  margin-bottom: 0.75rem;
+  column-gap: 1.25rem;
+  margin-bottom: 1rem;
 }
 
 h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 header a {
@@ -39,11 +77,114 @@ header a {
   font-size: 0.875rem;
 }
 
+/* The credits link stays at the end, however many links come before it. */
+header a:last-child {
+  margin-left: auto;
+}
+
+a {
+  color: var(--coral-dark);
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 3px solid #1b1b1b;
+  outline-offset: 2px;
+}
+
+/* A white card with a warm edge: the shape of every panel. */
+.card,
+.home,
+.welcome,
+.settings,
+.past-games,
+.panel,
+.opponent {
+  box-sizing: border-box;
+  border: 2px solid var(--edge);
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: var(--card-shadow);
+}
+
+/* Buttons: outlined coral pills, with a filled one for the main action. */
+.home button,
+.welcome button,
+.settings button,
+.past-games button,
+.controls button,
+.game-over button,
+.steps button,
+.dialog button,
+.prompt button {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 2px solid var(--coral);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--coral-dark);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.home button:hover,
+.welcome button:hover,
+.settings button:hover,
+.past-games button:hover,
+.controls button:hover,
+.game-over button:hover,
+.steps button:hover,
+.dialog button:hover,
+.prompt button:hover {
+  background: #fff0e4;
+}
+
+button.primary {
+  background: var(--coral);
+  color: #fff;
+}
+
+button.primary:hover {
+  background: var(--coral-dark);
+}
+
 /* Something has gone wrong. At least 4.5:1 on white (A11Y-13). */
 .problem {
   margin: 0;
   color: #7a0000;
   font-size: 0.875rem;
+}
+
+/* The robot: bigger where it greets you, and its eyes close for a moment now and then. */
+.robot {
+  flex: none;
+  width: auto;
+  height: 2.5rem;
+}
+
+.robot .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5s infinite;
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+
+/* Eyes stay open when the system asks for less motion (A11Y-16). */
+@media (prefers-reduced-motion: reduce) {
+  .robot .eye {
+    animation: none;
+  }
 }
 
 /* Out of sight, but still read by screen readers. */

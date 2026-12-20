@@ -34,7 +34,7 @@ Mobile-first: styles are written for phones first, with larger layouts added on 
 
 - **RESP-01** Every screen works from 320 CSS pixels wide to desktop, in portrait and landscape, without horizontal scrolling. [1.4.10]
 - **RESP-02** Play is one column: the bot, the full-width board (up to 40rem), the player's clock, the move list, then the controls (see the sketch below).
-- **RESP-03** On screens wider than they are tall, and at least 480 CSS pixels wide, a panel to the right of the board holds the clock, move list and controls.
+- **RESP-03** On screens wider than they are tall, and at least 480 CSS pixels wide, a panel to the right of the board holds the clock, move list and controls. At least 1100 CSS pixels wide, the bot moves to a column on the left of the board.
 - **RESP-04** The whole board and the player's clock are visible without scrolling, and on short screens the board stays large. The rest may need scrolling.
 - **RESP-05** Mobile browser toolbars never cut off the layout, and nothing sits under a notch or home indicator.
 - **RESP-06** Replay follows the same layout rules as Play.
@@ -42,6 +42,7 @@ Mobile-first: styles are written for phones first, with larger layouts added on 
 - **RESP-08** On screens narrower than 600 CSS pixels, the text move box starts collapsed, so the keyboard doesn't cover the board.
 - **RESP-09** Where supported, the screen stays awake during a game. `[M6]`
 - **RESP-10** A full game, including installing and playing offline, works on a real iPhone in Safari. `[manual]`
+- **RESP-11** On wide screens the page is centered, never pushed against the left edge. With room for the bot, board and panel in a row, the board is exactly in the middle of the window; Home, Welcome and the lists are centered cards. `[M6]`
 
 ```
 ┌────────────────────┐

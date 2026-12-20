@@ -52,7 +52,10 @@ test("BOT-11: a robot picture labelled Bot sits above the board", () => {
   const { container } = start(fakeBot());
   const label = screen.getByText("Bot");
 
-  expect(container.querySelector(".opponent img")).toHaveAttribute("alt", "");
+  // Hidden from screen readers, as the label already says it.
+  expect(container.querySelector(".opponent svg.robot")).toHaveAttribute("aria-hidden", "true");
+  // Two eyes, which the stylesheet blinks and stills for reduced motion.
+  expect(container.querySelectorAll(".opponent svg.robot .eye")).toHaveLength(2);
   expect(label.compareDocumentPosition(board())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 });
 

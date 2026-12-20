@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { Link, useParams } from "react-router";
-import robot from "../app/robot.svg";
+import { Robot } from "../app/Robot";
 import { MoveList } from "../app/MoveList";
 import { PlayerClock } from "../app/PlayerClock";
 import { Board } from "../board/Board";
@@ -142,7 +142,7 @@ function Steps({ record }: { record: Finished }) {
   return (
     <div className="play">
       <div className="opponent">
-        <img src={robot} alt="" />
+        <Robot />
         Bot
       </div>
       <div className="play-board">

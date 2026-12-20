@@ -25,11 +25,25 @@
 .move-input input {
   flex: 1;
   min-width: 0;
-  padding: 0 0.5rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--edge);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--ink);
 }
 
 .move-input button {
-  padding: 0 1rem;
+  padding: 0 1.25rem;
+  border: 2px solid var(--coral);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--coral-dark);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.move-input button:hover {
+  background: #fff0e4;
 }
 
 .move-input [role="alert"] p {

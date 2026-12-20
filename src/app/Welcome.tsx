@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Robot } from "./Robot";
 import { STARTING_LEVELS } from "../rating/levels";
 import "./Welcome.css";
 
@@ -16,6 +17,7 @@ export function Welcome({ onPick, problem }: WelcomeProps) {
 
   return (
     <div className="welcome">
+      <Robot />
       <h2>Welcome</h2>
       {problem && (
         <p className="problem" role="alert">

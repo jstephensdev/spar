@@ -6,6 +6,8 @@
    * squares at least 24px (A11Y-07).
    */
   width: min(100%, 40rem, max(12rem, 100dvh - var(--around-board, 2rem)));
+  /* In the middle of its column, when the column is wider. */
+  margin-inline: auto;
 }
 
 .board {
@@ -16,6 +18,10 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   aspect-ratio: 1;
+  overflow: hidden;
+  border: 3px solid #f2d9a6;
+  border-radius: 1rem;
+  box-shadow: 0 3px 0 #f2d9a6;
   display: grid;
   grid-template-rows: repeat(8, minmax(0, 1fr));
 }
@@ -26,11 +32,11 @@
 }
 
 .board-square[data-shade="light"] {
-  background: #e9e4d4;
+  background: #f6e7c1;
 }
 
 .board-square[data-shade="dark"] {
-  background: #7d9474;
+  background: #d9a86c;
 }
 
 .piece {
@@ -99,7 +105,7 @@
   padding: 0.25rem 0;
   border: 1px solid #143a5c;
   border-radius: 0.25rem;
-  background: #e9e4d4;
+  background: #fff4e0;
   color: #1b1b1b;
   font: inherit;
   /* Smaller on a small board, such as at 200% zoom, so names still fit. */

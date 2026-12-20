@@ -14,7 +14,7 @@ The bot plays at a strength set from the player's rating and chosen mode, usuall
 - **BOT-08** Each game stores the bot's seed, policy ID (with version), target rating, rating and rating deviation (RD). `[M5]`
 - **BOT-09** Lower targets produce weaker play: in calibration runs, the bot's average loss per move rises as the target falls. `[M5]` `[manual]`
 - **BOT-10** The bot's target rating is what's stored as its rating and used in rating updates, as calibration matched its settings to ratings. Where a level measures differently, see the known issue below. `[M5]` `[manual]`
-- **BOT-11** A generic robot picture, labelled "Bot", sits above the board as the opponent. It doesn't move or react. `[M2]`
+- **BOT-11** A generic robot picture, labelled "Bot", sits above the board as the opponent. It looks happy, and its eyes blink now and then, which stops when the system's reduced-motion setting is on ([A11Y-16](../standards.md)). It doesn't otherwise move or react. `[M2]` `[M6]`
 - **BOT-12** If the engine fails, or gives no answer within 10 seconds of its thinking time, a message says the bot has stopped working, and screen readers announce it. No move is made for the bot. `[M2]` The saved game is deleted. `[M4]`
 
 ## Out of scope
