@@ -68,7 +68,7 @@ Each feature's behavior is written as numbered acceptance criteria, and tests na
 - [x] **2. Bot opponent:** play a full game against Stockfish (still to try on a real phone, after the first deploy)
 - [x] **3. Clock and game endings:** 15+0 games that end correctly every way they can (still to try on a real phone, after the first deploy)
 - [x] **4. Save and replay:** game history, replay view, backups, install and offline play (still to try on a real phone, after the first deploy)
-- [ ] **5. Adaptive bot:** Glicko-2, difficulty modes and a calibrated, weakened bot
+- [x] **5. Adaptive bot:** Glicko-2, difficulty modes and a calibrated, weakened bot (still to try on a real phone, after the first deploy)
 - [ ] **6. Polish and deploy:** live demo and write-up
 
 ## Getting started
