@@ -1,8 +1,10 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
+import { afterBreak, isSettling } from "../rating/glicko2";
 import type { GameRecord } from "../storage/gameRecord";
 import type { GameRepository } from "../storage/gameRepository";
+import type { PlayerProfile } from "../storage/profile";
 import { InProgressDialog } from "./InProgressDialog";
 import { InstallSuggestion } from "./InstallSuggestion";
 import type { PwaState } from "./pwa";
@@ -11,6 +13,7 @@ import "./Home.css";
 
 type HomeProps = {
   repository: Promise<GameRepository>;
+  profile: PlayerProfile;
   onNewGame: () => Promise<void>;
   onResume: (record: GameRecord) => void;
   /** False if the loss couldn't be saved, so the game is still there. */
@@ -24,6 +27,7 @@ type HomeProps = {
 
 export function Home({
   repository,
+  profile,
   onNewGame,
   onResume,
   onResign,
@@ -38,6 +42,14 @@ export function Home({
   const resignButton = useRef<HTMLButtonElement>(null);
 
   const loadFailed = useEffectEvent(onLoadFailed);
+  const [shownAt] = useState(Date.now);
+
+  // Arriving from Welcome, focus goes to New game rather than being lost (A11Y-03).
+  const welcomed = (useLocation().state as { welcomed?: boolean } | null)?.welcomed;
+  const ready = current !== undefined;
+  useEffect(() => {
+    if (ready && welcomed) newGameButton.current?.focus();
+  }, [ready, welcomed]);
 
   useEffect(() => {
     document.title = "Spar";
@@ -92,6 +104,7 @@ export function Home({
           {problem}
         </p>
       )}
+      <p>{describeRating(profile, shownAt)}</p>
       {current && (
         <>
           <p>You have an unfinished game.</p>
@@ -130,4 +143,11 @@ export function Home({
       )}
     </div>
   );
+}
+
+/** The rating as it stands today (RATING-05, RATING-06, RATING-09). */
+function describeRating(profile: PlayerProfile, now: number) {
+  const today = afterBreak(profile, now - (profile.lastPlayedAt ?? now));
+  const settling = isSettling(today) ? " · still finding your level" : "";
+  return `Rating: ${Math.round(today.rating)}${settling}`;
 }

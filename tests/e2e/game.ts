@@ -37,7 +37,13 @@ export async function openGame(page: Page, { color = "white", botMoves }: Option
   );
   if (botMoves) await routeBot(page, botMoves);
   await page.goto("/");
+  await pickLevel(page);
   await newGame(page);
+}
+
+/** From Welcome. */
+export async function pickLevel(page: Page) {
+  await page.getByRole("button", { name: "Not sure" }).click();
 }
 
 /** From Home. */

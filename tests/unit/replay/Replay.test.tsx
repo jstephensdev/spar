@@ -9,11 +9,13 @@ import type { Game } from "../../../src/game/newGame";
 import { playMove, resign, timeOut, type Turn } from "../../../src/game/playMove";
 import { toRecord } from "../../../src/storage/gameRecord";
 import { openGameRepository } from "../../../src/storage/gameRepository";
+import { seedProfile } from "../seedProfile";
 
 // A new, empty browser database for each test.
 let factory: IDBFactory;
-beforeEach(() => {
+beforeEach(async () => {
   factory = new IDBFactory();
+  await seedProfile(factory);
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -102,7 +104,10 @@ test("STORE-11: Past games says if the games can't be loaded", async () => {
     throw new DOMException("No", "UnknownError");
   });
 
-  open("/games");
+  const { press, user } = open("/games");
+  // Without the stored rating, a level has to be picked again.
+  await press("Not sure");
+  await user.click(await screen.findByRole("link", { name: "Past games" }));
 
   expect(await screen.findByRole("heading", { name: "Past games" })).toBeInTheDocument();
   expect(await screen.findByText("Your saved games couldn't be loaded.")).toBeInTheDocument();

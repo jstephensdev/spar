@@ -14,13 +14,15 @@ import {
   openGameRepository,
   type Migration,
 } from "../../../src/storage/gameRepository";
+import { seedProfile } from "../seedProfile";
 
 // A new, empty browser database for each test.
 let factory: IDBFactory;
 // What performance.now() says, so that tests can let time pass on the clock.
 let now: number;
-beforeEach(() => {
+beforeEach(async () => {
   factory = new IDBFactory();
+  await seedProfile(factory);
   now = 0;
   vi.spyOn(performance, "now").mockImplementation(() => now);
   // The first game is as White.
@@ -352,7 +354,7 @@ test("STORE-11: the message goes once a save succeeds", async () => {
   );
 });
 
-test("STORE-11: if saved games can't be loaded, Home says so and you can still play", async () => {
+test("STORE-11: if saved games can't be loaded, Spar says so and you can still play", async () => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(factory, "open").mockImplementation(() => {
     throw new DOMException("No", "UnknownError");
@@ -360,6 +362,8 @@ test("STORE-11: if saved games can't be loaded, Home says so and you can still p
   const { press } = open();
 
   await alerted("Your saved games couldn't be loaded.");
+  // Without the stored rating, a level has to be picked again.
+  await press("Not sure");
   await press("New game");
 
   expect(await screen.findByRole("grid")).toBeInTheDocument();

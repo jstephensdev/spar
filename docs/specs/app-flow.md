@@ -5,11 +5,11 @@ Milestones 2–5 · Prefix `FLOW`
 The screens of Spar and how the player moves between them.
 
 ## Acceptance criteria
-- **FLOW-01** On first launch only, a Welcome screen asks for a starting level ([RATING-01](rating.md)). `[M5]`
-- **FLOW-02** Home shows New game and Past games `[M4]`, and the current rating (marked provisional while it settles) `[M5]`.
+- **FLOW-01** Whenever there's no rating, every screen gives way to Welcome, which asks for a starting level ([RATING-01](rating.md)). Choosing one goes to Home. `[M5]`
+- **FLOW-02** Home shows New game and Past games `[M4]`, and the current rating, saying if it's [still settling](rating.md) `[M5]`.
 - **FLOW-03** New game starts a game straight away, at the chosen difficulty, with the player's color set by [RULES-01](game-rules.md). `[M2]`
 - **FLOW-04** Settings lets the player choose the difficulty: Warm-up, Spar or Challenge, each with a short description, such as "Spar: a bit stronger than you". `[M5]`
-- **FLOW-05** Until the player chooses a difficulty, it's Warm-up while the rating is provisional and Spar after that. A chosen difficulty stays until the player changes it. `[M5]`
+- **FLOW-05** Until the player chooses a difficulty, it's Warm-up while the rating is still settling and Spar after that. A chosen difficulty stays until the player changes it. `[M5]`
 - **FLOW-06** Play shows the board, the player's clock, the move list and a Resign button. `[M3]`
 - **FLOW-07** Game over shows the result, how the game ended and the rating change, with Replay and New game. `[M5]`
 - **FLOW-08** On Home and Game over, the current difficulty is shown next to New game. `[M5]`
@@ -19,7 +19,7 @@ The screens of Spar and how the player moves between them.
 - **FLOW-12** A difficulty changed during a game applies from the next game. `[M5]`
 - **FLOW-13** Play has a Credits and licenses link. It opens, in a new tab so the game isn't lost, a page with links to the source of Spar and of the Stockfish.js version it ships, and the license texts and copyright notices of everything Spar ships. `[M2]`
 - **FLOW-14** The move list shows the game's moves in numbered notation, such as "1. e4 e5 2. Nf3". Screens narrower than 600 CSS pixels show the latest move, and expand to the full list; wider screens show it all. Choosing a move does nothing until replay. `[M3]`
-- **FLOW-15** Every screen but Home has a Home link. Leaving Play, by the link or the Back button, stops the bot and saves the time left on the player's clock. `[M4]`
+- **FLOW-15** Every screen but Home and Welcome has a Home link. Leaving Play, by the link or the Back button, stops the bot and saves the time left on the player's clock. `[M4]`
 
 ## Out of scope
 Settings beyond difficulty, export and import; accounts.

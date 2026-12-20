@@ -15,7 +15,7 @@ Keep the player's games and profile in the browser, with a way to back them up.
 - **STORE-08** Spar asks the browser for persistent storage the first time it saves a game in a visit.
 - **STORE-09** A storage schema upgrade keeps all existing data, from any older version.
 - **STORE-10** If an upgrade is blocked because Spar is open in another tab, the player is told to close it or reload.
-- **STORE-11** If saving or loading games fails, the player is told, and play carries on. If storage is full, the message says the device is out of storage space; no stored game is removed to make room. The message goes once a save succeeds.
+- **STORE-11** If saving or loading games or the rating fails, the player is told, and play carries on. A rating that can't be loaded or saved lasts for that visit, and a stored one isn't overwritten. `[M5]` If storage is full, the message says the device is out of storage space; no stored game is removed to make room. The message goes once a save succeeds.
 - **STORE-12** Spar keeps at most 1,000 finished games. Saving one more removes the oldest; the player's rating and profile are unaffected.
 - **STORE-13** No game is removed without the player first being prompted to export. Starting a new game with 1,000 finished games stored says that finishing it will remove the oldest, and offers to export, continue or cancel. Exporting leaves the choice open.
 - **STORE-14** An import that would take the total past 1,000 keeps the newest 1,000, after the same prompt. The player is told how many games weren't kept. A game in progress counts toward the total.

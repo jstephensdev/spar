@@ -9,10 +9,12 @@ import { newClock } from "../../../src/game/clock";
 import { playMove, type Turn } from "../../../src/game/playMove";
 import { toRecord } from "../../../src/storage/gameRecord";
 import { openGameRepository } from "../../../src/storage/gameRepository";
+import { seedProfile } from "../seedProfile";
 
 let factory: IDBFactory;
-beforeEach(() => {
+beforeEach(async () => {
   factory = new IDBFactory();
+  await seedProfile(factory);
   localStorage.clear();
   vi.spyOn(Math, "random").mockReturnValue(0);
 });

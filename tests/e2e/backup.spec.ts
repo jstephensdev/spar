@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { openGame } from "./game";
+import { openGame, pickLevel } from "./game";
 
 test("STORE-05, STORE-06, STORE-07, A11Y-01, RESP-01: games can be backed up and brought back", async ({
   page,
@@ -30,6 +30,9 @@ test("STORE-05, STORE-06, STORE-07, A11Y-01, RESP-01: games can be backed up and
       }),
   );
   await page.reload();
+  // A new device starts at Welcome.
+  await pickLevel(page);
+  await page.getByRole("link", { name: "Settings" }).click();
   await page.getByLabel("Restore a backup").setInputFiles(backup);
 
   await expect(page.getByText("Restored 1 game.")).toBeInViewport({ ratio: 1 });

@@ -8,12 +8,14 @@ import { newClock } from "../../../src/game/clock";
 import { playMove, resign, type Turn } from "../../../src/game/playMove";
 import { toRecord, type GameRecord } from "../../../src/storage/gameRecord";
 import { openGameRepository } from "../../../src/storage/gameRepository";
+import { seedProfile } from "../seedProfile";
 
 let factory: IDBFactory;
 /** The files Spar has offered for download. */
 let downloads: { name: string; file: Blob }[];
-beforeEach(() => {
+beforeEach(async () => {
   factory = new IDBFactory();
+  await seedProfile(factory);
   downloads = [];
   let file: Blob;
   vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
