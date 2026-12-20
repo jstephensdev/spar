@@ -1,4 +1,4 @@
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { stockfishBot, type BotPolicy } from "../engine/botPolicy";
@@ -6,9 +6,11 @@ import { ENGINE_URL, type EngineWorker } from "../engine/stockfish";
 import { newClock } from "../game/clock";
 import { newGame } from "../game/newGame";
 import { resign } from "../game/playMove";
+import { newRating } from "../rating/glicko2";
 import { fromRecord, toRecord, type GameRecord } from "../storage/gameRecord";
 import { openGameRepository, type Migration } from "../storage/gameRepository";
 import { MAX_FINISHED } from "../storage/importPlan";
+import type { PlayerProfile } from "../storage/profile";
 import { PastGames } from "../replay/PastGames";
 import { Replay } from "../replay/Replay";
 import { downloadBackup } from "./backupFiles";
@@ -16,10 +18,11 @@ import { Home } from "./Home";
 import { LimitDialog } from "./LimitDialog";
 import { Play } from "./Play";
 import type { Pwa, PwaState } from "./pwa";
-import { LOAD_FAILED, saveProblem } from "./saving";
+import { LOAD_FAILED, RATING_NOT_SAVED, saveProblem } from "./saving";
 import { createSessionHolder, newSession, resumeTurn, type Session } from "./session";
 import { Settings } from "./Settings";
 import { UpdatePrompt } from "./UpdatePrompt";
+import { Welcome } from "./Welcome";
 
 // A Worker has all of EngineWorker, but TypeScript types its events more narrowly.
 const stockfish = () => stockfishBot(new Worker(ENGINE_URL) as EngineWorker);
@@ -61,6 +64,10 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
     return opening;
   });
   const [session] = useState(createSessionHolder);
+  // The player's rating: null if there's none yet, undefined while looking.
+  const [profile, setProfile] = useState<PlayerProfile | null>();
+  // Cleared if the rating can't be loaded, so that it isn't written over.
+  const keepProfile = useRef(true);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const atHome = pathname === "/";
@@ -100,6 +107,32 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
   function loadFailed(error: unknown) {
     warn(error);
     setProblem(LOAD_FAILED);
+  }
+
+  const profileUnreadable = useEffectEvent((error: unknown) => {
+    keepProfile.current = false;
+    loadFailed(error);
+    setProfile(null);
+  });
+  useEffect(() => {
+    repository
+      .then((games) => games.getProfile())
+      .then((found) => setProfile(found ?? null), profileUnreadable);
+  }, [repository]);
+
+  /** Starts a rating at the level picked on Welcome (RATING-01, RATING-02). */
+  async function pickLevel(rating: number) {
+    const picked = { ...newRating(rating), gamesPlayed: 0 };
+    if (keepProfile.current) {
+      try {
+        await (await repository).saveProfile(picked);
+      } catch (error) {
+        // It still counts for this visit (STORE-11).
+        warn(error);
+        setProblem(RATING_NOT_SAVED);
+      }
+    }
+    setProfile(picked);
   }
 
   function play(next: Session) {
@@ -150,7 +183,8 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
     <main>
       <header>
         <h1>Spar</h1>
-        {!atHome && <Link to="/">Home</Link>}
+        {/* Welcome has none, as Home would only send you back (FLOW-15). */}
+        {!atHome && pathname !== "/welcome" && <Link to="/">Home</Link>}
         {/* A new tab, so that reading it doesn't lose the game. */}
         <a href="/credits.html" target="_blank" rel="noopener">
           Credits and licenses <span className="visually-hidden">(opens in a new tab)</span>
@@ -167,56 +201,68 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
         playing={pathname === "/play" && !over}
         revision={`${pathname} ${changes}`}
       />
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <Home
-              repository={repository}
-              onNewGame={startNewGame}
-              onResume={resume}
-              onResign={resignStored}
-              onLoadFailed={loadFailed}
-              problem={problem}
-              install={install}
-            />
-          }
-        />
-        <Route
-          path="/play"
-          element={
-            <PlayScreen
-              createBot={createBot}
-              session={session}
-              save={save}
-              discard={discard}
-              problem={problem}
-              onReplay={(id) => navigate(`/games/${id}`)}
-              confirmNewGame={confirmNewGame}
-              onOverChange={setOver}
-            />
-          }
-        />
-        <Route path="/settings" element={<Settings repository={repository} />} />
-        <Route
-          path="/games"
-          element={
-            <PastGames
-              repository={repository}
-              onNewGame={startNewGame}
-              onResume={resume}
-              onResign={resignStored}
-              onLoadFailed={loadFailed}
-              problem={problem}
-            />
-          }
-        />
-        <Route
-          path="/games/:id"
-          element={<Replay repository={repository} onLoadFailed={loadFailed} problem={problem} />}
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      {/* Nothing is shown until it's known whether there's a rating. */}
+      {profile === null && (
+        <Routes>
+          <Route path="/welcome" element={<Welcome onPick={pickLevel} problem={problem} />} />
+          <Route path="*" element={<Navigate to="/welcome" replace />} />
+        </Routes>
+      )}
+      {profile && (
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <Home
+                repository={repository}
+                profile={profile}
+                onNewGame={startNewGame}
+                onResume={resume}
+                onResign={resignStored}
+                onLoadFailed={loadFailed}
+                problem={problem}
+                install={install}
+              />
+            }
+          />
+          <Route
+            path="/play"
+            element={
+              <PlayScreen
+                createBot={createBot}
+                session={session}
+                save={save}
+                discard={discard}
+                problem={problem}
+                onReplay={(id) => navigate(`/games/${id}`)}
+                confirmNewGame={confirmNewGame}
+                onOverChange={setOver}
+              />
+            }
+          />
+          <Route path="/settings" element={<Settings repository={repository} />} />
+          <Route
+            path="/games"
+            element={
+              <PastGames
+                repository={repository}
+                onNewGame={startNewGame}
+                onResume={resume}
+                onResign={resignStored}
+                onLoadFailed={loadFailed}
+                problem={problem}
+              />
+            }
+          />
+          <Route
+            path="/games/:id"
+            element={<Replay repository={repository} onLoadFailed={loadFailed} problem={problem} />}
+          />
+          {/* Where a level has just been picked. */}
+          <Route path="/welcome" element={<Navigate to="/" replace state={{ welcomed: true }} />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      )}
       {limit && (
         <LimitDialog
           warning="Spar keeps 1,000 games. Finishing this one will remove your oldest. Save a backup first to keep it."

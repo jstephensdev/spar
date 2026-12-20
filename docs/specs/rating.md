@@ -5,7 +5,7 @@ Milestone 5 · Prefix `RATING`
 Track the player's strength with Glicko-2, starting from a plain-language guess.
 
 ## Acceptance criteria
-- **RATING-01** On first launch, the player picks a starting level in plain words and is never asked for a number:
+- **RATING-01** Before anything else, the player picks a starting level in plain words. They're never asked for a number, or shown one while choosing:
 
   | Option | Starting rating |
   |---|---|
@@ -18,7 +18,7 @@ Track the player's strength with Glicko-2, starting from a plain-language guess.
 - **RATING-03** After every finished game, whatever the outcome, the rating, RD and volatility are updated with Glicko-2 (τ = 0.5), using the bot's rating and RD as the opponent's.
 - **RATING-04** The implementation reproduces the worked example in Mark Glickman's *Example of the Glicko-2 system*, to within rounding.
 - **RATING-05** Before a new game, RD increases for each full day (24 hours) since the last game, up to 350.
-- **RATING-06** A rating is provisional while RD is above 110. It's shown with a question mark, such as "1200?", and announced as "1200, provisional".
+- **RATING-06** A rating is still settling while RD is above 110. Until then it's shown, and read by screen readers, with "still finding your level", as in "Rating: 1200 · still finding your level".
 - **RATING-07** The bot's RD is 150 before calibration and 50 after.
 - **RATING-08** Each game stores the player's rating and RD before it, and their rating after it.
 - **RATING-09** A rating is shown as a whole number, and never goes below 100.

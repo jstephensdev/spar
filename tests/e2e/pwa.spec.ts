@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { openGame, playMoves } from "./game";
+import { openGame, pickLevel, playMoves } from "./game";
 
 // Elsewhere service workers are blocked, so that they don't answer for the tests.
 test.use({ serviceWorkers: "allow" });
@@ -69,6 +69,7 @@ test("PWA-04, A11Y-01, RESP-01: the install suggestion fits, and stays dismissed
   page,
 }) => {
   await page.goto("/");
+  await pickLevel(page);
   await expect(page.getByRole("button", { name: "New game" })).toBeVisible();
   // Stands in for the browser's offer. An iPhone already has its suggestion.
   await page.evaluate(() =>
