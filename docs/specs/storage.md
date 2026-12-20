@@ -54,15 +54,15 @@ Deleting games by hand; syncing across devices.
     timeControl: { initialMs: number; incrementMs: number };  // 900000, 0
     pgn: string;                // moves, yours with [%clk h:mm:ss] rounded up
     clockLeftMs: number;        // your exact time left
-    // All from milestone 5, so earlier games don't have them.
-    mode?: Mode;
-    playerRatingBefore?: number;
-    playerRdBefore?: number;
-    botTargetRating?: number;
-    botRating?: number;
-    botRd?: number;
-    botPolicyId?: string;
-    seed?: number;
+    // Set when the game starts. [M5]
+    mode: Mode;
+    playerRatingBefore: number;
+    playerRdBefore: number;
+    botTargetRating: number;
+    botRating: number;
+    botRd: number;
+    botPolicyId: string;
+    seed: number;
   }
 
   type GameRecord =

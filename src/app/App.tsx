@@ -1,14 +1,16 @@
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
-import { stockfishBot, type BotPolicy } from "../engine/botPolicy";
+import type { BotPolicy } from "../engine/botPolicy";
 import { ENGINE_URL, type EngineWorker } from "../engine/stockfish";
+import { weakenedBot } from "../engine/weakenedBot";
 import { newClock } from "../game/clock";
 import { newGame } from "../game/newGame";
 import { resign } from "../game/playMove";
 import { newRating } from "../rating/glicko2";
-import { fromRecord, toRecord, type GameRecord } from "../storage/gameRecord";
-import { openGameRepository, type Migration } from "../storage/gameRepository";
+import { profileAfter, setupGame, type GameSetup } from "../rating/ratedGame";
+import { fromRecord, setupOf, toRecord, type GameRecord } from "../storage/gameRecord";
+import { openGameRepository, type GameRepository, type Migration } from "../storage/gameRepository";
 import { MAX_FINISHED } from "../storage/importPlan";
 import type { PlayerProfile } from "../storage/profile";
 import { PastGames } from "../replay/PastGames";
@@ -25,7 +27,7 @@ import { UpdatePrompt } from "./UpdatePrompt";
 import { Welcome } from "./Welcome";
 
 // A Worker has all of EngineWorker, but TypeScript types its events more narrowly.
-const stockfish = () => stockfishBot(new Worker(ENGINE_URL) as EngineWorker);
+const stockfish = () => weakenedBot(new Worker(ENGINE_URL) as EngineWorker);
 
 type AppProps = {
   /** Makes the opponent. Tests pass a scripted one. */
@@ -66,8 +68,15 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
   const [session] = useState(createSessionHolder);
   // The player's rating: null if there's none yet, undefined while looking.
   const [profile, setProfile] = useState<PlayerProfile | null>();
+  // The same rating, for use between renders.
+  const profileRef = useRef<PlayerProfile>(undefined);
   // Cleared if the rating can't be loaded, so that it isn't written over.
   const keepProfile = useRef(true);
+
+  function updateProfile(next: PlayerProfile) {
+    profileRef.current = next;
+    setProfile(next);
+  }
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const atHome = pathname === "/";
@@ -75,7 +84,7 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
   // Saves are started in the order they're asked for, and so are stored in it.
   const save = (record: GameRecord) =>
     repository
-      .then((games) => games.saveGame(record))
+      .then((games) => store(games, record))
       .then(
         () => {
           setProblem(undefined);
@@ -89,6 +98,21 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
           return false;
         },
       );
+
+  /** A finished game counts toward the rating as it's saved (RATING-03). */
+  async function store(games: GameRepository, record: GameRecord) {
+    const current = profileRef.current;
+    if (record.status !== "finished" || !current) return games.saveGame(record);
+    const next = profileAfter(record, current);
+    const counted = { ...record, playerRatingAfter: next.rating };
+    if (keepProfile.current) await games.finishGame(counted, next);
+    else await games.saveGame(counted);
+    updateProfile(next);
+  }
+
+  /** The bot for another game, from the rating as it is now. */
+  const newSetup = () =>
+    setupGame(profileRef.current!, Date.now(), Math.floor(Math.random() * 2 ** 32));
 
   const discard = (id: string) =>
     repository
@@ -117,7 +141,7 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
   useEffect(() => {
     repository
       .then((games) => games.getProfile())
-      .then((found) => setProfile(found ?? null), profileUnreadable);
+      .then((found) => (found ? updateProfile(found) : setProfile(null)), profileUnreadable);
   }, [repository]);
 
   /** Starts a rating at the level picked on Welcome (RATING-01, RATING-02). */
@@ -132,7 +156,7 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
         setProblem(RATING_NOT_SAVED);
       }
     }
-    setProfile(picked);
+    updateProfile(picked);
   }
 
   function play(next: Session) {
@@ -142,6 +166,9 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
 
   /** Whether to start another game, asking first if it will cost an old one. */
   async function confirmNewGame() {
+    // Another tab may have played since this one last looked.
+    const found = await repository.then((games) => games.getProfile()).catch(warnNothing);
+    if (found && keepProfile.current) updateProfile(found);
     const games = await repository.then((games) => games.listGames()).catch(warnEmpty);
     if (games.length < MAX_FINISHED) return true;
     const opener = document.activeElement as HTMLElement | null;
@@ -161,7 +188,7 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
     if (!(await confirmNewGame())) return;
     const [previous] = await repository.then((games) => games.listGames()).catch(warnEmpty);
     const game = newGame(previous && { playerColor: previous.playerColor, moves: [] });
-    play(newSession({ game, clock: newClock() }));
+    play(newSession({ game, clock: newClock() }, newSetup()));
   }
 
   async function resignStored(record: GameRecord) {
@@ -177,7 +204,12 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
   }
 
   const resume = (record: GameRecord) =>
-    play({ id: record.id, startedAt: record.startedAt, turn: fromRecord(record) });
+    play({
+      id: record.id,
+      startedAt: record.startedAt,
+      setup: setupOf(record),
+      turn: fromRecord(record),
+    });
 
   return (
     <main>
@@ -230,6 +262,7 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
             element={
               <PlayScreen
                 createBot={createBot}
+                newSetup={newSetup}
                 session={session}
                 save={save}
                 discard={discard}
@@ -277,6 +310,7 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
 
 type PlayScreenProps = {
   createBot: () => BotPolicy;
+  newSetup: () => GameSetup;
   session: ReturnType<typeof createSessionHolder>;
   save: (record: GameRecord) => void;
   discard: (id: string) => void;
@@ -289,6 +323,7 @@ type PlayScreenProps = {
 /** Play with the game in hand, or Home if there isn't one (FLOW-09). */
 function PlayScreen({
   createBot,
+  newSetup,
   session,
   save,
   discard,
@@ -308,6 +343,7 @@ function PlayScreen({
   return (
     <Play
       createBot={createBot}
+      newSetup={newSetup}
       start={start}
       save={save}
       discard={discard}
@@ -322,6 +358,10 @@ function PlayScreen({
 
 function warn(error: unknown) {
   console.warn("Storage failed", error);
+}
+
+function warnNothing(error: unknown): undefined {
+  warn(error);
 }
 
 function warnEmpty(error: unknown): GameRecord[] {

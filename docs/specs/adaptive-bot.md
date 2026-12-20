@@ -2,7 +2,7 @@
 
 Milestones 2 and 5 · Prefix `BOT`
 
-The bot plays at a strength set from the player's rating and chosen mode, usually a little above the player, at a believable human pace. In milestone 2 it plays at full strength; milestone 5 adds the adaptation.
+The bot plays at a strength set from the player's rating and chosen mode, usually a little above the player, at a believable human pace.
 
 ## Acceptance criteria
 - **BOT-01** The board, clocks and controls stay responsive while the bot is thinking. `[M2]`
@@ -42,6 +42,6 @@ Maia, opening books, automatic difficulty selection, the bot resigning or offeri
 
   The settings are a table every 200 points from 400 to 2800, with values in between blended.
 - **Seeds:** each move's random choices come from the game's seed and the move number, so a resumed game behaves the same.
-- **Timing:** the bot has no clock, and Stockfish thinks for one second per move.
+- **Timing:** the bot has no clock, and is seen to think for one second per move.
 - **Ratings:** `botTargetRating` is what was asked for; `botRating` is measured strength. They're equal until calibration.
 - **Calibration:** run bot-vs-bot games and games against fixed Stockfish levels. In real play, compare the player's actual score with the expected score per mode (about 50%, 40% and 27%).

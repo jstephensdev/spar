@@ -3,9 +3,10 @@ import { timeLeft } from "../game/clock";
 import type { Game } from "../game/newGame";
 import { gameOutcome, type Turn } from "../game/playMove";
 import { pgnResult, type Outcome } from "../game/rules";
+import type { GameSetup } from "../rating/ratedGame";
 
-/** A game as it's stored (see docs/specs/storage.md). Milestone 5 adds the ratings. */
-export type GameRecord = {
+/** A game as it's stored (see docs/specs/storage.md). */
+export type GameRecord = GameSetup & {
   id: string;
   /** Epoch milliseconds, as is `endedAt`. */
   startedAt: number;
@@ -15,9 +16,28 @@ export type GameRecord = {
   pgn: string;
   /** The player's exact time left. */
   clockLeftMs: number;
-} & ({ status: "in-progress" } | { status: "finished"; endedAt: number; outcome: Outcome });
+} & (
+    | { status: "in-progress" }
+    | { status: "finished"; endedAt: number; outcome: Outcome; playerRatingAfter?: number }
+  );
 
-type Saved = { id: string; startedAt: number; savedAt: number };
+type Saved = GameSetup & { id: string; startedAt: number; savedAt: number };
+
+/** What a stored game was set up with. */
+export function setupOf(record: GameSetup): GameSetup {
+  const { mode, playerRatingBefore, playerRdBefore, botTargetRating } = record;
+  const { botRating, botRd, botPolicyId, seed } = record;
+  return {
+    mode,
+    playerRatingBefore,
+    playerRdBefore,
+    botTargetRating,
+    botRating,
+    botRd,
+    botPolicyId,
+    seed,
+  };
+}
 
 /** `now` is from `performance.now()`, like the clock's times. */
 export function toRecord({ game, clock }: Turn, saved: Saved, now: number): GameRecord {
@@ -32,6 +52,7 @@ export function toRecord({ game, clock }: Turn, saved: Saved, now: number): Game
   if (outcome) chess.setHeader("Result", pgnResult(outcome));
 
   const record = {
+    ...setupOf(saved),
     id: saved.id,
     startedAt: saved.startedAt,
     playerColor: game.playerColor,

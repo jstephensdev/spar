@@ -7,6 +7,7 @@ import {
   type Migration,
 } from "../../../src/storage/gameRepository";
 import type { GameRecord } from "../../../src/storage/gameRecord";
+import { SETUP } from "../rated";
 
 // A new, empty browser database for each test.
 let factory: IDBFactory;
@@ -18,6 +19,7 @@ const open = (options: { migrations?: Migration[]; onBlocked?: () => void } = {}
   openGameRepository({ factory, ...options });
 
 const base = {
+  ...SETUP,
   playerColor: "w" as const,
   timeControl: { initialMs: 900_000, incrementMs: 0 },
   pgn: "1. e4 *",

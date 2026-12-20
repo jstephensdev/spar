@@ -1,23 +1,16 @@
 import { replay } from "../game/rules";
+import { POLICY_ID, type BotInput, type BotPolicy } from "./botPolicy";
 import { createStockfish, type Candidate, type EngineWorker } from "./stockfish";
 import { settingsFor } from "./strength";
-
-type Input = {
-  /** The game so far, such as "e2e4". */
-  moves: readonly string[];
-  targetRating: number;
-  /** Seeded, from `seededRandom`. */
-  rng: () => number;
-};
 
 const THINK_MS = 1000;
 
 /** Stockfish held back to a target rating (BOT-07, BOT-09). */
-export function weakenedBot(worker: EngineWorker) {
+export function weakenedBot(worker: EngineWorker): BotPolicy {
   const engine = createStockfish(worker);
   return {
-    id: "multipv-softmax@1",
-    chooseMove: async ({ moves, targetRating, rng }: Input) => {
+    id: POLICY_ID,
+    chooseMove: async ({ moves, targetRating, rng }: BotInput) => {
       const { depth, candidates, temperature, randomChance } = settingsFor(targetRating);
       if (rng() < randomChance) {
         const chess = replay(moves.map(squares));

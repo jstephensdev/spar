@@ -4,6 +4,7 @@ import { newClock } from "../../../src/game/clock";
 import { playMove, resign, type Turn } from "../../../src/game/playMove";
 import { BackupError, makeBackup, readBackup, toPgnFile } from "../../../src/storage/backup";
 import { toRecord, type GameRecord } from "../../../src/storage/gameRecord";
+import { SETUP } from "../rated";
 
 const noon = Date.UTC(2026, 11, 19, 12);
 
@@ -12,7 +13,7 @@ function game(id: string, playerColor: "w" | "b" = "w"): GameRecord {
   let turn: Turn = { game: { playerColor, moves: [] }, clock: newClock() };
   turn = playMove(turn, { from: "e2", to: "e4" }, 0);
   turn = playMove(turn, { from: "e7", to: "e5" }, 0);
-  return toRecord(resign(turn, 0), { id, startedAt: noon, savedAt: noon }, 0);
+  return toRecord(resign(turn, 0), { id, startedAt: noon, savedAt: noon, ...SETUP }, 0);
 }
 
 test("STORE-05: a backup reads back as the same games", () => {

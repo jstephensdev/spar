@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Play } from "../../../src/app/Play";
 import type { BotPolicy } from "../../../src/engine/botPolicy";
 import type { Game } from "../../../src/game/newGame";
+import { SETUP } from "../rated";
 
 const square = (name: string) => screen.getByRole("gridcell", { name: new RegExp(`^${name},`) });
 const board = () => screen.getByRole("grid");
@@ -26,7 +27,11 @@ function fakeBot(...moves: string[]) {
 function start(bot: BotPolicy, game: Partial<Game> = {}) {
   const user = userEvent.setup();
   const view = render(
-    <Play createBot={() => bot} firstGame={{ playerColor: "w", moves: [], ...game }} />,
+    <Play
+      newSetup={() => SETUP}
+      createBot={() => bot}
+      firstGame={{ playerColor: "w", moves: [], ...game }}
+    />,
   );
   const click = async (...names: string[]) => {
     for (const name of names) await user.click(square(name));
@@ -152,7 +157,11 @@ test("BOARD-04: the bot moves once, without warnings, in React's strict mode", a
   const warn = vi.spyOn(console, "warn");
   render(
     <StrictMode>
-      <Play createBot={() => fakeBot("e2e4")} firstGame={{ playerColor: "b", moves: [] }} />
+      <Play
+        newSetup={() => SETUP}
+        createBot={() => fakeBot("e2e4")}
+        firstGame={{ playerColor: "b", moves: [] }}
+      />
     </StrictMode>,
   );
 
@@ -241,7 +250,9 @@ describe("the clock", () => {
   const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
   function startTimed(bot: BotPolicy, moves: Game["moves"] = []) {
-    render(<Play createBot={() => bot} firstGame={{ playerColor: "w", moves }} />);
+    render(
+      <Play newSetup={() => SETUP} createBot={() => bot} firstGame={{ playerColor: "w", moves }} />,
+    );
     // userEvent hangs on faked timers, so these are plain clicks.
     const move = (from: string, to: string) => {
       fireEvent.click(square(from));
@@ -386,7 +397,13 @@ describe("the clock", () => {
   test("CLOCK-09: a game opened in the background waits for you", async () => {
     vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
     const bot = fakeBot("e2e4");
-    render(<Play createBot={() => bot} firstGame={{ playerColor: "b", moves: [] }} />);
+    render(
+      <Play
+        newSetup={() => SETUP}
+        createBot={() => bot}
+        firstGame={{ playerColor: "b", moves: [] }}
+      />,
+    );
 
     await wait(10_000);
     expect(bot.chooseMove).not.toHaveBeenCalled();
