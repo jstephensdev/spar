@@ -34,6 +34,8 @@ test("FLOW-02, FLOW-07, FLOW-09, FLOW-15, REPLAY-10, A11Y-03: a whole game, from
 
   await enter(page, "button", "Replay");
   await expect(page).toHaveTitle("Replay · Spar");
+  // The keys work once the saved game has loaded, which is when its board appears.
+  await expect(page.getByRole("grid")).toBeVisible();
   await page.keyboard.press("End");
   await expect(page.locator('[data-square="h4"]')).toHaveAccessibleName("h4, black queen");
   await enter(page, "link", "Home");
