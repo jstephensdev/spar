@@ -183,3 +183,45 @@ test("BOT-12: a game can be deleted", async () => {
   expect(await games.getGame("a")).toBeUndefined();
   expect(await games.getInProgressGame()).toBeUndefined();
 });
+
+test("STORE-06: importing adds new games and skips stored ones", async () => {
+  const games = await open();
+  await games.saveGame(finished("a", 100));
+  await games.saveGame(unfinished("now"));
+
+  const result = await games.importGames([finished("a", 999), finished("b", 200)]);
+
+  expect(result).toEqual({ imported: 1, skipped: 1, removed: 0 });
+  expect(await games.getGame("a")).toEqual(finished("a", 100));
+  expect(ids(await games.listGames())).toEqual(["b", "a"]);
+  expect((await games.getInProgressGame())?.id).toBe("now");
+});
+
+test("STORE-12, STORE-14: an import past 1,000 keeps the newest, and counts the rest", async () => {
+  const games = await open();
+  await fill(games);
+
+  // One older than everything stored, and one newer.
+  const result = await games.importGames([finished("old", 0), finished("new", 2000)]);
+
+  expect(result).toEqual({ imported: 1, skipped: 0, removed: 2 });
+  expect(await games.listGames()).toHaveLength(1000);
+  expect(await games.getGame("new")).toBeDefined();
+  expect(await games.getGame("old")).toBeUndefined();
+  expect(await games.getGame("1")).toBeUndefined();
+});
+
+test("STORE-14: an unfinished game counts toward the 1,000 during an import", async () => {
+  const games = await open();
+  for (let number = 1; number <= 999; number++) {
+    await games.saveGame(finished(String(number), number));
+  }
+  await games.saveGame(unfinished("now"));
+
+  const result = await games.importGames([finished("new", 2000)]);
+
+  // So that finishing it removes nothing without a warning.
+  expect(result).toEqual({ imported: 1, skipped: 0, removed: 1 });
+  expect(await games.listGames()).toHaveLength(999);
+  expect(await games.getGame("1")).toBeUndefined();
+});

@@ -1,0 +1,34 @@
+.settings {
+  max-width: 40rem;
+}
+
+.settings h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.settings button,
+.settings input {
+  min-height: 2.75rem;
+  font: inherit;
+}
+
+.settings button {
+  padding: 0 1rem;
+}
+
+.settings label {
+  display: block;
+  font-weight: 600;
+}
+
+.settings input {
+  max-width: 100%;
+}

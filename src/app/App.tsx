@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { stockfishBot, type BotPolicy } from "../engine/botPolicy";
 import { ENGINE_URL, type EngineWorker } from "../engine/stockfish";
@@ -7,12 +8,16 @@ import { newGame } from "../game/newGame";
 import { resign } from "../game/playMove";
 import { fromRecord, toRecord, type GameRecord } from "../storage/gameRecord";
 import { openGameRepository, type Migration } from "../storage/gameRepository";
+import { MAX_FINISHED } from "../storage/importPlan";
 import { PastGames } from "../replay/PastGames";
 import { Replay } from "../replay/Replay";
+import { downloadBackup } from "./backupFiles";
 import { Home } from "./Home";
+import { LimitDialog } from "./LimitDialog";
 import { Play } from "./Play";
 import { LOAD_FAILED, saveProblem } from "./saving";
 import { createSessionHolder, newSession, resumeTurn, type Session } from "./session";
+import { Settings } from "./Settings";
 
 // A Worker has all of EngineWorker, but TypeScript types its events more narrowly.
 const stockfish = () => stockfishBot(new Worker(ENGINE_URL) as EngineWorker);
@@ -32,6 +37,8 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
   // What has gone wrong with storage, until a save succeeds (STORE-11).
   const [problem, setProblem] = useState<string>();
   const askedToPersist = useRef(false);
+  // A new game waiting to hear whether the oldest may be removed (STORE-13).
+  const [limit, setLimit] = useState<{ games: GameRecord[]; answer: (go: boolean) => void }>();
   const [repository] = useState(() => {
     const opening = openGameRepository({ factory, migrations, onBlocked: () => setBlocked(true) });
     // Each use of it reports its own failure.
@@ -82,8 +89,25 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
     navigate("/play");
   }
 
+  /** Whether to start another game, asking first if it will cost an old one. */
+  async function confirmNewGame() {
+    const games = await repository.then((games) => games.listGames()).catch(warnEmpty);
+    if (games.length < MAX_FINISHED) return true;
+    const opener = document.activeElement as HTMLElement | null;
+    return new Promise<boolean>((resolve) => {
+      const answer = (go: boolean) => {
+        // Close first: the button can't take focus while the dialog is open.
+        flushSync(() => setLimit(undefined));
+        if (!go) opener?.focus();
+        resolve(go);
+      };
+      setLimit({ games, answer });
+    });
+  }
+
   /** A new game, with the other color from the newest saved one (RULES-01). */
   async function startNewGame() {
+    if (!(await confirmNewGame())) return;
     const [previous] = await repository.then((games) => games.listGames()).catch(warnEmpty);
     const game = newGame(previous && { playerColor: previous.playerColor, moves: [] });
     play(newSession({ game, clock: newClock() }));
@@ -143,9 +167,11 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
               discard={discard}
               problem={problem}
               onReplay={(id) => navigate(`/games/${id}`)}
+              confirmNewGame={confirmNewGame}
             />
           }
         />
+        <Route path="/settings" element={<Settings repository={repository} />} />
         <Route
           path="/games"
           element={
@@ -165,6 +191,14 @@ export function App({ createBot = stockfish, factory, migrations }: AppProps) {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      {limit && (
+        <LimitDialog
+          warning="Spar keeps 1,000 games. Finishing this one will remove your oldest. Save a backup first to keep it."
+          onExport={() => downloadBackup(limit.games)}
+          onContinue={() => limit.answer(true)}
+          onCancel={() => limit.answer(false)}
+        />
+      )}
     </main>
   );
 }
@@ -176,10 +210,19 @@ type PlayScreenProps = {
   discard: (id: string) => void;
   problem?: string;
   onReplay: (id: string) => void;
+  confirmNewGame: () => Promise<boolean>;
 };
 
 /** Play with the game in hand, or Home if there isn't one (FLOW-09). */
-function PlayScreen({ createBot, session, save, discard, problem, onReplay }: PlayScreenProps) {
+function PlayScreen({
+  createBot,
+  session,
+  save,
+  discard,
+  problem,
+  onReplay,
+  confirmNewGame,
+}: PlayScreenProps) {
   const [start] = useState(() => {
     const held = session.get();
     if (!held) return undefined;
@@ -196,6 +239,7 @@ function PlayScreen({ createBot, session, save, discard, problem, onReplay }: Pl
       discard={discard}
       problem={problem}
       onReplay={onReplay}
+      confirmNewGame={confirmNewGame}
       onLeave={session.set}
     />
   );

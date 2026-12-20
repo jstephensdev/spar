@@ -33,6 +33,8 @@ type PlayProps = {
   problem?: string;
   /** Opens the replay of a finished game. */
   onReplay?: (id: string) => void;
+  /** Asks, if need be, before another game is started. */
+  confirmNewGame?: () => Promise<boolean>;
   /** Called on leaving Play, with the game if it's unfinished. */
   onLeave?: (session: Session | undefined) => void;
 };
@@ -46,6 +48,7 @@ export function Play({
   discard,
   problem,
   onReplay,
+  confirmNewGame,
   onLeave,
 }: PlayProps) {
   // The game and the player's clock, which change together with each move.
@@ -191,7 +194,8 @@ export function Play({
     return () => clearTimeout(soon);
   }, [game.playerColor, resumed]);
 
-  function startNewGame() {
+  async function startNewGame() {
+    if (confirmNewGame && !(await confirmNewGame())) return;
     // A new game gets a new engine, which knows nothing of the last one.
     bot.current?.quit();
     bot.current = undefined;
@@ -291,7 +295,7 @@ export function Play({
           <div className="game-over">
             {/* Already announced with the last move. */}
             <p>{describeOutcome(outcome, game.playerColor)}</p>
-            <button ref={newGameButton} type="button" onClick={startNewGame}>
+            <button ref={newGameButton} type="button" onClick={() => void startNewGame()}>
               New game
             </button>
             {onReplay && (

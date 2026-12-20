@@ -1,7 +1,5 @@
 import type { GameRecord } from "./gameRecord";
-
-/** Finished games kept (STORE-12). */
-const MAX_FINISHED = 1000;
+import { MAX_FINISHED, planImport, type ImportResult } from "./importPlan";
 
 export type GameRepository = {
   saveGame: (game: GameRecord) => Promise<void>;
@@ -10,6 +8,10 @@ export type GameRepository = {
   listGames: () => Promise<GameRecord[]>;
   getInProgressGame: () => Promise<GameRecord | undefined>;
   deleteGame: (id: string) => Promise<void>;
+  /** What importing these would do, without doing it. */
+  previewImport: (games: GameRecord[]) => Promise<ImportResult>;
+  /** Adds the games that aren't stored, all or nothing. */
+  importGames: (games: GameRecord[]) => Promise<ImportResult>;
   close: () => void;
 };
 
@@ -55,7 +57,27 @@ export async function openGameRepository({
   const games = (mode: IDBTransactionMode = "readonly") =>
     db.transaction("games", mode).objectStore("games");
 
+  /** Plans an import against what's in this store. */
+  async function plan(store: IDBObjectStore, incoming: GameRecord[]) {
+    const stored = result<GameRecord[]>(store.index("endedAt").getAll());
+    const current = result<GameRecord | undefined>(store.index("status").get("in-progress"));
+    // Both are asked for before either is awaited, to keep the transaction open.
+    return planImport(...(await Promise.all([stored, current])), incoming);
+  }
+
   return {
+    async previewImport(incoming) {
+      return (await plan(games(), incoming)).result;
+    },
+    async importGames(incoming) {
+      const store = games("readwrite");
+      const done = complete(store.transaction);
+      const { add, remove, result: counts } = await plan(store, incoming);
+      for (const game of remove) store.delete(game.id);
+      for (const game of add) store.put(game);
+      await done;
+      return counts;
+    },
     async saveGame(game) {
       // One transaction, so nothing can change between the checks and the write.
       // Only requests may be awaited inside it, or it commits early.

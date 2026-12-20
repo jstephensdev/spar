@@ -61,8 +61,9 @@ export function PastGames({
   }
 
   async function resignAndStartNew(record: GameRecord) {
-    if (await onResign(record)) await onNewGame();
-    else cancel();
+    const resigned = await onResign(record);
+    cancel();
+    if (resigned) await onNewGame();
   }
 
   return (
