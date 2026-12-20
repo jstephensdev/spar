@@ -42,39 +42,25 @@ Agreed on 2026-12-19. This is a temporary document: the last step deletes it. Wh
 
 | Package | Step | Note |
 |---|---|---|
-| `fake-indexeddb` 6.2.9 | 2 | Tests only |
-| `react-router` 8.5.5 | 3 | Adds its license to the credits page |
-| `vite-plugin-pwa` 2.0.0, with `workbox-build` and `workbox-window` | 15 | Adds Workbox's license to the credits page |
+| `fake-indexeddb` 6.2.9 | 1 | Tests only |
+| `react-router` 8.5.5 | 2 | Adds its license to the credits page |
+| `vite-plugin-pwa` 2.0.0, with `workbox-build` and `workbox-window` | 7 | Adds Workbox's license to the credits page |
 
 ## Steps
 
 Each is test-first, on its own branch from `main`, and ends with all tests passing. The end-to-end test grows with the steps.
 
-**Saving**
-1. **Game record.** Turn a game into what's stored (PGN with `[%clk]`, outcome, time left) and back again. Plain code, nothing on screen. (`STORE-02`)
-2. **Storage.** Save, find and list games in IndexedDB, with the 1,000 limit, the two-tab refusal and upgrades. (`STORE-03`, `04`, `09`, `10`, `12`, `15`)
-3. **Home.** Add the router and a Home screen with New game. The existing end-to-end tests start from Home. (`FLOW-03`; `A11Y-12`)
-4. **Save and resume.** Save after each move; Resume or Resign from Home; the Home link on Play; the color is remembered. (`STORE-01`, `02`; `FLOW-09`, `10`, `15`; `CLOCK-10`; `RULES-01`)
-5. **When saving goes wrong.** Persistent storage, failure and other-tab messages, and deleting a game the bot failed in. (`STORE-08`, `10`, `11`, `15`; `BOT-12`)
+Done: the game record, which turns a game into what's stored (PGN with `[%clk]`, outcome, time left) and back (`STORE-02`).
 
-**Replay**
-6. **Past games.** The list and its empty message. (`REPLAY-01`, `02`)
-7. **Watching a game.** The board from your side, step buttons and keys, the result, spoken moves. Stockfish isn't loaded. (`REPLAY-03`, `04`, `08`, `09`, `11`)
-8. **Move list, clock and layout.** Select a move to jump to it; highlight it; show the clock. (`REPLAY-05`, `06`, `07`; `RESP-06`)
-9. **Autoplay:** Play and Pause, one move a second. (`REPLAY-12`)
-10. **Replay button** at the end of a game. (`REPLAY-10`)
-
-**Backup**
-11. **Settings, export and import.** (`FLOW-11`; `STORE-05`, `06`, `16`)
-12. **PGN export.** (`STORE-07`)
-13. **The 1,000 limit's warnings**, for New game and import. (`STORE-13`, `14`)
-
-**Install and offline**
-14. **Icon and manifest.** (`PWA-01`)
-15. **Offline.** Service worker with the app, engine and credits pages cached; `netlify.toml`, with a test that its headers match `nginx.conf`. (`PWA-01`, `02`, `05`)
-16. **Update prompt.** (`PWA-03`)
-17. **Install suggestion.** It recommends exporting; on iPhone it gives the steps and says to import in the installed app. (`PWA-04`)
-18. **Finish.** A full game from New game to Replay, end to end; README; the manual checks (`A11Y-18`, `19`; `PWA-06`). Delete this plan.
+1. **Storage.** Save, find and list games in IndexedDB, with the 1,000 limit, the two-tab refusal and upgrades. Nothing on screen. (`STORE-03`, `04`, `09`, `10`, `12`, `15`)
+2. **Save and resume.** The router and a Home screen with New game; save after each move; Resume or Resign from Home; the Home link on Play; the color is remembered. The existing end-to-end tests start from Home. (`STORE-01`, `02`; `FLOW-03`, `09`, `10`, `15`; `CLOCK-10`; `RULES-01`; `A11Y-12`)
+3. **When saving goes wrong.** Persistent storage, failure and other-tab messages, and deleting a game the bot failed in. (`STORE-08`, `10`, `11`, `15`; `BOT-12`)
+4. **Past games and watching.** The list and its empty message; the board from your side, step buttons and keys, the result, spoken moves. Stockfish isn't loaded. (`REPLAY-01` to `04`, `08`, `09`, `11`)
+5. **Replay extras.** Select a move to jump to it; highlight it; show the clock; autoplay (Play and Pause, one move a second); the Replay button at the end of a game. (`REPLAY-05` to `07`, `10`, `12`; `RESP-06`)
+6. **Backup.** Settings with export and import, PGN export, and the 1,000-game warnings. (`FLOW-11`; `STORE-05` to `07`, `13`, `14`, `16`)
+7. **Offline.** Icon and manifest; a service worker with the app, engine and credits pages cached; `netlify.toml`, with a test that its headers match `nginx.conf`. (`PWA-01`, `02`, `05`)
+8. **Prompts.** The update prompt, and the install suggestion: it recommends exporting, and on iPhone gives the steps and says to import in the installed app. (`PWA-03`, `04`)
+9. **Finish.** A full game from New game to Replay, end to end; README; the manual checks (`A11Y-18`, `19`; `PWA-06`). Delete this plan.
 
 ## Spec changes
 
@@ -82,19 +68,12 @@ Make each with the step it affects. IDs are never reused.
 
 | Step | Spec | Change |
 |---|---|---|
-| 1 | [Storage](specs/storage.md) | `STORE-02`: ratings are `[M5]`. Data model: rating, mode and bot fields are optional until milestone 5; add the time left |
-| 2 | Storage | Add `STORE-15`: a second unfinished game, or reopening a finished one, is refused and the player told |
-| 3 | [App flow](specs/app-flow.md) | `FLOW-02`: Home, New game and Past games are `[M4]`, the rating `[M5]` |
-| 4 | App flow | Add `FLOW-15`: the Home link on Play, which pauses and saves. `FLOW-09`, `10`: what's shown, including after a reload |
-| 4 | Storage | `STORE-01`: saved from the player's first move |
-| 5 | [Adaptive bot](specs/adaptive-bot.md) | `BOT-12`: the saved game is deleted |
-| 6 | [Replay](specs/replay.md) | `REPLAY-01`: mode and ratings are `[M5]`; full moves. `REPLAY-02`: no longer proposed |
-| 7 | Replay | `REPLAY-04`: where the keys work. Add `REPLAY-11`: each step is announced |
-| 8 | Replay | `REPLAY-06`: 0:00 at the end of a game lost on time |
-| 9 | Replay | Add `REPLAY-12`: autoplay |
-| 10 | Replay, App flow | `REPLAY-10` and `FLOW-07`: the button is "Replay". Until milestone 5 it's on the end-of-game message |
-| 11 | Storage | `STORE-05`: finished games only; the profile is `[M5]`. Add `STORE-16`: a bad file imports nothing and says why. "Deleting games by hand" is no longer proposed |
-| 13 | Storage | `STORE-13`, `14`: no longer proposed; `14` reports how many weren't kept |
-| 16 | [PWA](specs/pwa.md) | `PWA-03`: hidden while a game is unfinished |
-| 17 | PWA | `PWA-04`: no longer proposed; iPhone wording |
-| 18 | [Design](../DESIGN.md), README, CLAUDE.md | Milestone 4 done |
+| 1 | [Storage](specs/storage.md) | Add `STORE-15`: a second unfinished game, or reopening a finished one, is refused and the player told. The profile is `[M5]` |
+| 2 | [App flow](specs/app-flow.md) | `FLOW-02`: Home, New game and Past games are `[M4]`, the rating `[M5]`. Add `FLOW-15`: the Home link on Play, which pauses and saves. `FLOW-09`, `10`: what's shown, including after a reload |
+| 2 | Storage | `STORE-01`: saved from the player's first move |
+| 3 | [Adaptive bot](specs/adaptive-bot.md) | `BOT-12`: the saved game is deleted |
+| 4 | [Replay](specs/replay.md) | `REPLAY-01`: mode and ratings are `[M5]`; full moves. `REPLAY-02`: no longer proposed. `REPLAY-04`: where the keys work. Add `REPLAY-11`: each step is announced |
+| 5 | Replay, App flow | `REPLAY-06`: 0:00 at the end of a game lost on time. `REPLAY-10` and `FLOW-07`: the button is "Replay"; until milestone 5 it's on the end-of-game message. Add `REPLAY-12`: autoplay |
+| 6 | Storage | `STORE-05`: finished games only. Add `STORE-16`: a bad file imports nothing and says why. `STORE-13`, `14` and "Deleting games by hand" are no longer proposed; `14` reports how many weren't kept |
+| 8 | [PWA](specs/pwa.md) | `PWA-03`: hidden while a game is unfinished. `PWA-04`: no longer proposed; iPhone wording |
+| 9 | [Design](../DESIGN.md), README, CLAUDE.md | Milestone 4 done |
