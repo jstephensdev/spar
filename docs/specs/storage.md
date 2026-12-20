@@ -6,7 +6,7 @@ Keep the player's games and profile in the browser, with a way to back them up.
 
 ## Acceptance criteria
 - **STORE-01** A game in progress is saved after every move.
-- **STORE-02** A finished game is saved with its outcome, end time, ratings and full move record.
+- **STORE-02** A finished game is saved with its outcome, end time and full move record, and with its ratings `[M5]`.
 - **STORE-03** At most one game is in progress at a time.
 - **STORE-04** Finished games can be listed newest first.
 - **STORE-05** The player can export all stored games and their profile as one JSON file.
@@ -28,10 +28,10 @@ Deleting games by hand _(proposed)_; syncing across devices.
 
   ```ts
   interface GameRepository {
-    saveGame(game: Game): Promise<void>;
-    getGame(id: string): Promise<Game | undefined>;
+    saveGame(game: GameRecord): Promise<void>;
+    getGame(id: string): Promise<GameRecord | undefined>;
     listGames(opts?: { limit?: number; before?: number }): Promise<GameSummary[]>;
-    getInProgressGame(): Promise<Game | undefined>;
+    getInProgressGame(): Promise<GameRecord | undefined>;
     getProfile(): Promise<PlayerProfile | undefined>;
     saveProfile(profile: PlayerProfile): Promise<void>;
     exportAll(): Promise<Blob>;
@@ -48,21 +48,23 @@ Deleting games by hand _(proposed)_; syncing across devices.
     id: string;                 // uuid
     startedAt: number;          // epoch ms
     playerColor: Color;
-    mode: Mode;
     timeControl: { initialMs: number; incrementMs: number };  // 900000, 0
-    playerRatingBefore: number;
-    playerRdBefore: number;
-    botTargetRating: number;
-    botRating: number;
-    botRd: number;
-    botPolicyId: string;
-    seed: number;
-    pgn: string;                // moves with [%clk h:mm:ss]
+    pgn: string;                // moves, yours with [%clk h:mm:ss] rounded up
+    clockLeftMs: number;        // your exact time left
+    // All from milestone 5, so earlier games don't have them.
+    mode?: Mode;
+    playerRatingBefore?: number;
+    playerRdBefore?: number;
+    botTargetRating?: number;
+    botRating?: number;
+    botRd?: number;
+    botPolicyId?: string;
+    seed?: number;
   }
 
-  type Game =
+  type GameRecord =
     | (GameBase & { status: "in-progress" })
-    | (GameBase & { status: "finished"; endedAt: number; outcome: Outcome; playerRatingAfter: number });
+    | (GameBase & { status: "finished"; endedAt: number; outcome: Outcome; playerRatingAfter?: number });
 
   interface PlayerProfile {
     rating: number;
