@@ -5,7 +5,7 @@ test("FLOW-05, RATING-03: a game counts toward your rating", async ({ page }) =>
   await openGame(page);
   await page.getByRole("button", { name: "Resign", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Resign" }).click();
-  await page.getByRole("link", { name: "Home" }).click();
+  await page.getByRole("link", { name: "Spar" }).click();
 
   const rating = page.getByText(/^Rating: \d+/);
   await expect(rating).toBeVisible();

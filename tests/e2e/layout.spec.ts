@@ -112,7 +112,7 @@ test("RESP-03, RESP-11: on a wide screen the bot, board and panel are in a row, 
 test("RESP-11: Home's card is in the middle of a wide window", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await openGame(page, { botMoves: [] });
-  await page.getByRole("link", { name: "Home" }).click();
+  await page.getByRole("link", { name: "Spar" }).click();
 
   const card = (await page.locator(".home").boundingBox())!;
   expect(Math.abs(card.x + card.width / 2 - 1280 / 2)).toBeLessThanOrEqual(1);

@@ -248,9 +248,8 @@ export function App({ createBot = stockfish, factory, migrations, pwa = noPwa }:
   return (
     <main>
       <header>
-        <h1>Spar</h1>
-        {/* Welcome has none, as Home would only send you back (FLOW-15). */}
-        {!atHome && pathname !== "/welcome" && <Link to="/">Home</Link>}
+        {/* Welcome and Home have no link, as it would only send you back (FLOW-15). */}
+        <h1>{atHome || pathname === "/welcome" ? "Spar" : <Link to="/">Spar</Link>}</h1>
         {/* A new tab, so that reading it doesn't lose the game. */}
         <a href="/credits.html" target="_blank" rel="noopener">
           Credits and licenses <span className="visually-hidden">(opens in a new tab)</span>

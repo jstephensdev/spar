@@ -43,7 +43,7 @@ function open(bot: BotPolicy = fakeBot()) {
     await user.click(square(from));
     await user.click(square(to));
   };
-  const goHome = async () => user.click(screen.getByRole("link", { name: "Home" }));
+  const goHome = async () => user.click(screen.getByRole("link", { name: "Spar" }));
   const confirmResign = async () =>
     user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Resign" }));
   const resign = async () => {

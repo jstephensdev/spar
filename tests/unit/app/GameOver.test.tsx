@@ -210,7 +210,7 @@ test("FLOW-04, FLOW-05: a chosen difficulty is remembered", async () => {
 
   expect(screen.getByRole("radio", { name: /^Challenge/ })).toBeChecked();
   await vi.waitFor(async () => expect((await storedProfile()).mode).toBe("challenge"));
-  await follow("Home");
+  await follow("Spar");
   expect(await screen.findByText("Difficulty: Challenge")).toBeInTheDocument();
 });
 
@@ -224,10 +224,10 @@ test("FLOW-12: a difficulty changed during a game applies from the next one", as
     { timeout: 2000 },
   );
 
-  await follow("Home");
+  await follow("Spar");
   await follow("Settings");
   await choose(/^Challenge/);
-  await follow("Home");
+  await follow("Spar");
   await press("Resume");
   await vi.waitFor(() => expect(screen.getByRole("grid")).not.toHaveAttribute("aria-readonly"), {
     timeout: 2000,
@@ -258,6 +258,6 @@ test("STORE-11: a difficulty that can't be saved lasts for the visit, and you're
   await choose(/^Challenge/);
 
   expect(await screen.findByText("Your difficulty couldn't be saved.")).toBeInTheDocument();
-  await follow("Home");
+  await follow("Spar");
   expect(await screen.findByText("Difficulty: Challenge")).toBeInTheDocument();
 });

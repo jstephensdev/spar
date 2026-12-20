@@ -239,7 +239,7 @@ test("REPLAY-13: a game that isn't stored says so", async () => {
   expect(screen.queryByRole("grid")).not.toBeInTheDocument();
 });
 
-test("FLOW-15, A11Y-12: each new screen has a Home link, title and heading", async () => {
+test("FLOW-15, A11Y-12: each new screen has a title linking Home, title and heading", async () => {
   await store(turnAfter("w", ...FOOLS_MATE), "mate");
   const { user } = open("/games");
   expect(await screen.findByRole("heading", { level: 2, name: "Past games" })).toBeInTheDocument();
@@ -249,7 +249,7 @@ test("FLOW-15, A11Y-12: each new screen has a Home link, title and heading", asy
   expect(await screen.findByRole("heading", { level: 2, name: "Replay" })).toBeInTheDocument();
   expect(document.title).toBe("Replay · Spar");
 
-  await user.click(screen.getByRole("link", { name: "Home" }));
+  await user.click(screen.getByRole("link", { name: "Spar" }));
   expect(await screen.findByRole("button", { name: "New game" })).toBeInTheDocument();
 });
 
