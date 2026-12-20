@@ -7,7 +7,13 @@ function everyTenth(redraw: () => void) {
   return () => clearInterval(timer);
 }
 
-export function PlayerClock({ clock }: { clock: Clock }) {
+type PlayerClockProps = {
+  clock: Clock;
+  /** In replay, where the time is history and needs no warning. */
+  silent?: boolean;
+};
+
+export function PlayerClock({ clock, silent }: PlayerClockProps) {
   // React redraws only when one of these changes.
   const left = () => timeLeft(clock, performance.now());
   const time = useSyncExternalStore(everyTenth, () => formatTime(left()));
@@ -21,9 +27,11 @@ export function PlayerClock({ clock }: { clock: Clock }) {
         <span role="timer">{time}</span>
       </p>
       {/* Its text changes only at each mark, so it's read out once (A11Y-11). */}
-      <p className="visually-hidden" aria-live="polite" data-testid="clock-warning">
-        {warning}
-      </p>
+      {!silent && (
+        <p className="visually-hidden" aria-live="polite" data-testid="clock-warning">
+          {warning}
+        </p>
+      )}
     </>
   );
 }

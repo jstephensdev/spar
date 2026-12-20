@@ -31,12 +31,23 @@ type PlayProps = {
   discard?: (id: string) => void;
   /** What has gone wrong with storage. */
   problem?: string;
+  /** Opens the replay of a finished game. */
+  onReplay?: (id: string) => void;
   /** Called on leaving Play, with the game if it's unfinished. */
   onLeave?: (session: Session | undefined) => void;
 };
 
 /** A game against the bot. */
-export function Play({ createBot, start, firstGame, save, discard, problem, onLeave }: PlayProps) {
+export function Play({
+  createBot,
+  start,
+  firstGame,
+  save,
+  discard,
+  problem,
+  onReplay,
+  onLeave,
+}: PlayProps) {
   // The game and the player's clock, which change together with each move.
   const [{ game, clock }, setTurn] = useState(
     () => start?.turn ?? { game: firstGame ?? newGame(), clock: newClock() },
@@ -283,6 +294,11 @@ export function Play({ createBot, start, firstGame, save, discard, problem, onLe
             <button ref={newGameButton} type="button" onClick={startNewGame}>
               New game
             </button>
+            {onReplay && (
+              <button type="button" onClick={() => onReplay(stored.id)}>
+                Replay
+              </button>
+            )}
           </div>
         )}
         <MoveInput

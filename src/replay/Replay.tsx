@@ -2,10 +2,12 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { Link, useParams } from "react-router";
 import robot from "../app/robot.svg";
 import { MoveList } from "../app/MoveList";
+import { PlayerClock } from "../app/PlayerClock";
 import { Board } from "../board/Board";
 import { describeMove } from "../game/describeMove";
 import { describeOutcome } from "../game/describeOutcome";
 import { replay } from "../game/rules";
+import type { Game } from "../game/newGame";
 import { fromRecord, type GameRecord } from "../storage/gameRecord";
 import type { GameRepository } from "../storage/gameRepository";
 import "../app/Play.css";
@@ -77,10 +79,10 @@ function Steps({ record }: { record: Finished }) {
   const [at, setAt] = useState(0);
   const [announcement, setAnnouncement] = useState("");
   const end = history.length;
+  const [playing, setPlaying] = useState(false);
   const chess = replay(game.moves.slice(0, at));
 
-  function goTo(next: number) {
-    if (next < 0 || next > end || next === at) return;
+  function show(next: number) {
     setAt(next);
     const move = history[next - 1];
     setAnnouncement(
@@ -89,6 +91,29 @@ function Steps({ record }: { record: Finished }) {
         : "Start of the game.",
     );
   }
+
+  /** A step taken by hand, which stops the autoplay. */
+  function goTo(next: number) {
+    setPlaying(false);
+    if (next >= 0 && next <= end && next !== at) show(next);
+  }
+
+  function togglePlay() {
+    if (playing) return setPlaying(false);
+    if (at === end) show(0);
+    setPlaying(true);
+  }
+
+  // A move a second, until the end (REPLAY-12).
+  const advance = useEffectEvent(() => {
+    show(at + 1);
+    if (at + 1 === end) setPlaying(false);
+  });
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(advance, 1000);
+    return () => clearTimeout(timer);
+  }, [playing, at]);
 
   const handleKey = useEffectEvent((event: KeyboardEvent) => {
     const step = KEYS[event.key];
@@ -126,6 +151,7 @@ function Steps({ record }: { record: Finished }) {
           orientation={game.playerColor}
           legalMoves={[]}
           inputEnabled={false}
+          lastMove={history[at - 1]}
           checkSquare={
             chess.inCheck() ? chess.findPiece({ type: "k", color: chess.turn() })[0] : undefined
           }
@@ -133,10 +159,14 @@ function Steps({ record }: { record: Finished }) {
         />
       </div>
       <div className="panel">
-        <MoveList moves={history.map((move) => move.san)} />
+        <PlayerClock clock={{ leftMs: timeLeftAt(record, game, at, end), moved: false }} silent />
+        <MoveList moves={history.map((move) => move.san)} shown={at} onSelect={goTo} />
         <div className="steps">
           {button("Start", 0)}
           {button("Previous move", at - 1)}
+          <button type="button" onClick={togglePlay} disabled={end === 0}>
+            {playing ? "Pause" : "Play"}
+          </button>
           {button("Next move", at + 1)}
           {button("End", end)}
         </div>
@@ -147,4 +177,13 @@ function Steps({ record }: { record: Finished }) {
       </div>
     </div>
   );
+}
+
+/** The player's time as recorded by this point in the game (REPLAY-06). */
+function timeLeftAt(record: Finished, game: Game, at: number, end: number) {
+  if (at === end && record.outcome.reason === "timeout") return 0;
+  const recorded = game.moves
+    .slice(0, at)
+    .flatMap((move) => (typeof move !== "string" && move.leftMs !== undefined ? move.leftMs : []));
+  return recorded.at(-1) ?? record.timeControl.initialMs;
 }

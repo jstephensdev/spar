@@ -11,7 +11,7 @@ The screens of Spar and how the player moves between them.
 - **FLOW-04** Settings lets the player choose the difficulty: Warm-up, Spar or Challenge, each with a short description, such as "Spar: a bit stronger than you". `[M5]`
 - **FLOW-05** Until the player chooses a difficulty, it's Warm-up while the rating is provisional and Spar after that. A chosen difficulty stays until the player changes it. `[M5]`
 - **FLOW-06** Play shows the board, the player's clock, the move list and a Resign button. `[M3]`
-- **FLOW-07** Game over shows the result, how the game ended and the rating change, with Review game and New game. `[M5]`
+- **FLOW-07** Game over shows the result, how the game ended and the rating change, with Replay and New game. `[M5]`
 - **FLOW-08** On Home and Game over, the current difficulty is shown next to New game. `[M5]`
 - **FLOW-09** If a game is in progress when Spar launches or is reloaded, at any address, Home offers to resume or resign it. Resigning asks first, as in [RULES-08](game-rules.md), and counts as a loss. With no game to play, `/play` goes to Home. `[M4]`
 - **FLOW-10** Choosing New game while a game is in progress first asks: Resume, Resign (which then starts the new game) or Cancel. `[M4]`

@@ -30,3 +30,55 @@ test("REPLAY-01, REPLAY-03, REPLAY-04, A11Y-01, RESP-01: a finished game can be 
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await noSidewaysScroll(page)).toBe(true);
 });
+
+/** Resigns at once, and opens the replay of that game. */
+async function openReplay(page: Page) {
+  await openGame(page, { botMoves: [] });
+  await page.getByRole("button", { name: "Resign", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Resign" }).click();
+  await page.getByRole("button", { name: "Replay" }).click();
+  await expect(page).toHaveTitle("Replay · Spar");
+}
+
+async function layout(page: Page) {
+  const boxOf = async (selector: string) => (await page.locator(selector).boundingBox())!;
+  return {
+    board: await boxOf('[role="grid"]'),
+    clock: await boxOf(".player-clock"),
+    moves: await boxOf(".move-list"),
+    steps: await boxOf(".steps"),
+  };
+}
+
+const bottom = (box: { y: number; height: number }) => box.y + box.height;
+
+for (const [width, height] of [
+  [1280, 720],
+  [844, 390],
+  [390, 664],
+  [320, 568],
+] as const) {
+  test(`RESP-06, A11Y-07: Replay is laid out like Play at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openReplay(page);
+
+    const { board, clock, moves, steps } = await layout(page);
+
+    await expect(page.getByRole("grid")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("timer")).toBeInViewport({ ratio: 1 });
+    expect(await noSidewaysScroll(page)).toBe(true);
+    if (width > height) {
+      for (const part of [clock, moves, steps]) {
+        expect(part.x).toBeGreaterThanOrEqual(board.x + board.width);
+      }
+    } else {
+      expect(clock.y).toBeGreaterThanOrEqual(bottom(board));
+    }
+    expect(moves.y).toBeGreaterThanOrEqual(bottom(clock));
+    expect(steps.y).toBeGreaterThanOrEqual(bottom(moves));
+    for (const button of await page.locator(".steps button").all()) {
+      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+    }
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+}
