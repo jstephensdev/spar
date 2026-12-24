@@ -83,3 +83,59 @@ for (const [width, height] of [
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }
+
+/** Copies the one finished game until there are `count` of them. */
+async function multiplyGame(page: Page, count: number) {
+  await page.evaluate(
+    (count) =>
+      new Promise<void>((resolve, reject) => {
+        const opening = indexedDB.open("spar");
+        opening.onerror = () => reject(opening.error);
+        opening.onsuccess = () => {
+          const database = opening.result;
+          const transaction = database.transaction("games", "readwrite");
+          const games = transaction.objectStore("games");
+          games.getAll().onsuccess = (event) => {
+            const [game] = (event.target as IDBRequest).result;
+            for (let number = 1; number < count; number++) {
+              games.add({ ...game, id: `copy-${number}`, endedAt: game.endedAt - number * 60_000 });
+            }
+          };
+          transaction.oncomplete = () => {
+            database.close();
+            resolve();
+          };
+          transaction.onerror = () => reject(transaction.error);
+        };
+      }),
+    count,
+  );
+}
+
+for (const [width, height] of [
+  [1280, 720],
+  [320, 568],
+] as const) {
+  test(`REPLAY-15, REPLAY-16, A11Y-01, RESP-01: a long list at ${width}×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openReplay(page);
+    await multiplyGame(page, 130);
+    await page.goto("/games?page=4");
+
+    await expect(page.getByRole("status")).toHaveText("Page 4 of 7 · 130 games");
+    const numbers = page.getByRole("link", { name: "Page 3", exact: true });
+    await expect(numbers).toBeVisible({ visible: width >= 600 });
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await noSidewaysScroll(page)).toBe(true);
+
+    await page.getByRole("link", { name: "Next" }).press("Enter");
+    await expect(page.getByRole("heading", { name: "Past games" })).toBeFocused();
+
+    await page.getByRole("combobox", { name: "Result" }).selectOption("Won");
+    await expect(page.getByRole("status")).toHaveText("No games match these filters.");
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await noSidewaysScroll(page)).toBe(true);
+  });
+}
