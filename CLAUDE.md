@@ -2,7 +2,7 @@
 
 A local-only web app for playing 15+0 chess games against an adaptive bot, with replay of saved games. TypeScript, React and Vite; chess.js for rules; Stockfish (WebAssembly) in a Web Worker; plain IndexedDB.
 
-**Current milestone: 6 (Polish and deploy).** Update this line at the start of each milestone.
+**Status: version 1 is live, and all six milestones are done.** Work is now testing and small improvements: see the [roadmap](README.md#roadmap). Update this line if a new milestone starts.
 
 ## Where things are
 - [DESIGN.md](DESIGN.md): goals, key decisions, milestones
@@ -11,7 +11,7 @@ A local-only web app for playing 15+0 chess games against an adaptive bot, with 
 - [docs/engineering.md](docs/engineering.md): folder layout, testing, Docker, deployment
 
 ## How to work
-- Work from the spec for the current milestone. Read it, and the standards, before starting.
+- Work from the spec for the feature being changed. Read it, and the standards, before starting.
 - Follow TDD (see [Test-driven development](docs/engineering.md#test-driven-development)). Write the failing test first, run it and show it failing, then write the code that makes it pass. Don't change a test to make it pass unless the spec changed.
 - Every test name starts with the criterion IDs it covers: `test("BOARD-04: …")`.
 - If behavior changes, update the spec in the same change. Keep each fact in one place.

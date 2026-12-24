@@ -6,7 +6,7 @@ Spar is a web app for playing 15-minute chess games against a bot that adapts to
 
 [Play Spar](https://chess-spar.netlify.app/)
 
-> **Status:** in early development. See the [roadmap](#roadmap) for progress.
+> **Status:** version 1 is live. Testing and small improvements continue. See the [roadmap](#roadmap).
 
 ---
 
@@ -27,7 +27,8 @@ A good sparring partner doesn't let you win every game, and doesn't crush you ei
 
 - **15-minute games:** a 15+0 clock, with every way a game can end handled correctly.
 - **Glicko-2 rating:** moves quickly while Spar is still learning your level, then settles.
-- **Game history and replay:** your latest 1,000 games are saved, and you can step through any of them with your clock as it stood at each move.
+- **Game history:** your latest 1,000 games are saved and grouped by month, 20 to a page. Filter them by result, difficulty or your color.
+- **Replay:** step through any saved game, or play it back, with your clock as it stood at each move.
 - **Accessible:** built to WCAG 2.2 AA. Play with a mouse, the keyboard, or a screen reader, or type your moves in algebraic notation.
 - **Mobile-friendly:** a responsive layout from small phones to desktops, with tap-to-move on touch screens.
 - **Installable and offline:** add Spar to your home screen and play without a connection.
@@ -66,12 +67,27 @@ Each feature's behavior is written as numbered acceptance criteria, and tests na
 
 ## Roadmap
 
-- [x] **1. Board and pieces:** a hand-built board with legal moves and promotion (still to try on a real phone, after the first deploy)
-- [x] **2. Bot opponent:** play a full game against Stockfish (still to try on a real phone, after the first deploy)
-- [x] **3. Clock and game endings:** 15+0 games that end correctly every way they can (still to try on a real phone, after the first deploy)
-- [x] **4. Save and replay:** game history, replay view, backups, install and offline play (still to try on a real phone, after the first deploy)
-- [x] **5. Adaptive bot:** Glicko-2, difficulty modes and a calibrated, weakened bot (still to try on a real phone, after the first deploy)
+Version 1 is complete:
+
+- [x] **1. Board and pieces:** a hand-built board with legal moves and promotion
+- [x] **2. Bot opponent:** play a full game against Stockfish
+- [x] **3. Clock and game endings:** 15+0 games that end correctly every way they can
+- [x] **4. Save and replay:** game history, replay view, backups, install and offline play
+- [x] **5. Adaptive bot:** Glicko-2, difficulty modes and a calibrated, weakened bot
 - [x] **6. Polish and deploy:** live demo
+
+Next:
+
+- [ ] **Small improvements** from continued testing, like the pages and filters added to Past games
+- [ ] **Fix the 2200 level:** it plays about 150 points too strong. The other 12 levels measured within about 100 points of their ratings (see the [known issue](docs/specs/adaptive-bot.md))
+- [ ] **Compare with real play:** check that players' scores match the expected ones for each mode
+
+Bigger possibilities are in [Later ideas](DESIGN.md#later-ideas).
+
+## Articles
+
+- [Spar: A Weekend Challenge](https://dev.to/jstephensdev/spar-a-weekend-challenge-1ipj): how it was planned and built
+- [Calibrating Spar's bot](https://dev.to/jstephensdev/calibrating-spars-bot-1mi9): how the bot's strength was measured and corrected
 
 ## Getting started
 
