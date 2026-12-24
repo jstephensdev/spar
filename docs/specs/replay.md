@@ -5,7 +5,7 @@ Milestone 4 · Prefix `REPLAY`
 Browse past games and step through any of them, with the clocks as they stood at each move.
 
 ## Acceptance criteria
-- **REPLAY-01** Past games lists every stored finished game ([STORE-12](storage.md)), newest first, with the date, result, how it ended, the player's color and number of full moves, and with its difficulty and both ratings, yours from before the game and the bot's: "Spar · You 1200, bot 1275". Replay itself doesn't add them.
+- **REPLAY-01** Past games lists every stored finished game ([STORE-12](storage.md)), newest first, with the date, result, how it ended, the player's color and number of full moves, and with its difficulty and both ratings, yours from before the game and the bot's: "Spar · You 1200, bot 1275". Replay itself doesn't add them. All can be reached through the pages (`REPLAY-15`).
 - **REPLAY-02** With no finished games, Past games shows a short message and a New game button.
 - **REPLAY-03** Opening a game shows it at the starting position with the full move list.
 - **REPLAY-04** Buttons and the ← and → keys step one move; buttons and the Home and End keys jump to the start and end. The keys do nothing while the board or a text box has focus, or with a modifier key held.
@@ -18,6 +18,9 @@ Browse past games and step through any of them, with the clocks as they stood at
 - **REPLAY-11** Each step is announced: the move that led to the shown position, as during play, or "Start of the game."
 - **REPLAY-12** A Play button steps through the game at one move a second, and reads Pause while it does. It stops at the end. Stepping by hand pauses it. At the end, Play starts again from the beginning.
 - **REPLAY-13** At an address for a game that isn't stored, or isn't finished, a message says so, with a link to Past games.
+- **REPLAY-14** Each past game is a row that leads with Won, Lost or Draw, marked by a word, a symbol and a color, then how it ended and the date, with the other details on a second line. Rows are grouped under a heading for each month.
+- **REPLAY-15** Past games shows 20 games to a page. With more, it says which page this is and how many games there are, and links to the First, Previous, Next and Last pages that apply; wider than 600 CSS pixels, also to page numbers: the first, the last, this one and its neighbors. The page is in the address, so Back from a replay returns to it. A page that doesn't exist shows the nearest one that does. Following a page link moves focus to the heading.
+- **REPLAY-16** Past games can be filtered by result (Won, Lost, Draw), difficulty and your color, together. It says how many games match, or that none do, and Clear filters shows them all again. The filters are in the address with the page, and changing one goes back to page 1.
 
 ## Out of scope
 Engine analysis, exploring alternative moves, deleting games by hand.

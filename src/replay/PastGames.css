@@ -19,11 +19,155 @@
   list-style: none;
 }
 
-.past-games li {
+.past-games .filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.past-games label {
+  display: grid;
+  flex: 1 1 7rem;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.past-games select {
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 2px solid var(--coral);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--ink);
+  /* 16px, so that iPhones don't zoom in on it. */
+  font: inherit;
+  font-size: 1rem;
+}
+
+.past-games .count {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.past-games h3 {
+  margin: 1rem 0 0.25rem;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+.past-games li li {
   border-top: 2px solid var(--edge);
 }
 
+/* The result, then how and when; the other details underneath. */
 .past-games li a {
-  display: block;
+  display: grid;
+  grid-template-columns: 4.75rem 1fr auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
   padding: 0.75rem 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.past-games li a:hover {
+  background: #fff0e4;
+}
+
+/* A word and a symbol say it too, so color isn't the only signal (A11Y-14). */
+.past-games .result {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0;
+  border: 2px solid currentcolor;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.past-games .won {
+  color: #1e5b2a;
+  background: #e6f4e6;
+}
+
+.past-games .lost {
+  color: #7a0000;
+  background: #fde8e4;
+}
+
+.past-games .draw {
+  color: var(--ink);
+  background: var(--butter);
+}
+
+.past-games .how {
+  font-weight: 700;
+}
+
+.past-games .date {
+  font-size: 0.875rem;
+}
+
+.past-games .details {
+  grid-column: 2 / -1;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+/* On a narrow phone, the date goes under how the game ended. */
+@media (max-width: 479px) {
+  .past-games li a {
+    grid-template-columns: 4.75rem 1fr;
+  }
+
+  .past-games .date {
+    grid-column: 2;
+  }
+
+  /* Under the badge too, to have the whole width. */
+  .past-games .details {
+    grid-column: 1 / -1;
+  }
+}
+
+.past-games .pages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.past-games .pages a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  box-sizing: border-box;
+  border: 2px solid var(--edge);
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.past-games .pages a[aria-current="page"] {
+  border-color: var(--coral);
+  background: var(--coral);
+  color: #fff;
+}
+
+/* A phone has room for the words, not the numbers too. */
+@media (max-width: 599px) {
+  .past-games .pages .number,
+  .past-games .pages .gap {
+    display: none;
+  }
 }

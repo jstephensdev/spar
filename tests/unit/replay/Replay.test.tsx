@@ -106,6 +106,139 @@ test("REPLAY-01: each past game shows its difficulty and both ratings, which Rep
   expect(screen.queryByText(/bot 1275/)).not.toBeInTheDocument();
 });
 
+test("REPLAY-14: each row leads with who won, under a heading for its month", async () => {
+  await store(resign(turnAfter("w", "e2e4"), 0), "lost", Date.UTC(2026, 10, 15, 12));
+  await store(turnAfter("b", ...FOOLS_MATE), "won", day(4));
+  await store(turnAfter("w", ...FOOLS_MATE), "lost-too", day(5));
+  open("/games");
+
+  const games = await rows();
+  expect(games.map((game) => game.textContent?.match(/^\W*(Won|Lost|Draw)/)?.[1])).toEqual([
+    "Lost",
+    "Won",
+    "Lost",
+  ]);
+  const month = (date: number) =>
+    new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(date);
+  expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+    month(day(5)),
+    month(Date.UTC(2026, 10, 15, 12)),
+  ]);
+  const december = screen.getByRole("list", { name: month(day(5)) });
+  expect(within(december).getAllByRole("link")).toHaveLength(2);
+});
+
+/** Games "g1" (the oldest) to "g<count>", each ended a minute after the one before. */
+async function storeMany(count: number) {
+  for (let number = 1; number <= count; number++) {
+    await store(resign(turnAfter("w", "e2e4"), 0), `g${number}`, day(1) + number * 60_000);
+  }
+}
+const addresses = async () => (await rows()).map((row) => row.getAttribute("href"));
+const newestFirst = (from: number, to: number) =>
+  Array.from({ length: from - to + 1 }, (_, index) => `/games/g${from - index}`);
+const pages = () => screen.getByRole("navigation", { name: "Pages" });
+const pageLink = (name: string) => within(pages()).getByRole("link", { name });
+
+test("REPLAY-15: 20 games fit on one page, with no page links", async () => {
+  await storeMany(20);
+  open("/games");
+
+  expect(await rows()).toHaveLength(20);
+  expect(screen.queryByRole("navigation", { name: "Pages" })).not.toBeInTheDocument();
+});
+
+test("REPLAY-15: more are split into pages, and focus moves to the heading", async () => {
+  await storeMany(45);
+  const { user } = open("/games");
+
+  expect(await addresses()).toEqual(newestFirst(45, 26));
+  expect(screen.getByText("Page 1 of 3 · 45 games")).toBeInTheDocument();
+  expect(within(pages()).queryByRole("link", { name: "Previous" })).not.toBeInTheDocument();
+
+  await user.click(pageLink("Next"));
+  expect(await addresses()).toEqual(newestFirst(25, 6));
+  expect(screen.getByRole("heading", { name: "Past games" })).toHaveFocus();
+  expect(pageLink("Page 2")).toHaveAttribute("aria-current", "page");
+
+  await user.click(pageLink("Last"));
+  expect(await addresses()).toEqual(newestFirst(5, 1));
+  expect(within(pages()).queryByRole("link", { name: "Next" })).not.toBeInTheDocument();
+
+  await user.click(pageLink("Previous"));
+  expect(await addresses()).toEqual(newestFirst(25, 6));
+  await user.click(pageLink("First"));
+  expect(await addresses()).toEqual(newestFirst(45, 26));
+});
+
+test.each([
+  ["99", 2],
+  ["0", 1],
+  ["-3", 1],
+  ["two", 1],
+])("REPLAY-15: ?page=%s shows page %i", async (asked, shown) => {
+  await storeMany(21);
+  open(`/games?page=${asked}`);
+
+  expect(await screen.findByText(`Page ${shown} of 2 · 21 games`)).toBeInTheDocument();
+});
+
+const choose = async (user: ReturnType<typeof userEvent.setup>, label: string, option: string) =>
+  user.selectOptions(await screen.findByRole("combobox", { name: label }), option);
+
+async function storeMixed() {
+  const spar = { ...SETUP, mode: "spar" as const };
+  await store(turnAfter("w", ...FOOLS_MATE), "lost-white", day(1));
+  await store(turnAfter("b", ...FOOLS_MATE), "won-black", day(2));
+  const games = await openGameRepository({ factory });
+  const turn = resign(turnAfter("w", "e2e4"), 0);
+  await games.saveGame(toRecord(turn, { id: "spar", startedAt: 0, savedAt: day(3), ...spar }, 0));
+  games.close();
+}
+
+test("REPLAY-16: the filters narrow the list, together, and can be cleared", async () => {
+  await storeMixed();
+  const { user, press } = open("/games");
+
+  await choose(user, "Result", "Lost");
+  expect(await addresses()).toEqual(["/games/spar", "/games/lost-white"]);
+  expect(screen.getByText("2 games")).toBeInTheDocument();
+
+  await choose(user, "Difficulty", "Spar");
+  expect(await addresses()).toEqual(["/games/spar"]);
+  expect(screen.getByText("1 game")).toBeInTheDocument();
+
+  await choose(user, "Color", "Black");
+  expect(screen.getByText("No games match these filters.")).toBeInTheDocument();
+  expect(screen.queryByRole("list", { name: "Past games" })).not.toBeInTheDocument();
+
+  await press("Clear filters");
+  expect(await rows()).toHaveLength(3);
+  expect(screen.getByRole("combobox", { name: "Result" })).toHaveFocus();
+  expect(screen.queryByRole("button", { name: "Clear filters" })).not.toBeInTheDocument();
+});
+
+test("REPLAY-16: the address holds the filters, and unknown ones are ignored", async () => {
+  await storeMixed();
+  open("/games?result=won&color=purple");
+
+  expect(await addresses()).toEqual(["/games/won-black"]);
+  expect(screen.getByRole("combobox", { name: "Result" })).toHaveDisplayValue("Won");
+  expect(screen.getByRole("combobox", { name: "Color" })).toHaveDisplayValue("All");
+});
+
+test("REPLAY-16: changing a filter goes back to page 1, and page links keep it", async () => {
+  await storeMany(45);
+  const { user } = open("/games?page=3");
+
+  await choose(user, "Result", "Lost");
+  expect(await screen.findByText("Page 1 of 3 · 45 games")).toBeInTheDocument();
+
+  await user.click(pageLink("Next"));
+  expect(screen.getByRole("combobox", { name: "Result" })).toHaveDisplayValue("Lost");
+  expect(screen.getByText("Page 2 of 3 · 45 games")).toBeInTheDocument();
+});
+
 test("REPLAY-02: with no finished games, Past games offers a new one", async () => {
   const { press } = open("/games");
   expect(await screen.findByText("No finished games yet.")).toBeInTheDocument();
