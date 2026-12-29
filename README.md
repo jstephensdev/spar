@@ -45,10 +45,9 @@ A good sparring partner doesn't let you win every game, and doesn't crush you ei
 
 Each feature's behavior is written as numbered acceptance criteria, and tests name the criteria they cover.
 
-- [DESIGN.md](DESIGN.md): overview, key decisions and milestones
+- [DESIGN.md](DESIGN.md): overview, key decisions, [code structure](DESIGN.md#code-structure), testing, Docker, deployment and milestones
 - [Specs](docs/specs/README.md): what Spar does, feature by feature
 - [Standards](docs/standards.md): accessibility (WCAG 2.2 AA) and responsive design
-- [Engineering](docs/engineering.md): testing, Docker and deployment
 
 ## Tech stack
 
@@ -91,7 +90,7 @@ Bigger possibilities are in [Later ideas](DESIGN.md#later-ideas).
 
 ## Getting started
 
-You only need Docker. The commands to start, stop and test Spar are in [CLAUDE.md](CLAUDE.md#commands). It runs at fixed addresses:
+You only need Docker. The commands to start, stop and test Spar are in [DESIGN.md](DESIGN.md#docker-commands). It runs at fixed addresses:
 
 | | Address |
 |---|---|
@@ -101,22 +100,6 @@ You only need Docker. The commands to start, stop and test Spar are in [CLAUDE.m
 Games are stored in your browser, separately for each address, so keep to these ports. To move games between them, save a backup in Settings and restore it.
 
 Installing and offline play work in the production image, not on the development server.
-
-## Project structure
-
-```
-src/
-  board/     chess board and pieces (React)
-  game/      game state, clock, game endings
-  engine/    Stockfish worker and bot move selection
-  rating/    Glicko-2
-  storage/   game storage (IndexedDB)
-  replay/    game history and replay (React)
-  app/       screens and routing (React)
-tests/
-  unit/      unit and component tests, by feature
-  e2e/       end-to-end tests (Playwright)
-```
 
 ## License
 

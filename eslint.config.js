@@ -7,7 +7,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  globalIgnores(["dist", "public/engine", "test-results", "playwright-report"]),
+  globalIgnores([".claude", "dist", "public/engine", "test-results", "playwright-report"]),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
@@ -23,7 +23,7 @@ export default defineConfig(
     extends: [jsxA11y.flatConfigs.recommended, reactHooks.configs.flat.recommended],
   },
   {
-    // Core logic stays plain TypeScript (see docs/engineering.md).
+    // Core logic stays plain TypeScript (see DESIGN.md).
     files: ["src/{game,engine,rating,storage}/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [

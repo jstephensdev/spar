@@ -9,7 +9,7 @@ test("A11Y-01: the first screen has no axe violations", async ({ page }) => {
   expect(violations).toEqual([]);
 });
 
-// No criterion ID: this checks a deployment requirement in docs/engineering.md.
+// No criterion ID: this checks a deployment requirement in DESIGN.md.
 test("the production image is cross-origin isolated", async ({ page }) => {
   await page.goto("/");
   expect(await page.evaluate(() => window.crossOriginIsolated)).toBe(true);
