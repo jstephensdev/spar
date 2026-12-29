@@ -25,17 +25,30 @@ A local-only web app for playing 15+0 chess games against an adaptive bot, with 
 - Every UI change must meet [docs/standards.md](docs/standards.md): keyboard, screen reader, contrast, and phone layouts from 320 px.
 - All tests run in Docker, locally, before anything is pushed, except for changes that only touch docs. There's no hosted CI: don't add GitHub Actions.
 - Don't deploy. The owner deploys to Netlify.
+- Use only the documented Docker commands, plus ones that only read. If a task needs something else, ask first.
 
 ## Commands
 There's no Node on the host: run everything through Docker.
 
 ```bash
-docker compose up --build -V dev                                # dev server, http://localhost:5173
+# Run
+docker compose run --rm --build --service-ports dev             # dev server, http://localhost:5173; reloads on code changes; Ctrl+C stops it
+docker compose up --build web                                   # production image, http://localhost:8080; rerun after a change
+docker compose --profile tools down -v                          # stop and remove all of Spar's containers, including dev, and package volumes; games are in the browser
+
+# Test: run both of the first two before pushing
 docker compose run --rm --build test                            # format check, lint, type-check, unit and component tests
+docker compose up --build --exit-code-from e2e e2e              # end-to-end and axe-core, against the production image; leaves web running, so run down after
 docker compose run --rm --build test npm run test:watch         # TDD loop
-docker compose up --build --exit-code-from e2e e2e              # end-to-end and axe-core, against the production image
-docker compose up --build web                                   # production image, http://localhost:8080
-docker compose run --rm --build test npm run format             # apply Prettier
-docker compose run --rm --build dev npm install <package>       # add an approved dependency
-docker compose run --rm --build test npm run calibrate          # measure the bot's strength (2–3 hours)
+docker compose run --rm --build test npx vitest run <file> -t "BOARD-04"    # one unit or component test; if none say "passed", nothing matched
+docker compose build web e2e && docker compose run --rm e2e npx playwright test <file> --project=<desktop|pixel|iphone|narrow>    # one end-to-end file; some tests only run on pixel; run down after, and first if web is running
+
+# Change files
+docker compose run --rm --build test npm run format             # apply Prettier to everything except Markdown
+docker compose run --rm --build dev npm install --save-exact <package>@<version>    # add (--save-dev for tools) or upgrade an approved package, and the lockfile
+docker compose run --rm --build test npm run calibrate          # measure the bot's strength (2–3 hours); replaces calibration-results/summary.txt
 ```
+
+- After changing settings (`compose.yaml`, `nginx.conf`, `vite.config.ts`), stop and rerun the command. There's no `.env`.
+- If a build fails, fix it and rerun. Don't trust a container that's still running: it may have the old code.
+- When upgrading Playwright, change its tag in the `Dockerfile` to match.
