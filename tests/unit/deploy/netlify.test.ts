@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 
-// No criterion ID: this checks a deployment requirement in docs/engineering.md.
+// No criterion ID: this checks a deployment requirement in DESIGN.md.
 const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
 
 test("Netlify sends the same security headers as nginx", () => {

@@ -5,3 +5,4 @@ public/licenses
 test-results
 playwright-report
 package-lock.json
+.claude

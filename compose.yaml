@@ -3,7 +3,7 @@
 x-source: &source
   build:
     context: .
-    target: dev
+    target: deps
   volumes:
     - .:/app
     - /app/node_modules
@@ -41,5 +41,9 @@ services:
     ipc: host
     init: true
     volumes:
+      - ./playwright.config.ts:/app/playwright.config.ts:ro
+      - ./tsconfig.json:/app/tsconfig.json:ro
+      - ./src:/app/src:ro
+      - ./tests:/app/tests:ro
       - ./test-results:/app/test-results
     profiles: [tools]
