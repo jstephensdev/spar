@@ -101,6 +101,22 @@ Games are stored in your browser, separately for each address, so keep to these 
 
 Installing and offline play work in the production image, not on the development server.
 
+## Project structure
+
+```
+src/
+  board/     chess board and pieces (React)
+  game/      game state, clock, game endings
+  engine/    Stockfish worker and bot move selection
+  rating/    Glicko-2
+  storage/   game storage (IndexedDB)
+  replay/    game history and replay (React)
+  app/       screens and routing (React)
+tests/
+  unit/      unit and component tests, by feature
+  e2e/       end-to-end tests (Playwright)
+```
+
 ## License
 
 Spar is licensed under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html).
