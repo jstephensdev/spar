@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { openGame, openMoveBox, playMoves } from "./game";
+import { openGame, openMoveBox, playMoves, pressOnFocus } from "./game";
 
 test("BOARD-03, BOARD-04, A11Y-02: you can move by click and keyboard", async ({ page }) => {
   await openGame(page, { botMoves: ["e7e5"] });
@@ -178,6 +178,22 @@ test("RULES-08, A11Y-03, A11Y-10: you can resign with the keyboard", async ({ pa
   await expect(page.getByRole("button", { name: "New game" })).toBeFocused();
   await expect(page.getByRole("button", { name: "New game" })).toBeInViewport({ ratio: 1 });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("RULES-08, A11Y-03: Resign asks again when pressed straight after Escape", async ({
+  page,
+}) => {
+  await openGame(page, { botMoves: [] });
+  const resign = page.getByRole("button", { name: "Resign", exact: true });
+  const keep = page.getByRole("dialog").getByRole("button", { name: "Keep playing" });
+  await resign.press("Enter");
+  await expect(keep).toBeFocused();
+
+  // The first is the page's: the dialog has one too.
+  await pressOnFocus(resign.first());
+  await page.keyboard.press("Escape");
+
+  await expect(keep).toBeFocused();
 });
 
 // With the real engine, which has to cope with being stopped mid-search.

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { IDBFactory } from "fake-indexeddb";
 import { MemoryRouter } from "react-router";
@@ -256,6 +256,29 @@ test("STORE-13: with 1,000 games stored, New game warns first", async () => {
   await user.click(await inDialog("Continue"));
   expect(await screen.findByRole("grid")).toBeInTheDocument();
   expect(await storedIds()).toHaveLength(1000);
+});
+
+test("STORE-13, A11Y-03: Escape cancels the warning at once, before the browser closes it", async () => {
+  await fill();
+  const { press } = open("/");
+  await press("New game");
+
+  // What a browser sends on Escape. The dialog's close event only comes later.
+  fireEvent(await dialog(), new Event("cancel", { cancelable: true }));
+
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "New game" })).toHaveFocus();
+});
+
+test("STORE-13, A11Y-03: Escape cancels a restore and returns to its control", async () => {
+  await fill();
+  const { choose } = open("/settings");
+  await choose(backup(game("new", 2000)));
+
+  fireEvent(await dialog(), new Event("cancel", { cancelable: true }));
+
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Restore a backup")).toHaveFocus();
 });
 
 test("STORE-13: New game at the end of the 1,000th game warns too", async () => {

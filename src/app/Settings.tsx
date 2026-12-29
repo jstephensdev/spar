@@ -47,6 +47,7 @@ export function Settings({
   // An import waiting to hear whether old games may be left out.
   const [pending, setPending] = useState<{ backup: Backup; removed: number }>();
   const inputId = useId();
+  const fileInput = useRef<HTMLInputElement>(null);
   const messageArea = useRef<HTMLDivElement>(null);
 
   // It's at the foot of the page, which on a small phone is off the screen.
@@ -146,7 +147,13 @@ export function Settings({
         </button>
       </div>
       <label htmlFor={inputId}>Restore a backup</label>
-      <input id={inputId} type="file" accept=".json,application/json" onChange={chooseFile} />
+      <input
+        ref={fileInput}
+        id={inputId}
+        type="file"
+        accept=".json,application/json"
+        onChange={chooseFile}
+      />
       <div ref={messageArea}>
         <p role="status">{!message?.failed && message?.text}</p>
         {message?.failed && (
@@ -163,7 +170,11 @@ export function Settings({
             flushSync(() => setPending(undefined));
             void restore(pending.backup);
           }}
-          onCancel={() => setPending(undefined)}
+          onCancel={() => {
+            // Close first: the control can't take focus while the dialog is open.
+            flushSync(() => setPending(undefined));
+            fileInput.current?.focus();
+          }}
         />
       )}
     </div>

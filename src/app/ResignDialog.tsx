@@ -19,7 +19,18 @@ export function ResignDialog({ onKeep, onResign }: ResignDialogProps) {
   }, []);
 
   return (
-    <dialog ref={dialog} className="dialog" aria-labelledby={questionId} onClose={onKeep}>
+    <dialog
+      ref={dialog}
+      className="dialog"
+      aria-labelledby={questionId}
+      onCancel={(event) => {
+        // Escape. The browser would give focus back before saying it had closed, and
+        // the button would do nothing if pressed in between.
+        event.preventDefault();
+        onKeep();
+      }}
+      onClose={onKeep}
+    >
       <p id={questionId}>Resign this game?</p>
       <button ref={keep} type="button" onClick={onKeep}>
         Keep playing

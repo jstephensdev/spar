@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { ENGINE_URL } from "../../src/engine/stockfish";
 
 type Options = {
@@ -97,4 +97,14 @@ export async function openMoveBox(page: Page) {
   const box = page.getByRole("textbox", { name: "Move" });
   if (!(await box.isVisible())) await page.getByText("Type a move").click();
   return box;
+}
+
+/**
+ * Presses a button the moment it's given focus. The browser reports that a dialog
+ * has closed a little after it gives focus back, so this lands in between.
+ */
+export async function pressOnFocus(button: Locator) {
+  await button.evaluate((element: HTMLElement) =>
+    element.addEventListener("focus", () => element.click(), { once: true }),
+  );
 }
