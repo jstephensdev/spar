@@ -19,7 +19,18 @@ export function InProgressDialog({ onResume, onResign, onCancel }: InProgressDia
   }, []);
 
   return (
-    <dialog ref={dialog} className="dialog" aria-labelledby={questionId} onClose={onCancel}>
+    <dialog
+      ref={dialog}
+      className="dialog"
+      aria-labelledby={questionId}
+      onCancel={(event) => {
+        // Escape. The browser would give focus back before saying it had closed, and
+        // the button would do nothing if pressed in between.
+        event.preventDefault();
+        onCancel();
+      }}
+      onClose={onCancel}
+    >
       <p id={questionId}>You have a game in progress.</p>
       <button ref={resume} type="button" onClick={onResume}>
         Resume

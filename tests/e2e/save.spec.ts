@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { openGame, playMoves } from "./game";
+import { openGame, playMoves, pressOnFocus } from "./game";
 
 test("STORE-01, FLOW-09, CLOCK-10: a game survives a reload", async ({ page }) => {
   await openGame(page, { botMoves: ["e7e5"] });
@@ -37,6 +37,33 @@ test("FLOW-15, FLOW-10, A11Y-01, RESP-01: Back leaves the game, which Home keeps
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
+});
+
+test("FLOW-10, FLOW-09, A11Y-03: Home asks again when pressed straight after Escape", async ({
+  page,
+}) => {
+  await openGame(page, { botMoves: ["e7e5"] });
+  await playMoves(page, "e2 e4");
+  await expect(page.getByRole("status")).toHaveText("Bot played pawn to e5.");
+  await page.goBack();
+
+  for (const [name, first] of [
+    ["New game", "Resume"],
+    ["Resign", "Keep playing"],
+  ] as const) {
+    const opener = page.getByRole("button", { name, exact: true });
+    const focused = page.getByRole("dialog").getByRole("button", { name: first });
+    await opener.press("Enter");
+    await expect(focused).toBeFocused();
+
+    // The first is the page's: the dialog may have one too.
+    await pressOnFocus(opener.first());
+    await page.keyboard.press("Escape");
+
+    await expect(focused).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(opener).toBeFocused();
+  }
 });
 
 test("STORE-11, RESP-01, RESP-04, A11Y-01: a failed save is shown, with the board in view", async ({

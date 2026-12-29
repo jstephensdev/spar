@@ -22,7 +22,18 @@ export function LimitDialog({ warning, onExport, onContinue, onCancel }: LimitDi
   }, []);
 
   return (
-    <dialog ref={dialog} className="dialog" aria-labelledby={warningId} onClose={onCancel}>
+    <dialog
+      ref={dialog}
+      className="dialog"
+      aria-labelledby={warningId}
+      onCancel={(event) => {
+        // Escape. The browser would give focus back before saying it had closed, and
+        // the button would do nothing if pressed in between.
+        event.preventDefault();
+        onCancel();
+      }}
+      onClose={onCancel}
+    >
       <p id={warningId}>{warning}</p>
       <button ref={exportButton} type="button" onClick={onExport}>
         Save a backup
