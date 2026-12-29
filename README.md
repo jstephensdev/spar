@@ -91,13 +91,7 @@ Bigger possibilities are in [Later ideas](DESIGN.md#later-ideas).
 
 ## Getting started
 
-You only need Docker.
-
-```bash
-docker compose up --build -V dev
-```
-
-The other commands (tests, production image) are in [CLAUDE.md](CLAUDE.md#commands). Spar runs at fixed addresses:
+You only need Docker. The commands to start, stop and test Spar are in [CLAUDE.md](CLAUDE.md#commands). It runs at fixed addresses:
 
 | | Address |
 |---|---|
@@ -106,7 +100,7 @@ The other commands (tests, production image) are in [CLAUDE.md](CLAUDE.md#comman
 
 Games are stored in your browser, separately for each address, so keep to these ports. To move games between them, save a backup in Settings and restore it.
 
-Installing and offline play work in the production image (`docker compose up --build web`), not on the development server.
+Installing and offline play work in the production image, not on the development server.
 
 ## Project structure
 

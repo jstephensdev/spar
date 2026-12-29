@@ -33,11 +33,7 @@ Spar uses the lite, single-threaded build from the [`stockfish`](https://github.
 
 ## Calibration
 
-Measures how strong the bot is at each level ([what it does](specs/adaptive-bot.md#notes)):
-
-```bash
-docker compose run --rm --build test npm run calibrate
-```
+Measures how strong the bot is at each level ([what it does](specs/adaptive-bot.md#notes)), with the `calibrate` command in [CLAUDE.md](../CLAUDE.md#commands).
 
 It plays 3,850 games, up to 8 at a time, which takes an estimated 2–3 hours, so keep the computer awake. Run it again to carry on after a stop. Add `-- --games 20` for a rougher, shorter run. The summary is printed and saved to `calibration-results/summary.txt`; that folder isn't committed.
 
@@ -95,7 +91,7 @@ The containers build, test and serve Spar. They never store game data: games liv
   - a fallback to `index.html` for app routes
 - Include a health check and a `.dockerignore`.
 
-**Development and tests** (`compose.yaml`)
+**Development and tests** (`compose.yaml`; commands: [CLAUDE.md](../CLAUDE.md#commands))
 - `dev`: the Vite dev server with the source mounted, at **`http://localhost:5173`** (`strictPort` on).
 - `test`: format check, lint, type-check, unit and component tests.
 - `web`: the production image.
