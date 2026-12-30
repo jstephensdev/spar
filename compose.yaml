@@ -27,16 +27,23 @@ services:
     ports:
       - "8080:8080"
 
+  # A copy of web for the browser tests only, so that they never touch your own container.
+  e2e-web:
+    build:
+      context: .
+      target: prod
+    profiles: [tools]
+
   e2e:
     build:
       context: .
       target: e2e
     command: npm run e2e
-    # Share web's network so the app is at http://localhost:8080. Browsers only
+    # Share e2e-web's network so the app is at http://localhost:8080. Browsers only
     # allow cross-origin isolation on localhost or HTTPS.
-    network_mode: "service:web"
+    network_mode: "service:e2e-web"
     depends_on:
-      web:
+      e2e-web:
         condition: service_healthy
     ipc: host
     init: true
