@@ -46,6 +46,8 @@ export default defineConfig({
     host: true,
     port: 5173,
     strictPort: true,
+    // On Windows, Docker doesn't tell Vite when a file is saved, so Vite checks for itself.
+    watch: { usePolling: true },
     headers: isolationHeaders,
   },
   test: {

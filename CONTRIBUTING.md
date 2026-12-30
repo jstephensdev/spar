@@ -69,7 +69,6 @@ docker image prune -f --filter label=com.docker.compose.project=spar
 ### Good to know
 
 - **Don't use `docker compose down`.** It deletes the `dev` and `web` containers. Stop them from Docker Desktop instead.
-- **After a package change,** `dev` keeps its old packages. Run `docker compose rm -sfv dev`, then `docker compose up -d --build dev`.
 
 ## Testing
 
