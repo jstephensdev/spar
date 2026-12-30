@@ -28,6 +28,8 @@ netlify.toml    Netlify build settings and headers
 
 ## Docker commands
 
+On Windows, use PowerShell 7 or later, as `&&` doesn't work in the older Windows PowerShell.
+
 ### While you work
 
 Start the dev server, then open http://localhost:5173. It shows your changes as you save them.
