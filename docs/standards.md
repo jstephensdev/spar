@@ -67,4 +67,4 @@ Mobile-first: styles are written for phones first, with larger layouts added on 
 
 - `eslint-plugin-jsx-a11y` in linting, and axe-core (`@axe-core/playwright`) on every screen.
 - Playwright iPhone and Pixel device profiles run the full-game test at phone sizes.
-- `[manual]` criteria are checked by hand each milestone.
+- `[manual]` criteria are checked by hand before each release that changes a screen.

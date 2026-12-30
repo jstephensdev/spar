@@ -1,30 +1,12 @@
-# Spar
+# Working on Spar
 
-A local-only web app for playing 15+0 chess games against an adaptive bot, with replay of saved games. TypeScript, React and Vite; chess.js for rules; Stockfish (WebAssembly) in a Web Worker; plain IndexedDB.
-
-**Status: version 1 is live, and all six milestones are done.** Work is now testing and small improvements: see the [roadmap](README.md#roadmap). Update this line if a new milestone starts.
-
-## Where things are
-- [DESIGN.md](DESIGN.md): goals, key decisions, folder layout, testing, Docker, deployment, milestones
-- [docs/specs/](docs/specs/README.md): one spec per feature, as numbered acceptance criteria (e.g. `CLOCK-05`)
-- [docs/standards.md](docs/standards.md): accessibility (WCAG 2.2 AA) and responsive rules that apply to everything
-
-## How to work
-- Work from the spec for the feature being changed. Read it, and the standards, before starting.
-- Follow TDD (see [Test-driven development](DESIGN.md#test-driven-development)). Write the failing test first, run it and show it failing, then write the code that makes it pass. Don't change a test to make it pass unless the spec changed.
-- Every test name starts with the criterion IDs it covers: `test("BOARD-04: …")`.
-- If behavior changes, update the spec in the same change. Keep each fact in one place.
-- Don't invent requirements. If a spec is unclear or missing something, ask. Criteria marked _(proposed)_ aren't decided yet: check with the owner before building them.
-- Keep docs lean. Don't add new documents unless asked.
-
-## Rules
-- There's no Node on the host: run everything through Docker.
-- Read the [Docker commands](DESIGN.md#docker-commands) before running anything. Use only those, plus ones that only read. If a task needs something else, ask first.
-- chess.js is the source of truth for rules and game state. Stockfish only suggests the bot's moves, and they're validated before being played.
-- `game/`, `engine/`, `rating/` and `storage/` are plain TypeScript with no React.
-- No new dependencies without asking. Storage uses plain IndexedDB, with no wrapper library.
-- Every UI change must meet [docs/standards.md](docs/standards.md): keyboard, screen reader, contrast, and phone layouts from 320 px.
-- All tests run in Docker, locally, before anything is pushed, except for changes that only touch docs. There's no hosted CI: don't add GitHub Actions.
-- Don't deploy. The owner deploys to Netlify.
-- Never commit or share private files: `calibration-results/` and exported games (`spar-backup-*.json`, `spar-games-*.pgn`). Don't change or delete calibration results or games saved in the browser.
-- Work on a branch, and commit or push only when asked.
+- **Docker:** nothing runs directly on the computer. Read [Docker commands](CONTRIBUTING.md#docker-commands) before running anything. Use only those commands, plus ones that only read. If a task needs something else, ask first.
+- **Behavior:** work from the feature's [spec](docs/specs/README.md), and update it in the same change. If something is missing, unclear or marked _(proposed)_, ask.
+- **UI:** every change must meet the [standards](docs/standards.md).
+- **Tests come first:** see [Test-driven development](CONTRIBUTING.md#test-driven-development). All tests pass before a push, unless only docs changed.
+- **Decisions:** read [DESIGN.md](DESIGN.md) before changing how something is built. If a request conflicts with it, say so.
+- **Ask before adding** a dependency or a document.
+- **Private files:** never commit or share `calibration-results/` or exported games (`spar-backup-*.json`, `spar-games-*.pgn`). Don't change or delete calibration results or games saved in the browser.
+- **Git:** work on a branch from an up-to-date local `main`, and commit or push only when asked.
+- **Deploying:** leave it to the owner.
+- **No GitHub Actions:** tests run locally by choice, so don't add or suggest hosted checks.

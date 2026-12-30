@@ -15,6 +15,8 @@ Each spec describes one feature as numbered acceptance criteria: behavior a user
 | [App flow](app-flow.md) | `FLOW` | 2–5 |
 | [Standards](../standards.md) | `A11Y`, `RESP` | all |
 
+Version 1 was built in six milestones: 1 board, 2 bot opponent, 3 clock and game endings, 4 save and replay, 5 adaptive bot, 6 polish and deploy.
+
 ## Conventions
 
 - **IDs** like `CLOCK-05` are permanent: never renumber or reuse one. New criteria take the next number.

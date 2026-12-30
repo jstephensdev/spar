@@ -7,3 +7,5 @@ playwright-report/
 .DS_Store
 .env*
 calibration-results
+spar-backup-*.json
+spar-games-*.pgn

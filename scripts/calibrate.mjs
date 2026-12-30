@@ -1,4 +1,4 @@
-// Measures how strong the bot is at each level (BOT-09, BOT-10). See DESIGN.md.
+// Measures how strong the bot is at each level (BOT-09, BOT-10). See CONTRIBUTING.md.
 // Vite loads the TypeScript, so that the game's own engine code is what's run.
 import { runnerImport } from "vite";
 
