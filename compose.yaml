@@ -14,6 +14,15 @@ services:
     command: npm run dev
     ports:
       - "5173:5173"
+    # Only the page's files, as the dev server can show anything it's given. That keeps out
+    # calibration results and exported games.
+    volumes:
+      - ./index.html:/app/index.html:ro
+      - ./vite.config.ts:/app/vite.config.ts:ro
+      - ./tsconfig.json:/app/tsconfig.json:ro
+      - ./LICENSE:/app/LICENSE:ro
+      - ./src:/app/src:ro
+      - ./public:/app/public
 
   test:
     <<: *source
