@@ -54,8 +54,7 @@ docker compose run --rm --build test npm run format
 docker compose run --rm --build test
 
 # 3. Browser tests
-docker compose build e2e-web e2e
-docker compose run --rm e2e
+docker compose build e2e-web e2e && docker compose run --rm e2e
 
 # 4. Update the production version, http://localhost:8080
 docker compose up -d --build web
@@ -114,7 +113,7 @@ It plays 3,850 games, up to 8 at a time, which takes an estimated 2–3 hours, s
 
 ## Upgrading Stockfish
 
-The build copies the engine and license texts into `public/`, and they aren't committed. When upgrading, update the version in `public/credits.html`, and the engine's file names in `package.json` if they changed.
+The build copies the engine and license texts into `public/`, and they aren't committed. When upgrading, update the version in `public/credits.html` and `tests/e2e/credits.spec.ts`, and the engine's file names in `package.json` and `src/engine/stockfish.ts` if they changed.
 
 ## Deployment
 
